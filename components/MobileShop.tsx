@@ -371,19 +371,34 @@ export function BuyBar() {
   const [shown, setShown] = useState(false);
   const t = templates[index];
 
-  // Shown once the hero is behind you, hidden again over the footer.
+  // Shown once the hero is behind you, but never on top of other buy buttons: it steps aside over the
+  // live phone, the template cards, pricing, the closing call to action and the footer.
   useEffect(() => {
-    const update = () => {
-      const foot = document.querySelector("footer");
-      const footTop = foot ? foot.getBoundingClientRect().top : Infinity;
-      setShown(window.scrollY > window.innerHeight * 0.6 && footTop > window.innerHeight - 40);
+    const blockers = Array.from(document.querySelectorAll(".m-live, #templates, #pricing, .cta, footer"));
+    const covering = new Set<Element>();
+    const update = () => setShown(window.scrollY > window.innerHeight * 0.6 && covering.size === 0);
+    let io: IntersectionObserver | null = null;
+    const watch = () => {
+      io?.disconnect();
+      covering.clear();
+      // Only the strip at the bottom of the screen, where the bar sits, matters.
+      io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => (e.isIntersecting ? covering.add(e.target) : covering.delete(e.target)));
+          update();
+        },
+        { rootMargin: `-${Math.max(0, window.innerHeight - 120)}px 0px 0px 0px` },
+      );
+      blockers.forEach((el) => io!.observe(el));
     };
+    watch();
     update();
     window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    window.addEventListener("resize", watch);
     return () => {
+      io?.disconnect();
       window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      window.removeEventListener("resize", watch);
     };
   }, []);
 
@@ -411,7 +426,7 @@ const SCREEN_W = 390; // the template renders at a real phone width, then is sca
 export function LivePhone() {
   const [current, setCurrent] = useState(0);
   const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [userTheme, setUserTheme] = useState(false);
+  const userTheme = useRef(false); // once the visitor picks a theme, scrolling stops changing it
   const [load, setLoad] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
@@ -465,6 +480,7 @@ export function LivePhone() {
     const wrap = wrapRef.current;
     if (!wrap) return;
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
     const mm = gsap.matchMedia();
     mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => {
       const st = ScrollTrigger.create({
@@ -476,17 +492,33 @@ export function LivePhone() {
         onUpdate: (self) => {
           progress.current = self.progress;
           applyScroll();
-          setTheme((prev) => {
-            if (userTheme) return prev;
-            const auto = self.progress > 0.5 ? "dark" : "light";
-            return auto;
-          });
+          if (!userTheme.current) setTheme(self.progress > 0.5 ? "dark" : "light");
         },
       });
-      return () => st.kill();
+      // Images and fonts above this section load after it is measured and push it down the page.
+      // Re-measure whenever the page height changes, so the pin starts where the section really is.
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      let lastH = document.body.scrollHeight;
+      const ro = new ResizeObserver(() => {
+        const h = document.body.scrollHeight;
+        if (Math.abs(h - lastH) < 2) return;
+        lastH = h;
+        clearTimeout(timer);
+        timer = setTimeout(() => ScrollTrigger.refresh(), 150);
+      });
+      ro.observe(document.body);
+      const onLoad = () => ScrollTrigger.refresh();
+      window.addEventListener("load", onLoad);
+      document.fonts?.ready.then(onLoad);
+      return () => {
+        ro.disconnect();
+        clearTimeout(timer);
+        window.removeEventListener("load", onLoad);
+        st.kill();
+      };
     });
     return () => mm.revert();
-  }, [applyScroll, userTheme]);
+  }, [applyScroll]);
 
   useEffect(() => applyTheme(theme), [theme, applyTheme]);
 
@@ -530,7 +562,7 @@ export function LivePhone() {
           className="m-icon-btn"
           aria-label={theme === "dark" ? "Show light theme" : "Show dark theme"}
           onClick={() => {
-            setUserTheme(true);
+            userTheme.current = true;
             setTheme(theme === "dark" ? "light" : "dark");
           }}
         >

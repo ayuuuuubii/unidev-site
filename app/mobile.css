@@ -24,6 +24,24 @@
     display: none;
   }
 
+  .site-header {
+    background: rgba(239, 237, 245, 0.97);
+  }
+  .brand {
+    min-height: 44px;
+  }
+  /* Store logos: two columns, names never cut off on small phones */
+  .platforms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .platform {
+    padding: 0 12px;
+    gap: 8px;
+    font-size: clamp(13px, 3.8vw, 15px);
+  }
+  .zip-head em {
+    white-space: nowrap;
+  }
   .m-icon-btn {
     flex: none;
     display: grid;
@@ -59,9 +77,11 @@
   /* ── Stories ── */
   .m-stories {
     display: flex;
-    gap: 14px;
-    margin: 28px calc(var(--gutter) * -1) 0;
-    padding: 4px var(--gutter);
+    justify-content: safe center;
+    gap: clamp(8px, 3vw, 14px);
+    max-width: 100%;
+    margin: 28px 0 0;
+    padding: 4px 2px;
     list-style: none;
     overflow-x: auto;
     scrollbar-width: none;
@@ -73,7 +93,7 @@
     display: grid;
     justify-items: center;
     gap: 6px;
-    width: 72px;
+    width: clamp(64px, 19vw, 72px);
     padding: 0;
     border: 0;
     background: none;
@@ -85,8 +105,8 @@
   .m-story-ring {
     position: relative;
     display: block;
-    width: 68px;
-    height: 68px;
+    width: clamp(60px, 18vw, 68px);
+    height: clamp(60px, 18vw, 68px);
     padding: 3px;
     border-radius: 50%;
     background: var(--grad);
@@ -434,6 +454,8 @@
     display: grid;
     justify-items: center;
     gap: 14px;
+    min-width: 0;
+    width: 100%;
     padding-top: 8px;
   }
   .m-phone {
@@ -475,8 +497,11 @@
   }
   .m-live-controls {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    justify-content: center;
+    gap: 8px;
+    max-width: 100%;
   }
   .m-seg {
     display: flex;
@@ -486,16 +511,18 @@
     border: 1px solid rgba(255, 255, 255, 0.8);
   }
   .m-seg button {
-    min-height: 36px;
-    padding: 0 14px;
+    min-height: 40px;
+    padding: 0 clamp(10px, 3.4vw, 14px);
     border: 0;
     border-radius: 99px;
     background: none;
     color: var(--ink-2);
     font: inherit;
-    font-size: 14px;
+    font-size: clamp(13px, 3.6vw, 14px);
     font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
     transition: background-color 200ms, color 200ms;
   }
   .m-seg button[aria-pressed="true"] {
