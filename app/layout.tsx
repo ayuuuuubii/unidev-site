@@ -6,6 +6,7 @@ import { MagneticButtons } from "@/components/MagneticButtons";
 import "./globals.css";
 import "./story.css";
 import "./pricing.css";
+import "./mobile.css";
 
 const inter = Inter({
   variable: "--font-inter",
