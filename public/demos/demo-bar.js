@@ -1,5 +1,7 @@
 // Floating banner shown on uniDev's live demos only. The ZIP files do not include it.
 (function () {
+  // Inside the small previews on uniDev's homepage the banner is not needed.
+  try { if (window.self !== window.top) return; } catch (e) { return; }
   var s = document.currentScript;
   var name = (s && s.getAttribute("data-name")) || "Template";
   var price = (s && s.getAttribute("data-price")) || "";

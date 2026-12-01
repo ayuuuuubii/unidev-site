@@ -2,103 +2,253 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pulse — All your customer feedback in one inbox</title>
-  <meta name="description" content="Pulse collects feedback from email, chat and surveys in one place, so your team can see what customers need next.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pulse — Product analytics without the guesswork</title>
+  <meta name="description" content="Pulse shows what people really do in your product: live events, funnels and retention in one simple dashboard. Join the waitlist.">
+  <meta name="theme-color" content="#f6f6fb">
+  <script>
+    // Runs before the page paints: picks the saved theme and turns on animations.
+    (function () {
+      var d = document.documentElement, t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      d.setAttribute("data-theme", t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+      d.classList.add("js");
+    })();
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="top">
-    <a class="logo" href="#top"><span class="mark" aria-hidden="true"></span>Pulse</a>
-    <nav id="nav" aria-label="Main">
-      <a href="#features">Features</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#faq">FAQ</a>
-    </nav>
-    <div class="top-actions">
-      <button class="icon-btn" id="theme" type="button" aria-label="Switch between light and dark theme">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      </button>
-      <a class="btn small" href="#waitlist">Join the waitlist</a>
-      <button class="icon-btn menu-btn" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
+  <a class="skip" href="#features">Skip to features</a>
+
+  <header class="top" id="header">
+    <div class="top-inner">
+      <a class="logo" href="#top" aria-label="Pulse, back to top">
+        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M6 17h5l3-7 4 13 3-6h5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="lg" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#6a5cff"/><stop offset="1" stop-color="#c04bf0"/></linearGradient></defs></svg>
+        Pulse
+      </a>
+      <nav id="nav" aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a class="nav-cta" href="#top">Join the waitlist</a>
+      </nav>
+      <div class="top-actions">
+        <button class="icon-btn" id="theme" type="button" aria-label="Switch between light and dark theme">
+          <svg class="i-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+        </button>
+        <button class="icon-btn menu-btn" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+          <span class="burger" aria-hidden="true"><i></i><i></i></span>
+        </button>
+      </div>
     </div>
   </header>
 
   <main id="top">
-    <section class="hero" id="waitlist">
-      <p class="pill">Launching soon · Early access open</p>
-      <h1>All your customer feedback, in one inbox.</h1>
-      <p class="lead">Pulse gathers feedback from email, chat and surveys, groups it by topic and shows your team what customers want next.</p>
-      <form id="form" class="signup" novalidate>
-        <label class="sr" for="email">Email address</label>
-        <input id="email" name="email" type="email" placeholder="you@company.com" autocomplete="email" required>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="grid-bg" aria-hidden="true"></div>
+      <a class="pill" href="#features" data-reveal><span>New</span>Funnels 2.0 is in private beta</a>
+      <h1 data-reveal>See what users do.<br><span class="grad">Stop guessing.</span></h1>
+      <p class="lead" data-reveal>Pulse turns every click in your product into live charts, funnels and retention curves. Set up in five minutes, no data team required.</p>
+      <form id="form" class="waitlist" novalidate data-reveal>
+        <label class="sr" for="email">Work email</label>
+        <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@company.com" required>
         <button class="btn" type="submit">Join the waitlist</button>
       </form>
-      <p class="form-note" id="note" role="status">Free during early access. No credit card.</p>
+      <p class="form-note" id="note" role="status">Free during beta · 2,400 teams already waiting</p>
 
-      <div class="mock" aria-hidden="true">
-        <div class="mock-bar"><i></i><i></i><i></i></div>
-        <div class="mock-body">
-          <ul class="mock-list">
-            <li class="on"><b>Export to CSV</b><span>24 requests</span></li>
-            <li><b>Dark mode</b><span>18 requests</span></li>
-            <li><b>Slack alerts</b><span>11 requests</span></li>
-            <li><b>Team roles</b><span>7 requests</span></li>
-          </ul>
-          <div class="mock-detail">
-            <h3>Export to CSV</h3>
-            <p>&ldquo;I need to share these numbers with finance every month.&rdquo;</p>
-            <p>&ldquo;Is there a way to download my data?&rdquo;</p>
-            <span class="chip">Planned for next release</span>
+      <!-- Live product preview -->
+      <div class="stage" id="stage" data-reveal>
+        <div class="app" aria-label="Preview of the Pulse dashboard" role="img">
+          <div class="app-bar"><i></i><i></i><i></i><span>app.pulse.example/overview</span></div>
+          <div class="app-body">
+            <aside class="app-side" aria-hidden="true">
+              <span class="side-item on"></span><span class="side-item"></span><span class="side-item"></span><span class="side-item"></span><span class="side-item"></span>
+            </aside>
+            <div class="app-main">
+              <div class="kpis">
+                <div class="kpi"><small>Active users</small><b id="k-users">12,480</b><em class="up">+8.2%</em></div>
+                <div class="kpi"><small>Events today</small><b id="k-events">1,204,331</b><em class="up">+12%</em></div>
+                <div class="kpi hide-sm"><small>Conversion</small><b>4.6%</b><em class="up">+0.4</em></div>
+              </div>
+              <div class="chart">
+                <div class="chart-head"><b>Weekly active users</b><span class="live"><i></i>Live</span></div>
+                <svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a5cff" stop-opacity=".35"/><stop offset="1" stop-color="#6a5cff" stop-opacity="0"/></linearGradient>
+                    <linearGradient id="stroke" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#6a5cff"/><stop offset="1" stop-color="#c04bf0"/></linearGradient>
+                  </defs>
+                  <g class="gridlines"><path d="M0 50H600M0 100H600M0 150H600"/></g>
+                  <path class="area" d="M0 170 C60 160 90 120 150 125 S240 150 300 110 S400 60 450 75 S540 40 600 30 V200 H0Z" fill="url(#area)"/>
+                  <path class="line" d="M0 170 C60 160 90 120 150 125 S240 150 300 110 S400 60 450 75 S540 40 600 30" fill="none" stroke="url(#stroke)" stroke-width="3" pathLength="1"/>
+                  <circle class="dot-end" cx="600" cy="30" r="5" fill="#c04bf0"/>
+                </svg>
+              </div>
+              <div class="app-row">
+                <div class="mini bars" aria-hidden="true"><b>Signup funnel</b><div class="bar-set"><span style="--h:100%"></span><span style="--h:72%"></span><span style="--h:51%"></span><span style="--h:38%"></span><span style="--h:29%"></span></div></div>
+                <div class="mini feed hide-sm" aria-hidden="true"><b>Live events</b><ul id="feed"><li><i style="--c:#22c55e"></i>signup_completed<span>now</span></li><li><i style="--c:#6a5cff"></i>project_created<span>2s</span></li><li><i style="--c:#f59e0b"></i>invite_sent<span>4s</span></li></ul></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- Logos -->
+    <section class="logos" aria-label="Teams on the waitlist">
+      <p>Teams from these companies are on the waitlist</p>
+      <ul>
+        <li>Lumenly</li><li>ACME</li><li>northbeam</li><li>Quanta</li><li>Hexa</li><li>loop.io</li>
+      </ul>
+    </section>
+
+    <!-- Features bento -->
     <section id="features" class="section">
-      <h2>Everything you need to listen well</h2>
-      <p class="sub">Simple tools that fit the way small teams already work.</p>
-      <ul class="features">
-        <li><span class="ico">1</span><h3>One shared inbox</h3><p>Pull in feedback from email, chat widgets and surveys without copy and paste.</p></li>
-        <li><span class="ico">2</span><h3>Automatic topics</h3><p>Similar requests are grouped together, so you see the real size of each need.</p></li>
-        <li><span class="ico">3</span><h3>Priority at a glance</h3><p>Sort by how many customers asked and how much revenue they represent.</p></li>
-        <li><span class="ico">4</span><h3>Public roadmap</h3><p>Share what is planned and in progress, and let customers vote.</p></li>
-        <li><span class="ico">5</span><h3>Team notes</h3><p>Comment on any request and tag teammates, all in one thread.</p></li>
-        <li><span class="ico">6</span><h3>Works with your tools</h3><p>Send updates to Slack and connect to your issue tracker.</p></li>
-      </ul>
-    </section>
-
-    <section id="pricing" class="section">
-      <h2>Simple pricing</h2>
-      <p class="sub">Start free. Upgrade when your team grows.</p>
-      <ul class="plans">
-        <li class="plan"><h3>Starter</h3><p class="price">$0<small>/month</small></p><ul><li>1 team member</li><li>100 feedback items</li><li>Public roadmap</li></ul><a class="btn ghost" href="#waitlist">Join the waitlist</a></li>
-        <li class="plan hot"><span class="flag">Most popular</span><h3>Team</h3><p class="price">$29<small>/month</small></p><ul><li>Up to 10 team members</li><li>Unlimited feedback</li><li>Slack and email integrations</li><li>Priority support</li></ul><a class="btn" href="#waitlist">Join the waitlist</a></li>
-        <li class="plan"><h3>Business</h3><p class="price">$79<small>/month</small></p><ul><li>Unlimited team members</li><li>Single sign-on</li><li>Custom domain roadmap</li></ul><a class="btn ghost" href="#waitlist">Join the waitlist</a></li>
-      </ul>
-    </section>
-
-    <section id="faq" class="section narrow">
-      <h2>Questions</h2>
-      <div class="faq">
-        <details><summary>When does Pulse launch?</summary><p>We are opening early access to the waitlist in batches over the next few weeks.</p></details>
-        <details><summary>Is early access really free?</summary><p>Yes. Everyone on the waitlist gets the Team plan free for three months.</p></details>
-        <details><summary>Can I import existing feedback?</summary><p>You can upload a CSV file or forward emails to your Pulse inbox address.</p></details>
-        <details><summary>Where is my data stored?</summary><p>In encrypted storage in the EU. You can export or delete it at any time.</p></details>
+      <div class="head" data-reveal>
+        <h2>Everything you need to understand your users</h2>
+        <p>Pulse replaces the spreadsheet, the SQL queries and the guesswork with answers you can share in one link.</p>
+      </div>
+      <div class="bento">
+        <article class="tile t-wide spot" data-reveal>
+          <div class="tile-copy"><h3>Live event stream</h3><p>Watch signups, purchases and errors arrive the second they happen.</p></div>
+          <ul class="stream" id="stream" aria-hidden="true">
+            <li><i style="--c:#22c55e"></i><b>Maria</b> completed signup<span>Lisbon</span></li>
+            <li><i style="--c:#6a5cff"></i><b>Devon</b> upgraded to Team<span>Austin</span></li>
+            <li><i style="--c:#f59e0b"></i><b>Yuki</b> invited 3 teammates<span>Osaka</span></li>
+            <li><i style="--c:#ef4444"></i><b>Checkout</b> error on Safari<span>Paris</span></li>
+          </ul>
+        </article>
+        <article class="tile spot" data-reveal>
+          <div class="tile-copy"><h3>Funnels</h3><p>See exactly where people drop off, step by step.</p></div>
+          <div class="funnel" aria-hidden="true"><span style="--w:100%">Visit</span><span style="--w:64%">Signup</span><span style="--w:38%">Activate</span><span style="--w:21%">Pay</span></div>
+        </article>
+        <article class="tile spot" data-reveal>
+          <div class="tile-copy"><h3>Retention</h3><p>Know which features bring people back each week.</p></div>
+          <div class="heat" id="heat" aria-hidden="true"></div>
+        </article>
+        <article class="tile spot" data-reveal>
+          <div class="tile-copy"><h3>Privacy first</h3><p>No cookies, EU hosting and GDPR-ready from day one.</p></div>
+          <div class="shield" aria-hidden="true"><svg viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 6l20 8v14c0 14-9 24-20 30C21 52 12 42 12 28V14z"/><path d="M23 32l6 6 12-13"/></svg></div>
+        </article>
+        <article class="tile spot" data-reveal>
+          <div class="tile-copy"><h3>Two-line setup</h3><p>Paste one script or install the SDK. Data shows up in seconds.</p></div>
+          <pre class="code" aria-label="Example setup code"><code><span class="c-k">import</span> pulse <span class="c-k">from</span> <span class="c-s">"@pulse/js"</span>
+pulse.<span class="c-f">init</span>(<span class="c-s">"pk_live_…"</span>)</code></pre>
+        </article>
       </div>
     </section>
 
-    <section class="cta">
-      <h2>Hear what your customers are asking for.</h2>
-      <a class="btn" href="#waitlist">Join the waitlist</a>
+    <!-- How it works -->
+    <section id="how" class="section how">
+      <div class="head" data-reveal>
+        <h2>From install to insight in one afternoon</h2>
+      </div>
+      <div class="tabs" data-reveal>
+        <div class="tab-list" role="tablist" aria-label="How Pulse works">
+          <button role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true"><span>1</span>Connect</button>
+          <button role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1"><span>2</span>Explore</button>
+          <button role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1"><span>3</span>Share</button>
+        </div>
+        <div class="panels">
+          <div class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1">
+            <div><h3>Connect your product</h3><p>Add the script tag or one of our SDKs for web, iOS and Android. Pulse picks up page views and clicks automatically, and you can track custom events with one line.</p></div>
+            <div class="panel-art art-1" aria-hidden="true"><span>&lt;script src="pulse.js"&gt;</span><span class="ok">✓ 1,284 events received</span></div>
+          </div>
+          <div class="panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>
+            <div><h3>Ask questions in plain words</h3><p>Type &ldquo;who upgraded after trying exports?&rdquo; and get a chart. Save it, filter it, or break it down by country, plan or device.</p></div>
+            <div class="panel-art art-2" aria-hidden="true"><span class="q">Who upgraded after trying exports?</span><span class="ans"><i style="--h:40%"></i><i style="--h:65%"></i><i style="--h:90%"></i><i style="--h:55%"></i></span></div>
+          </div>
+          <div class="panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden>
+            <div><h3>Share answers with the team</h3><p>Every chart has a link. Drop it in Slack, embed it in Notion, or send a weekly summary email to the whole company.</p></div>
+            <div class="panel-art art-3" aria-hidden="true"><span class="msg"><b>#product</b>Signups are up 18% since the new onboarding 🎉</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing" class="section">
+      <div class="head center" data-reveal>
+        <h2>Simple pricing that grows with you</h2>
+        <p>Free while in beta. Lock in launch pricing by joining the waitlist.</p>
+        <div class="billing" role="group" aria-label="Billing period">
+          <button type="button" class="bill on" data-bill="monthly" aria-pressed="true">Monthly</button>
+          <button type="button" class="bill" data-bill="yearly" aria-pressed="false">Yearly <em>−20%</em></button>
+          <span class="bill-thumb" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="plans">
+        <article class="plan" data-reveal>
+          <h3>Starter</h3>
+          <p class="plan-sub">For side projects and early products.</p>
+          <p class="price"><span class="cur">$</span><b data-monthly="0" data-yearly="0">0</b><span class="per">/month</span></p>
+          <ul><li>10k events a month</li><li>3 dashboards</li><li>30-day history</li></ul>
+          <a class="btn ghost" href="#top">Join the waitlist</a>
+        </article>
+        <article class="plan featured" data-reveal>
+          <span class="badge">Most popular</span>
+          <h3>Team</h3>
+          <p class="plan-sub">For growing teams who ship every week.</p>
+          <p class="price"><span class="cur">$</span><b data-monthly="49" data-yearly="39">49</b><span class="per">/month</span></p>
+          <ul><li>1M events a month</li><li>Unlimited dashboards</li><li>Funnels and retention</li><li>Slack alerts</li></ul>
+          <a class="btn" href="#top">Join the waitlist</a>
+        </article>
+        <article class="plan" data-reveal>
+          <h3>Scale</h3>
+          <p class="plan-sub">For companies with serious traffic.</p>
+          <p class="price"><span class="cur">$</span><b data-monthly="199" data-yearly="159">199</b><span class="per">/month</span></p>
+          <ul><li>20M events a month</li><li>SSO and audit log</li><li>Data export to your warehouse</li><li>Priority support</li></ul>
+          <a class="btn ghost" href="#top">Join the waitlist</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Testimonials marquee -->
+    <section class="voices" aria-label="What beta users say">
+      <div class="voice-row" data-marquee>
+        <figure class="voice"><blockquote>&ldquo;We found the step that lost us 30% of signups on day one.&rdquo;</blockquote><figcaption><span style="--c:#6a5cff">JP</span>Jonas Park, Founder at Hexa</figcaption></figure>
+        <figure class="voice"><blockquote>&ldquo;Finally, analytics my whole team opens without being asked.&rdquo;</blockquote><figcaption><span style="--c:#c04bf0">AL</span>Amira Lee, PM at Quanta</figcaption></figure>
+        <figure class="voice"><blockquote>&ldquo;Setup took less time than my coffee break.&rdquo;</blockquote><figcaption><span style="--c:#22c55e">RS</span>Ravi Shah, CTO at loop.io</figcaption></figure>
+        <figure class="voice"><blockquote>&ldquo;The live feed is weirdly addictive. Our launch day was glued to it.&rdquo;</blockquote><figcaption><span style="--c:#f59e0b">EM</span>Emma Moreau, Growth at northbeam</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section faq">
+      <div class="head" data-reveal><h2>Questions, answered</h2></div>
+      <div class="faq-list">
+        <details data-reveal><summary>When does Pulse launch?</summary><p>We are onboarding teams from the waitlist every week and plan a public launch in spring. Waitlist members get in first.</p></details>
+        <details data-reveal><summary>Is it really free during the beta?</summary><p>Yes. Every feature is free while we are in beta, and you keep launch pricing for a year after we go live.</p></details>
+        <details data-reveal><summary>Where is my data stored?</summary><p>On servers in the EU. We never sell data and you can export or delete everything at any time.</p></details>
+        <details data-reveal><summary>Does Pulse slow down my site?</summary><p>No. The script is under 6 KB and loads after your page, so visitors never notice it.</p></details>
+        <details data-reveal><summary>Can I import data from another tool?</summary><p>Yes. Pulse imports history from the most common analytics tools with a CSV or a direct connection.</p></details>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-wrap">
+      <div class="cta" data-reveal>
+        <h2>Ready to see what your users really do?</h2>
+        <p>Join 2,400 teams on the waitlist. It takes ten seconds.</p>
+        <a class="btn light" href="#top">Get early access</a>
+      </div>
     </section>
   </main>
 
   <footer class="foot">
-    <p>&copy; <span id="year">2026</span> Pulse. All rights reserved.</p>
-    <p><a href="#top">Back to top</a></p>
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="logo" href="#top">Pulse</a>
+        <p>Product analytics without the guesswork.</p>
+      </div>
+      <div><h4>Product</h4><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
+      <div><h4>Company</h4><a href="#">About</a><a href="#">Blog</a><a href="#">Careers</a></div>
+      <div><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a></div>
+    </div>
+    <p class="copy">&copy; <span id="year">2026</span> Pulse Analytics. All rights reserved.</p>
   </footer>
 
   <script src="script.js"></script>

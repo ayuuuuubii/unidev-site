@@ -14,9 +14,9 @@ const demos = join(root, "public", "demos");
 const out = join(root, "release");
 
 const TEMPLATES = [
-  { dir: "portfolio", name: "Portfolio", about: "a personal portfolio with a work grid, about section and contact form" },
-  { dir: "agency", name: "Agency", about: "a studio website with services, case studies, process and contact sections" },
-  { dir: "saas", name: "SaaS launch", about: "a product launch page with features, pricing, FAQ and a waitlist form" },
+  { dir: "portfolio", name: "Portfolio", about: "a personal portfolio with an animated hero, a work index with hover previews, about, testimonials and a contact form" },
+  { dir: "agency", name: "Agency", about: "a studio website with an aurora hero, services, a case study carousel, process, numbers and an enquiry form" },
+  { dir: "saas", name: "SaaS launch", about: "a product launch page with a live dashboard preview, features, tabs, a pricing toggle, FAQ and a waitlist form" },
 ];
 
 const readme = (t) => `# ${t.name} website template by uniDev
@@ -41,7 +41,13 @@ Upload the whole folder to any web host. For example:
 
 - \`index.html\`: the page. Replace the sample text, names and links with yours.
 - \`styles.css\`: all styling. Colors and fonts are variables at the top.
-- \`script.js\`: light/dark theme switch, mobile menu and form message.
+- \`script.js\`: light/dark theme switch, mobile menu, scroll animations and form message. Animations turn off
+  automatically for visitors who ask their device for reduced motion.
+
+## Fonts
+
+The template uses Inter when it is installed and falls back to the system font, so it loads instantly with no
+external requests. To use a web font, add its \`<link>\` in \`index.html\` and put its name first in \`--font\` in \`styles.css\`.
 - \`LICENSE.txt\`: what you may do with this template.
 
 ## The contact form

@@ -1,100 +1,223 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Northlight Studio — Brand and web design agency</title>
   <meta name="description" content="Northlight is a small design studio that creates brands, websites and campaigns for ambitious companies.">
+  <meta name="theme-color" content="#071214">
+  <script>
+    // Runs before the page paints: picks the saved theme (dark by default) and turns on animations.
+    (function () {
+      var d = document.documentElement, t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      d.setAttribute("data-theme", t || "dark");
+      d.classList.add("js");
+    })();
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="top">
-    <a class="logo" href="#top"><span class="mark" aria-hidden="true"></span>Northlight</a>
+  <a class="skip" href="#work">Skip to work</a>
+
+  <header class="top" id="header">
+    <a class="logo" href="#top" aria-label="Northlight Studio, back to top">
+      <svg class="mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M16 2l3.2 10.8L30 16l-10.8 3.2L16 30l-3.2-10.8L2 16l10.8-3.2z" fill="currentColor"/></svg>
+      Northlight
+    </a>
     <nav id="nav" aria-label="Main">
       <a href="#services">Services</a>
-      <a href="#cases">Case studies</a>
+      <a href="#work">Work</a>
       <a href="#process">Process</a>
       <a href="#contact">Contact</a>
+      <a class="nav-cta" href="#contact">Start a project</a>
     </nav>
     <div class="top-actions">
       <button class="icon-btn" id="theme" type="button" aria-label="Switch between light and dark theme">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
       </button>
       <button class="icon-btn menu-btn" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <span class="burger" aria-hidden="true"><i></i><i></i></span>
       </button>
     </div>
   </header>
 
   <main id="top">
-    <section class="hero wrap">
-      <p class="tag">Brand &amp; web design studio</p>
-      <h1>We shape brands that people remember and websites that work.</h1>
-      <div class="hero-foot">
-        <p>Northlight is a team of twelve designers, writers and developers. We work with founders and marketing teams who want a clear story and a site that backs it up.</p>
-        <a class="btn" href="#contact">Start a project</a>
+    <!-- Hero with animated aurora -->
+    <section class="hero">
+      <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="grain" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <p class="kicker" data-reveal>An independent design studio in Copenhagen</p>
+        <h1 class="hero-title" data-words>We build brands and websites that move people.</h1>
+        <div class="hero-foot">
+          <p class="lead" data-reveal>Northlight is a team of nine designers and developers. We help ambitious companies look as good as the work they do, from first sketch to launch day.</p>
+          <div class="hero-actions" data-reveal>
+            <a class="btn magnetic" href="#contact"><span>Start a project</span></a>
+            <a class="btn ghost" href="#work">See our work</a>
+          </div>
+        </div>
       </div>
-      <dl class="stats">
-        <div><dt>120+</dt><dd>projects shipped</dd></div>
-        <div><dt>9 yrs</dt><dd>in business</dd></div>
-        <div><dt>4.9/5</dt><dd>client rating</dd></div>
-      </dl>
+      <a class="scroll-cue" href="#intro" aria-label="Scroll to the next section"><span></span></a>
     </section>
 
-    <section id="services" class="section wrap">
-      <h2>What we do</h2>
-      <ul class="services">
-        <li><span class="n">01</span><h3>Brand identity</h3><p>Naming, logo, color and type systems, and the guidelines to keep them consistent.</p></li>
-        <li><span class="n">02</span><h3>Websites</h3><p>Fast, accessible websites designed around your goals and built to be easy to update.</p></li>
-        <li><span class="n">03</span><h3>Product design</h3><p>Interfaces for apps and dashboards, from first sketches to a tested prototype.</p></li>
-        <li><span class="n">04</span><h3>Campaigns</h3><p>Launch pages, social visuals and short videos that carry one clear message.</p></li>
-      </ul>
+    <!-- Clients -->
+    <section class="clients" aria-label="Clients we have worked with">
+      <p>Trusted by teams at</p>
+      <div class="marquee">
+        <div class="marquee-track" data-marquee>
+          <span class="wm wm1">Halden</span>
+          <span class="wm wm2">orbit/labs</span>
+          <span class="wm wm3">KAPPA</span>
+          <span class="wm wm4">Fjord&amp;Co</span>
+          <span class="wm wm5">mosaic</span>
+          <span class="wm wm6">Vela Bank</span>
+          <span class="wm wm7">NORDKAP</span>
+          <span class="wm wm8">pixelpine</span>
+        </div>
+      </div>
     </section>
 
-    <section id="cases" class="section wrap">
-      <h2>Case studies</h2>
-      <ul class="cases">
-        <li class="case k1"><div class="art"></div><div><small>Food &amp; drink</small><h3>Oat &amp; Co.</h3><p>A new identity and online shop for a bakery growing from one shop to five. Online orders rose 3x in six months.</p><a href="#">Read the story</a></div></li>
-        <li class="case k2"><div class="art"></div><div><small>Health</small><h3>Lumen Clinics</h3><p>A calmer booking experience that cut phone calls by half and made appointments easier to find.</p><a href="#">Read the story</a></div></li>
-        <li class="case k3"><div class="art"></div><div><small>Software</small><h3>Northwind</h3><p>Brand and marketing site for a logistics startup, launched in four weeks before their funding round.</p><a href="#">Read the story</a></div></li>
-      </ul>
+    <!-- Statement that lights up word by word on scroll -->
+    <section id="intro" class="statement">
+      <p data-scrub>Good design is not decoration. It is how people decide whether to trust you. We take the time to understand your business, then design every detail so the right customers notice, believe and act.</p>
     </section>
 
-    <section id="process" class="section wrap">
-      <h2>How we work</h2>
+    <!-- Services -->
+    <section id="services" class="section">
+      <div class="section-head">
+        <h2 data-reveal>What we do</h2>
+        <p data-reveal>Four things, done properly. Most projects combine two or three of them.</p>
+      </div>
+      <div class="services">
+        <details class="service" data-reveal open>
+          <summary><span class="s-name">Brand identity</span><span class="s-icon" aria-hidden="true"></span></summary>
+          <div class="s-body"><p>Naming, logo, type, colour and the rules that hold them together, delivered as a brand book your team will actually use.</p><ul><li>Strategy workshop</li><li>Logo and identity</li><li>Brand guidelines</li></ul></div>
+        </details>
+        <details class="service" data-reveal>
+          <summary><span class="s-name">Websites</span><span class="s-icon" aria-hidden="true"></span></summary>
+          <div class="s-body"><p>Fast, accessible marketing sites with a CMS your team can edit, designed and built in-house with no hand-off gaps.</p><ul><li>UX and content</li><li>Design and build</li><li>CMS and hosting</li></ul></div>
+        </details>
+        <details class="service" data-reveal>
+          <summary><span class="s-name">Product design</span><span class="s-icon" aria-hidden="true"></span></summary>
+          <div class="s-body"><p>Interfaces for web apps and dashboards, from research and prototypes to a design system your developers love.</p><ul><li>Research</li><li>Prototyping</li><li>Design systems</li></ul></div>
+        </details>
+        <details class="service" data-reveal>
+          <summary><span class="s-name">Campaigns</span><span class="s-icon" aria-hidden="true"></span></summary>
+          <div class="s-body"><p>Launch films, landing pages and social kits that tell one clear story across every channel.</p><ul><li>Art direction</li><li>Motion</li><li>Launch pages</li></ul></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Case studies -->
+    <section id="work" class="section work">
+      <div class="section-head">
+        <h2 data-reveal>Selected cases</h2>
+        <div class="carousel-nav" data-reveal>
+          <button class="icon-btn" id="prev" type="button" aria-label="Previous case"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button class="icon-btn" id="next" type="button" aria-label="Next case"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="cases" id="cases" tabindex="0" aria-label="Case studies, scroll sideways">
+        <article class="case" style="--a:#3ee0c5;--b:#0b4b52">
+          <a href="#">
+            <div class="case-art"><span class="shape s1"></span><span class="case-word">Halden</span></div>
+            <div class="case-info"><h3>Halden</h3><p>A new identity and website for a Nordic furniture maker.</p><span class="metric"><b>+148%</b> online sales in 6 months</span></div>
+          </a>
+        </article>
+        <article class="case" style="--a:#8b7bff;--b:#1f1650">
+          <a href="#">
+            <div class="case-art"><span class="shape s2"></span><span class="case-word">Vela</span></div>
+            <div class="case-info"><h3>Vela Bank</h3><p>Rebrand and app design for a digital bank for freelancers.</p><span class="metric"><b>4.8★</b> App Store rating</span></div>
+          </a>
+        </article>
+        <article class="case" style="--a:#ff8a5b;--b:#4a1a0a">
+          <a href="#">
+            <div class="case-art"><span class="shape s3"></span><span class="case-word">orbit</span></div>
+            <div class="case-info"><h3>orbit/labs</h3><p>Launch campaign and site for an AI research tool.</p><span class="metric"><b>32k</b> sign-ups in launch week</span></div>
+          </a>
+        </article>
+        <article class="case" style="--a:#f5d442;--b:#463b05">
+          <a href="#">
+            <div class="case-art"><span class="shape s4"></span><span class="case-word">Fjord</span></div>
+            <div class="case-info"><h3>Fjord &amp; Co</h3><p>Packaging and online shop for a coffee roaster.</p><span class="metric"><b>3×</b> repeat orders</span></div>
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Process -->
+    <section id="process" class="section">
+      <div class="section-head">
+        <h2 data-reveal>How a project runs</h2>
+        <p data-reveal>Most projects take six to ten weeks. You get one team and one weekly call from start to finish.</p>
+      </div>
       <ol class="steps">
-        <li><b>Listen</b><span>A short workshop to understand your goals, customers and constraints.</span></li>
-        <li><b>Design</b><span>We share early directions and refine them with you in weekly reviews.</span></li>
-        <li><b>Build</b><span>Designs become a working product, tested on real devices.</span></li>
-        <li><b>Launch</b><span>We release, measure and hand over everything you need to keep going.</span></li>
+        <li data-reveal><span class="step-n">01</span><h3>Discover</h3><p>A workshop to agree on goals, audience and what success looks like.</p></li>
+        <li data-reveal><span class="step-n">02</span><h3>Design</h3><p>Two clear directions, then one refined until it feels right.</p></li>
+        <li data-reveal><span class="step-n">03</span><h3>Build</h3><p>We develop, test on real devices and load your content.</p></li>
+        <li data-reveal><span class="step-n">04</span><h3>Launch</h3><p>Go live, train your team and measure the first month together.</p></li>
       </ol>
     </section>
 
-    <section class="quote wrap">
-      <blockquote>
-        <p>&ldquo;Northlight understood our business faster than anyone we had worked with. The new site paid for itself within a season.&rdquo;</p>
-        <footer>Dana Whitfield, Founder of Oat &amp; Co.</footer>
-      </blockquote>
+    <!-- Numbers -->
+    <section class="numbers" aria-label="Studio in numbers">
+      <div data-reveal><b><span data-count="120">0</span>+</b><span>projects launched</span></div>
+      <div data-reveal><b><span data-count="14">0</span></b><span>design awards</span></div>
+      <div data-reveal><b><span data-count="9">0</span></b><span>people in the studio</span></div>
+      <div data-reveal><b><span data-count="96">0</span>%</b><span>clients who come back</span></div>
     </section>
 
-    <section id="contact" class="section wrap contact">
-      <div>
-        <h2>Have a project in mind?</h2>
-        <p>Tell us what you are working on. We reply within two working days.</p>
+    <!-- Testimonial -->
+    <section class="section testimonial">
+      <figure data-reveal>
+        <blockquote>&ldquo;Northlight understood our business faster than our own board did. The new site paid for itself in the first quarter.&rdquo;</blockquote>
+        <figcaption><span class="avatar" aria-hidden="true">IL</span><span><b>Ida Lund</b>CEO, Halden</span></figcaption>
+      </figure>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section contact">
+      <div class="contact-copy">
+        <h2 data-reveal>Let&rsquo;s make something people remember.</h2>
+        <p data-reveal>Tell us about your project and we&rsquo;ll reply within one working day with next steps and a rough budget.</p>
+        <ul class="contact-list" data-reveal>
+          <li><span>Email</span><a href="mailto:hello@example.com">hello@example.com</a></li>
+          <li><span>Studio</span>Vesterbrogade 12, Copenhagen</li>
+        </ul>
       </div>
-      <form id="form" novalidate>
+      <form id="form" novalidate data-reveal>
         <label>Name<input name="name" autocomplete="name" required></label>
-        <label>Work email<input name="email" type="email" autocomplete="email" required></label>
-        <label>About the project<textarea name="message" rows="4" required></textarea></label>
+        <label>Company<input name="company" autocomplete="organization"></label>
+        <label class="wide">Email<input name="email" type="email" autocomplete="email" inputmode="email" required></label>
+        <label class="wide">What do you need?
+          <select name="service">
+            <option>Brand identity</option>
+            <option>Website</option>
+            <option>Product design</option>
+            <option>Campaign</option>
+            <option>Not sure yet</option>
+          </select>
+        </label>
+        <label class="wide">Project details<textarea name="message" rows="4" required></textarea></label>
         <button class="btn" type="submit">Send enquiry</button>
         <p class="form-note" id="note" role="status"></p>
       </form>
     </section>
   </main>
 
-  <footer class="foot wrap">
-    <p>&copy; <span id="year">2026</span> Northlight Studio. All rights reserved.</p>
-    <p><a href="#top">Back to top</a></p>
+  <footer class="foot">
+    <div class="foot-row">
+      <p>&copy; <span id="year">2026</span> Northlight Studio</p>
+      <ul>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">LinkedIn</a></li>
+        <li><a href="#">Behance</a></li>
+      </ul>
+      <a href="#top">Back to top ↑</a>
+    </div>
+    <p class="foot-word" aria-hidden="true">Northlight</p>
   </footer>
 
   <script src="script.js"></script>

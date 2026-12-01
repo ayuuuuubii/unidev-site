@@ -134,11 +134,15 @@ export default function Home() {
                       <i />
                       <i />
                     </div>
-                    <div className="tpl-body">
-                      <span className="tb-hero" />
-                      <span className="tb-a" />
-                      <span className="tb-b" />
-                      <span className="tb-c" />
+                    {/* The real template, scaled down: what you see is what you download */}
+                    <div className="tpl-live">
+                      <iframe
+                        src={`/demos/${t.demo}/index.html`}
+                        title={`${t.name} template preview`}
+                        loading="lazy"
+                        tabIndex={-1}
+                        aria-hidden="true"
+                      />
                     </div>
                   </a>
                   <div className="tpl-info">
