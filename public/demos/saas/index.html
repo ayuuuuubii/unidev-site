@@ -10,7 +10,7 @@
     // Runs before the page paints: picks the saved theme and turns on animations.
     (function () {
       var d = document.documentElement, t = null;
-      try { t = localStorage.getItem("theme"); } catch (e) {}
+      try { t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("theme"); } catch (e) {}
       d.setAttribute("data-theme", t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
       d.classList.add("js");
     })();

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Code2, ExternalLink, FileCode, FileText, FolderArchive, Infinity as InfinityIcon } from "lucide-react";
+import { ArrowDown, ArrowRight, Code2, ExternalLink, FileCode, FileText, FolderArchive, Infinity as InfinityIcon } from "lucide-react";
 import { Story } from "@/components/Story";
 import { Pricing } from "@/components/Pricing";
 import { PlatformLogos } from "@/components/PlatformLogos";
@@ -53,6 +53,7 @@ export default function Home() {
           </nav>
           <a className="btn btn-primary btn-sm" href="#templates">
             Browse templates
+            <ArrowDown className="i-down" aria-hidden="true" />
           </a>
         </div>
       </header>
@@ -159,9 +160,10 @@ export default function Home() {
                     <div className="tpl-actions">
                       <BuyButton priceId={t.priceId} label={`${t.name} template`} variant="primary" className="btn-block">
                         Buy for {formatPrice(t)}
+                        <ArrowRight className="i-right" aria-hidden="true" />
                       </BuyButton>
                       <a className="btn btn-secondary btn-block" href={`/demos/${t.demo}/index.html`} target="_blank" rel="noopener">
-                        Live demo <ExternalLink aria-hidden="true" />
+                        Live demo <ExternalLink className="i-out" aria-hidden="true" />
                       </a>
                     </div>
                   </div>
@@ -225,6 +227,7 @@ export default function Home() {
             <div className="cta-actions">
               <a className="btn btn-primary" href="#templates">
                 Browse templates
+                <ArrowDown className="i-down" aria-hidden="true" />
               </a>
               <a className="btn btn-secondary" href="#pricing">
                 See pricing

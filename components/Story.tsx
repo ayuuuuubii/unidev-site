@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { BadgeCheck, CreditCard, FolderArchive, Moon, Receipt, Smartphone } from "lucide-react";
+import { ArrowDown, BadgeCheck, CreditCard, FolderArchive, Moon, Receipt, Smartphone } from "lucide-react";
 
 /* ───────── Content ───────── */
 
@@ -54,25 +54,28 @@ function PixelIcon({ rows, tint }: { rows: string[]; tint: string }) {
   );
 }
 
+const SLUG: Record<string, string> = { Portfolio: "portfolio", Agency: "agency", "SaaS launch": "saas" };
+/* Which part of the tall phone screenshot each card frames (object-position y) */
+const FOCUS: Record<string, string> = { portfolio: "46%", agency: "40%", saas: "6%" };
+
+/* Real phone screenshot of the template, captured by scripts/shots.mjs */
 function CardUI({ card }: { card: Card }) {
+  const theme = card.dark ? "dark" : "light";
   return (
-    <div className={`ui ui-tpl${card.dark ? " is-dark" : ""}`}>
-      <i className="ui-chrome">
-        <b />
-        <b />
-        <b />
-      </i>
-      <i className="ui-hero" />
-      <i className="ui-line w70" />
-      <i className="ui-line w45" />
-      <span className="ui-grid">
-        <i />
-        <i />
-        <i />
-      </span>
+    <div className={`ui ui-shot${card.dark ? " is-dark" : ""}`}>
+      <img
+        style={{ objectPosition: `50% ${FOCUS[SLUG[card.title]]}` }}
+        src={`/shots/${SLUG[card.title]}-${theme}-phone.webp`} alt="" width={1040} height={2133} decoding="async" draggable={false} />
     </div>
   );
 }
+
+/* Real desktop screenshots that take turns inside one browser window */
+const SITES = [
+  { shot: "portfolio-light", url: "alexmorgan.design" },
+  { shot: "agency-dark", url: "northlight.studio" },
+  { shot: "saas-dark", url: "getpulse.app" },
+];
 
 function Browser() {
   return (
@@ -81,37 +84,34 @@ function Browser() {
         <i />
         <i />
         <i />
-        <span className="b-url">yourbrand.com</span>
+        <span className="b-url">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+          <span className="b-urls">
+            {SITES.map((s, i) => (
+              <span key={s.url} className="b-cycle" style={{ "--i": i } as React.CSSProperties}>
+                {s.url}
+              </span>
+            ))}
+          </span>
+        </span>
       </div>
       <div className="b-page">
-        <div className="b-nav">
-          <b />
-          <span>
-            <i />
-            <i />
-            <i />
-          </span>
-          <em />
-        </div>
-        <div className="b-hero">
-          <div className="b-copy">
-            <i className="b-h1" />
-            <i className="b-h1 short" />
-            <i className="b-p" />
-            <i className="b-p short" />
-            <em className="b-btn" />
-          </div>
-          <div className="b-img" />
-        </div>
-        <div className="b-products">
-          {["var(--peach)", "var(--ice)", "var(--lav)", "var(--butter)"].map((c) => (
-            <span key={c}>
-              <i style={{ background: c }} />
-              <b />
-              <em />
-            </span>
-          ))}
-        </div>
+        {SITES.map((s, i) => (
+          <img
+            key={s.shot}
+            className="b-cycle"
+            style={{ "--i": i } as React.CSSProperties}
+            src={`/shots/${s.shot}-desktop.webp`}
+            alt=""
+            width={1600}
+            height={1000}
+            decoding="async"
+            draggable={false}
+          />
+        ))}
       </div>
     </div>
   );
@@ -330,6 +330,7 @@ export function Story() {
             <div className="st-actions">
               <a className="btn btn-primary" href="#templates">
                 Browse templates
+                <ArrowDown className="i-down" aria-hidden="true" />
               </a>
               <a className="btn btn-secondary" href="#pricing">
                 See pricing

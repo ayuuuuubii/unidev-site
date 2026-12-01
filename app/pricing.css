@@ -343,7 +343,7 @@
   font-size: 15px;
   font-weight: 620;
   cursor: pointer;
-  transition: transform 200ms var(--ease-out), background-color 200ms;
+  transition: scale 200ms var(--ease-out), background-color 200ms;
 }
 .pc-cta-label {
   position: relative;
@@ -363,7 +363,7 @@
   transform: translateX(4px);
 }
 .pc-cta:active {
-  transform: scale(0.98);
+  scale: 0.98;
 }
 .pc-cta-main {
   border-color: transparent;

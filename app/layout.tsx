@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { CheckoutProvider } from "@/components/Checkout";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { MagneticButtons } from "@/components/MagneticButtons";
 import "./globals.css";
 import "./story.css";
 import "./pricing.css";
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={inter.variable}>
       <body>
         <SmoothScroll />
+        <MagneticButtons />
         <CheckoutProvider>{children}</CheckoutProvider>
       </body>
     </html>
