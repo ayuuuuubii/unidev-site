@@ -8,7 +8,7 @@ export default function Privacy() {
   return (
     <LegalPage title="Privacy policy">
       <p>
-        This explains what personal information {LEGAL.brand} ({LEGAL.legalName}) collects through {LEGAL.site}, why,
+        This explains what personal information {LEGAL.brand} ({LEGAL.legalName}, {LEGAL.country}) collects through {LEGAL.site}, why,
         and what your choices are.
       </p>
 

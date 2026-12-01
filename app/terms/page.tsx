@@ -8,7 +8,7 @@ export default function Terms() {
   return (
     <LegalPage title="Terms of service">
       <p>
-        These terms apply when you buy from or use {LEGAL.brand} ({LEGAL.site}), operated by {LEGAL.legalName}. By
+        These terms apply when you buy from or use {LEGAL.brand} ({LEGAL.site}), operated by {LEGAL.legalName}, based in {LEGAL.country}. By
         placing an order or sending a request you agree to them.
       </p>
 
@@ -74,6 +74,12 @@ export default function Terms() {
       <p>
         We may update these terms. The version on this page applies to orders placed after the date at the top. Rules
         that can&apos;t be changed by contract in your country, such as consumer protection rights, still apply.
+      </p>
+
+      <h2>Governing law</h2>
+      <p>
+        These terms are governed by the laws of {LEGAL.country}. Disputes go to the competent courts of {LEGAL.country},
+        unless consumer protection law where you live gives you the right to use your local courts.
       </p>
 
       <h2>Contact</h2>
