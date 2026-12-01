@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Story } from "@/components/Story";
 import { Pricing } from "@/components/Pricing";
+import { LEGAL } from "@/lib/legal";
 import { PlatformLogos } from "@/components/PlatformLogos";
 import { CustomRequest } from "@/components/CustomRequest";
 import { BuyButton } from "@/components/Checkout";
@@ -284,6 +285,7 @@ export default function Home() {
             <a href="#templates">Templates</a>
             <a href="#pricing">Pricing</a>
             <a href="#custom">Custom project</a>
+            <a href={`mailto:${LEGAL.email}`}>Contact</a>
             <a href="/terms">Terms</a>
             <a href="/privacy">Privacy</a>
             <a href="/refunds">Refunds</a>

@@ -26,7 +26,8 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
     if (!token || paddle?.Initialized) return;
     initializePaddle({
       token,
-      environment: (process.env.NEXT_PUBLIC_PADDLE_ENV || "sandbox") as Environments,
+      // Live client-side tokens start with "live_", sandbox ones with "test_": follow the token so they can never mismatch.
+      environment: (token.startsWith("live_") ? "production" : "sandbox") as Environments,
       eventCallback: (event) => {
         if (event.type === "checkout.warning") console.warn("[Paddle]", event.detail);
         else if (event.name === "checkout.error" || event.name === "checkout.payment.error")
