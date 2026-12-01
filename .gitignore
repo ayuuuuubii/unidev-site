@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+/data
+
+# keep the template env file
+!.env.example
+# local tool config
+/.claude
