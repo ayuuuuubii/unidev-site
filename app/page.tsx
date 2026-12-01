@@ -284,6 +284,9 @@ export default function Home() {
             <a href="#templates">Templates</a>
             <a href="#pricing">Pricing</a>
             <a href="#custom">Custom project</a>
+            <a href="/terms">Terms</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/refunds">Refunds</a>
           </nav>
         </div>
       </footer>
