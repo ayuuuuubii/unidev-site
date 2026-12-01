@@ -37,8 +37,11 @@ Everything you need in one place. Updated automatically by \`npm run sync\` in t
 
 ${zips.map((z) => `- ${z} (${size(z)})`).join("\n")}
 
-When someone buys, Paddle sends you an email notification. Send the matching ZIP to the buyer's email.
-Bundles: send all the ZIPs above.
+Delivery is automatic. When someone pays, Paddle calls the website, which emails the buyer a signed download
+link (valid 14 days) for the right ZIP(s). You also get a copy of every order by email.
+Until the sending domain is verified in Resend, buyers are NOT emailed directly: your copy contains the links,
+and you forward them to the buyer. After changing a template, run \`npm run sync\`, then commit and push so
+the live site serves the new ZIP (the site's copy lives in private/zips).
 
 ## appeal-text.md
 
