@@ -11,6 +11,8 @@ export type Product = {
   priceId?: string;
   /** Folder under /demos with the live, clickable version of the template. */
   demo?: string;
+  /** ZIP files in private/zips that a buyer of this product receives. */
+  files: ("portfolio-template.zip" | "agency-template.zip" | "saas-template.zip")[];
 };
 
 const env = (key: string) => process.env[key] || undefined;
@@ -22,6 +24,7 @@ export const templates: Product[] = [
     summary: "Project grid, about page and contact section for freelancers and creators.",
     price: 39,
     demo: "portfolio",
+    files: ["portfolio-template.zip"],
     includes: ["Home, work and contact sections", "Light and dark themes", "Plain HTML, CSS and JavaScript"],
     priceId: env("NEXT_PUBLIC_PADDLE_PRICE_TPL_PORTFOLIO"),
   },
@@ -31,6 +34,7 @@ export const templates: Product[] = [
     summary: "Services, case studies and a contact section for studios and small teams.",
     price: 59,
     demo: "agency",
+    files: ["agency-template.zip"],
     includes: ["Services and case study sections", "Light and dark themes", "Plain HTML, CSS and JavaScript"],
     priceId: env("NEXT_PUBLIC_PADDLE_PRICE_TPL_AGENCY"),
   },
@@ -40,6 +44,7 @@ export const templates: Product[] = [
     summary: "Landing page with features, pricing, FAQ and a waitlist section for a new product.",
     price: 69,
     demo: "saas",
+    files: ["saas-template.zip"],
     includes: ["Features, pricing and FAQ", "Light and dark themes", "Plain HTML, CSS and JavaScript"],
     priceId: env("NEXT_PUBLIC_PADDLE_PRICE_TPL_SAAS"),
   },
@@ -54,6 +59,7 @@ export const bundles: Bundle[] = [
     summary: "Every template in the catalog for one price, for your own projects.",
     price: 129,
     featured: true,
+    files: ["portfolio-template.zip", "agency-template.zip", "saas-template.zip"],
     includes: ["All 3 templates as ZIP files", "Every new template added later", "Use on your own sites", "Setup guide in each ZIP"],
     priceId: env("NEXT_PUBLIC_PADDLE_PRICE_BUNDLE"),
   },
@@ -62,6 +68,7 @@ export const bundles: Bundle[] = [
     name: "Bundle with client license",
     summary: "The full bundle, plus the right to use the templates in paid work for your clients.",
     price: 249,
+    files: ["portfolio-template.zip", "agency-template.zip", "saas-template.zip"],
     includes: ["Everything in the bundle", "Use in paid client projects", "Unlimited client sites", "Setup guide in each ZIP"],
     priceId: env("NEXT_PUBLIC_PADDLE_PRICE_BUNDLE_CLIENT"),
   },

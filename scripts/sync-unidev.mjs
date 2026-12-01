@@ -2,6 +2,7 @@
 //   ../unidev/zips/            the ZIP files customers receive
 //   ../unidev/appeal-text.md   the Paddle appeal text (from docs/appeal.md)
 //   ../unidev/README.md        an index of what is inside, generated here
+//   ./private/zips/            the copy the website serves through signed download links (commit it)
 // Run it after adding or changing a template:  npm run sync   (or: node scripts/sync-unidev.mjs)
 
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -18,6 +19,11 @@ mkdirSync(join(target, "zips"), { recursive: true });
 for (const f of readdirSync(join(target, "zips"))) rmSync(join(target, "zips", f));
 const zips = readdirSync(join(root, "release")).filter((f) => f.endsWith(".zip"));
 for (const z of zips) cpSync(join(root, "release", z), join(target, "zips", z));
+
+// The site serves downloads from private/zips (signed links only), so keep a copy there too.
+mkdirSync(join(root, "private", "zips"), { recursive: true });
+for (const f of readdirSync(join(root, "private", "zips"))) rmSync(join(root, "private", "zips", f));
+for (const z of zips) cpSync(join(root, "release", z), join(root, "private", "zips", z));
 
 if (existsSync(join(root, "docs", "appeal.md"))) cpSync(join(root, "docs", "appeal.md"), join(target, "appeal-text.md"));
 
