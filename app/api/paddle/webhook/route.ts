@@ -1,7 +1,5 @@
 import { checkPaddleIp, verifyPaddleSignature } from "@/lib/paddle-webhook";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
 
 // Receives Paddle notifications. Every request must (1) come from a Paddle IP and (2) carry a valid
 // signature made with one of our endpoint secrets. Provisioning/fulfilment belongs here, never in the
