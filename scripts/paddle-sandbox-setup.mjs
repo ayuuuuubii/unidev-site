@@ -17,16 +17,11 @@ if (!KEY.startsWith("pdl_sdbx_")) fail("That key isn't a sandbox key (sandbox ke
 
 // Must match lib/catalog.ts
 const CATALOG = [
-  { id: "tpl-store", env: "NEXT_PUBLIC_PADDLE_PRICE_TPL_STORE", name: "Store website template", cents: 7900, desc: "Online shop template delivered as a ZIP." },
-  { id: "tpl-restaurant", env: "NEXT_PUBLIC_PADDLE_PRICE_TPL_RESTAURANT", name: "Restaurant website template", cents: 5900, desc: "Menu and ordering template delivered as a ZIP." },
+  { id: "tpl-portfolio", env: "NEXT_PUBLIC_PADDLE_PRICE_TPL_PORTFOLIO", name: "Portfolio website template", cents: 3900, desc: "Portfolio template delivered as a ZIP." },
   { id: "tpl-agency", env: "NEXT_PUBLIC_PADDLE_PRICE_TPL_AGENCY", name: "Agency website template", cents: 5900, desc: "Studio and agency template delivered as a ZIP." },
   { id: "tpl-saas", env: "NEXT_PUBLIC_PADDLE_PRICE_TPL_SAAS", name: "SaaS launch website template", cents: 6900, desc: "Launch page template delivered as a ZIP." },
-  { id: "tpl-realestate", env: "NEXT_PUBLIC_PADDLE_PRICE_TPL_REALESTATE", name: "Real estate website template", cents: 7900, desc: "Property listings template delivered as a ZIP." },
-  { id: "tpl-portfolio", env: "NEXT_PUBLIC_PADDLE_PRICE_TPL_PORTFOLIO", name: "Portfolio website template", cents: 3900, desc: "Portfolio template delivered as a ZIP." },
-  { id: "plan-app", env: "NEXT_PUBLIC_PADDLE_PRICE_APP", name: "Web app", cents: 49000, desc: "Business web app set up with your brand and data." },
-  { id: "plan-automation", env: "NEXT_PUBLIC_PADDLE_PRICE_AUTOMATION", name: "Automation system", cents: 29000, desc: "Up to 5 connected workflows with monitoring." },
-  { id: "plan-app-client", env: "NEXT_PUBLIC_PADDLE_PRICE_APP_CLIENT", name: "Web app, client license", cents: 99000, desc: "Web app you can deliver to a paying client." },
-  { id: "plan-automation-client", env: "NEXT_PUBLIC_PADDLE_PRICE_AUTOMATION_CLIENT", name: "Automation system, client license", cents: 59000, desc: "Automation system you can deliver to a paying client." },
+  { id: "bundle", env: "NEXT_PUBLIC_PADDLE_PRICE_BUNDLE", name: "All templates bundle", cents: 12900, desc: "All uniDev website templates as ZIP files." },
+  { id: "bundle-client", env: "NEXT_PUBLIC_PADDLE_PRICE_BUNDLE_CLIENT", name: "All templates bundle, client license", cents: 24900, desc: "All uniDev templates with the right to use them in paid client work." },
 ];
 
 async function paddle(method, path, body) {

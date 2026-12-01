@@ -638,3 +638,20 @@
     display: none !important;
   }
 }
+
+/* Dark variant of the template mini-UI */
+.ui-tpl.is-dark {
+  background: #1b1a2e;
+}
+.ui-tpl.is-dark .ui-chrome b {
+  background: rgba(255, 255, 255, 0.28);
+}
+.ui-tpl.is-dark .ui-hero {
+  background: radial-gradient(circle at 78% 40%, var(--c) 0 1.1em, transparent 1.15em), #2c2a4a;
+}
+.ui-tpl.is-dark .ui-line {
+  background: rgba(255, 255, 255, 0.22);
+}
+.ui-tpl.is-dark .ui-grid i {
+  background: rgba(255, 255, 255, 0.14);
+}

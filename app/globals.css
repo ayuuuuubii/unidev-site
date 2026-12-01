@@ -1158,3 +1158,20 @@ textarea {
     animation: none !important;
   }
 }
+
+/* Template cards: buy + live demo buttons */
+.tpl-thumb {
+  text-decoration: none;
+}
+.tpl-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+}
+.tpl-actions .btn svg {
+  width: 16px;
+  height: 16px;
+}
+.tpl-actions .btn {
+  margin-top: 0;
+}

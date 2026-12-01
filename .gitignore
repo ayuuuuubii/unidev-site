@@ -45,3 +45,6 @@ next-env.d.ts
 !.env.example
 # local tool config
 /.claude
+
+# built template ZIPs (the products themselves; delivered by email, never served publicly)
+/release

@@ -13,9 +13,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "uniDev — Website templates, web apps and automations",
+  title: "uniDev — Ready-made website templates as ZIP files",
   description:
-    "Buy a finished website as a ZIP, a business web app set up for you, or automation systems for your orders and leads. Secure checkout by Paddle.",
+    "Buy a finished website template once and download it as a ZIP. Light and dark themes, plain HTML, CSS and JavaScript, live demos, and secure checkout by Paddle.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

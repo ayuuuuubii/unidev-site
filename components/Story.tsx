@@ -3,28 +3,19 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { AppWindow, BadgeCheck, CreditCard, FolderArchive, Receipt, Workflow } from "lucide-react";
+import { BadgeCheck, CreditCard, FolderArchive, Moon, Receipt, Smartphone } from "lucide-react";
 
 /* ───────── Content ───────── */
 
-type Card =
-  | { kind: "tpl"; title: string; sub: string; c: string }
-  | { kind: "app"; title: string; sub: string; c: string; bars: number[] }
-  | { kind: "flow"; title: string; sub: string; c: string; nodes: string[] };
+type Card = { kind: "tpl"; title: string; sub: string; c: string; dark?: boolean };
 
 const CARDS: Card[] = [
-  { kind: "tpl", title: "Store", sub: "Website template", c: "var(--peach)" },
-  { kind: "app", title: "Booking app", sub: "Web app", c: "var(--ice)", bars: [40, 65, 52, 88, 70] },
-  { kind: "flow", title: "Order to invoice", sub: "Automation", c: "var(--butter)", nodes: ["Order paid", "Invoice sent", "Team alert"] },
-  { kind: "tpl", title: "Restaurant", sub: "Website template", c: "var(--orchid)" },
-  { kind: "app", title: "Client portal", sub: "Web app", c: "var(--peri)", bars: [70, 45, 80, 58, 92] },
-  { kind: "flow", title: "Lead to CRM", sub: "Automation", c: "var(--lav)", nodes: ["Form filled", "Contact saved", "Reply sent"] },
-  { kind: "tpl", title: "Agency", sub: "Website template", c: "var(--ice)" },
-  { kind: "app", title: "Sales dashboard", sub: "Web app", c: "var(--peach)", bars: [30, 48, 62, 76, 95] },
-  { kind: "flow", title: "Stock alerts", sub: "Automation", c: "var(--orchid)", nodes: ["Stock low", "Supplier email", "Sheet updated"] },
-  { kind: "tpl", title: "SaaS launch", sub: "Website template", c: "var(--butter)" },
-  { kind: "tpl", title: "Real estate", sub: "Website template", c: "var(--lav)" },
-  { kind: "tpl", title: "Portfolio", sub: "Website template", c: "var(--peri)" },
+  { kind: "tpl", title: "Portfolio", sub: "Light theme", c: "var(--peach)" },
+  { kind: "tpl", title: "Agency", sub: "Dark theme", c: "var(--ice)", dark: true },
+  { kind: "tpl", title: "SaaS launch", sub: "Light theme", c: "var(--butter)" },
+  { kind: "tpl", title: "Portfolio", sub: "Dark theme", c: "var(--orchid)", dark: true },
+  { kind: "tpl", title: "Agency", sub: "Light theme", c: "var(--peri)" },
+  { kind: "tpl", title: "SaaS launch", sub: "Dark theme", c: "var(--lav)", dark: true },
 ];
 
 /* 7×7 pixel icons shown before the headline types in: browser, cart, bolt, chat, chart, gear, heart */
@@ -43,9 +34,9 @@ const HEADLINE = "Built to launch.";
 
 const STICKERS = [
   { label: "ZIP download", Icon: FolderArchive, c: "var(--peri)", left: "6%", top: "-34%", r: -6 },
-  { label: "Web apps", Icon: AppWindow, c: "var(--lav)", left: "24%", top: "108%", r: 5 },
+  { label: "Light and dark", Icon: Moon, c: "var(--lav)", left: "24%", top: "108%", r: 5 },
   { label: "Every file editable", Icon: BadgeCheck, c: "var(--butter)", left: "41%", top: "-30%", r: 4 },
-  { label: "Automations", Icon: Workflow, c: "var(--orchid)", left: "58%", top: "112%", r: -5 },
+  { label: "Responsive", Icon: Smartphone, c: "var(--orchid)", left: "58%", top: "112%", r: -5 },
   { label: "Paddle checkout", Icon: CreditCard, c: "var(--peach)", left: "74%", top: "-36%", r: -3 },
   { label: "VAT handled for you", Icon: Receipt, c: "var(--ice)", left: "88%", top: "106%", r: 6 },
 ];
@@ -64,49 +55,21 @@ function PixelIcon({ rows, tint }: { rows: string[]; tint: string }) {
 }
 
 function CardUI({ card }: { card: Card }) {
-  if (card.kind === "tpl")
-    return (
-      <div className="ui ui-tpl">
-        <i className="ui-chrome">
-          <b />
-          <b />
-          <b />
-        </i>
-        <i className="ui-hero" />
-        <i className="ui-line w70" />
-        <i className="ui-line w45" />
-        <span className="ui-grid">
-          <i />
-          <i />
-          <i />
-        </span>
-      </div>
-    );
-  if (card.kind === "app")
-    return (
-      <div className="ui ui-app">
-        <i className="ui-side" />
-        <span className="ui-main">
-          <i className="ui-line w50" />
-          <span className="ui-bars">
-            {card.bars.map((h, i) => (
-              <i key={i} style={{ height: `${h}%` }} />
-            ))}
-          </span>
-          <span className="ui-kpis">
-            <i />
-            <i />
-          </span>
-        </span>
-      </div>
-    );
   return (
-    <div className="ui ui-flow">
-      {card.nodes.map((n) => (
-        <span key={n} className="ui-node">
-          {n}
-        </span>
-      ))}
+    <div className={`ui ui-tpl${card.dark ? " is-dark" : ""}`}>
+      <i className="ui-chrome">
+        <b />
+        <b />
+        <b />
+      </i>
+      <i className="ui-hero" />
+      <i className="ui-line w70" />
+      <i className="ui-line w45" />
+      <span className="ui-grid">
+        <i />
+        <i />
+        <i />
+      </span>
     </div>
   );
 }
@@ -282,7 +245,7 @@ export function Story() {
             x: (i) => Math.sin((wA(i) * Math.PI) / 180) * wR(),
             y: (i) => -Math.cos((wA(i) * Math.PI) / 180) * wR(),
             rotation: (i) => wA(i),
-            scale: 0.62,
+            scale: n > 8 ? 0.62 : 0.85,
             duration: 1.1,
             stagger: 0.02,
           },
@@ -361,22 +324,22 @@ export function Story() {
               </span>
             </h1>
             <p className="st-sub">
-              Website templates you download as a ZIP, web apps set up for your clients, and automations that clear your
-              busywork. Buy once through Paddle and keep every file.
+              Ready-made website templates you download as a ZIP. Open the live demo, buy once through Paddle and keep every
+              file.
             </p>
             <div className="st-actions">
               <a className="btn btn-primary" href="#templates">
                 Browse templates
               </a>
-              <a className="btn btn-secondary" href="#custom">
-                Describe a project
+              <a className="btn btn-secondary" href="#pricing">
+                See pricing
               </a>
             </div>
           </header>
 
           <div className="deck" role="list" aria-label="What uniDev builds">
             {CARDS.map((card) => (
-              <div className="slot" role="listitem" key={card.title}>
+              <div className="slot" role="listitem" key={`${card.title}-${card.sub}`}>
                 <article className="card" style={{ "--c": card.c } as React.CSSProperties}>
                   <CardUI card={card} />
                   <div className="card-meta">
@@ -390,7 +353,7 @@ export function Story() {
 
           <div className="wheel-text">
             <h2>Pick a starting point.</h2>
-            <p>Templates, web apps and automations. All finished, all yours to change.</p>
+            <p>Three finished websites, each with a light and a dark theme. All yours to change.</p>
           </div>
 
           <p className="from-line">

@@ -1,41 +1,40 @@
 import Image from "next/image";
-import {
-  Code2,
-  FileCode,
-  Folder,
-  FolderArchive,
-  Infinity as InfinityIcon,
-} from "lucide-react";
+import { Code2, ExternalLink, FileCode, FileText, FolderArchive, Infinity as InfinityIcon } from "lucide-react";
 import { Story } from "@/components/Story";
 import { Pricing } from "@/components/Pricing";
-import { LEGAL } from "@/lib/legal";
 import { PlatformLogos } from "@/components/PlatformLogos";
-import { CustomRequest } from "@/components/CustomRequest";
 import { BuyButton } from "@/components/Checkout";
-import { automations, formatPrice, plans, templates } from "@/lib/catalog";
+import { LEGAL } from "@/lib/legal";
+import { bundles, formatPrice, templates } from "@/lib/catalog";
 
 const FAQ = [
   {
     q: "What exactly do I get with a template?",
-    a: "A ZIP with the full source: HTML, CSS, JavaScript, images and a setup guide. You can host it on any web host, edit every file, and you never pay a monthly platform fee.",
+    a: "A ZIP file with the complete website: HTML, CSS and JavaScript files, a setup guide and the license. Upload it to any web host, edit every file, and you never pay a monthly platform fee.",
   },
   {
     q: "How is this different from Shopify or Wix?",
-    a: "Those platforms rent you a store for a monthly fee and keep the code. With uniDev you buy the site once and own the files. If you'd rather stay on a platform, we can also build or automate on top of it.",
+    a: "Those platforms rent you a site for a monthly fee and keep the code. With uniDev you buy the template once and own the files.",
+  },
+  {
+    q: "Can I try a template before I buy?",
+    a: "Yes. Every template has a live demo you can open and click through. The ZIP contains exactly the same files.",
+  },
+  {
+    q: "How do I receive my files?",
+    a: "After checkout we email a download link to the address you used, usually within a few hours and always within 24 hours. Paddle also emails your receipt right away.",
+  },
+  {
+    q: "Can I use a template for my clients?",
+    a: "The standard license covers your own business and projects. To use templates in paid client work, choose the bundle with client license.",
   },
   {
     q: "Who handles payment, tax and invoices?",
-    a: "Paddle, our checkout partner, takes the payment, calculates sales tax or VAT for your country and emails you the invoice.",
-  },
-  {
-    q: "What if nothing in the catalog fits?",
-    a: "Describe your project in the form above. We reply within 2 working days with questions or a fixed quote, and you only pay once you accept it.",
+    a: "Paddle, our merchant of record, takes the payment, works out sales tax or VAT for your country and emails you the invoice.",
   },
 ];
 
 export default function Home() {
-  const planAutomation = plans[2];
-
   return (
     <>
       <a className="skip-link" href="#main">
@@ -49,9 +48,8 @@ export default function Home() {
           </a>
           <nav className="header-nav" aria-label="Primary">
             <a href="#templates">Templates</a>
-            <a href="#automations">Automations</a>
             <a href="#pricing">Pricing</a>
-            <a href="#custom">Custom project</a>
+            <a href="#faq">FAQ</a>
           </nav>
           <a className="btn btn-primary btn-sm" href="#templates">
             Browse templates
@@ -72,24 +70,20 @@ export default function Home() {
                 Store builders rent you a site by the month. A uniDev template is a finished website you download once,
                 host where you like and change however you want.
               </p>
-              <p className="platforms-label">Instead of renting a store on</p>
+              <p className="platforms-label">Instead of renting a site on</p>
               <PlatformLogos />
             </div>
 
             <figure className="zip-card" aria-label="Contents of a uniDev template ZIP">
               <div className="zip-head">
                 <FolderArchive aria-hidden="true" />
-                <span>store-template.zip</span>
-                <em>4.2 MB</em>
+                <span>portfolio-template.zip</span>
+                <em>&lt; 1 MB</em>
               </div>
               <ul className="zip-tree" role="list">
                 <li>
-                  <Folder aria-hidden="true" />
-                  pages/ <small>home, shop, product, cart, contact</small>
-                </li>
-                <li>
-                  <Folder aria-hidden="true" />
-                  assets/ <small>images, icons, fonts</small>
+                  <FileCode aria-hidden="true" />
+                  index.html <small>the whole page, ready to open</small>
                 </li>
                 <li>
                   <FileCode aria-hidden="true" />
@@ -97,11 +91,15 @@ export default function Home() {
                 </li>
                 <li>
                   <FileCode aria-hidden="true" />
-                  app.js <small>cart and filters</small>
+                  script.js <small>theme switch and menu</small>
                 </li>
                 <li>
-                  <FileCode aria-hidden="true" />
+                  <FileText aria-hidden="true" />
                   README.md <small>step-by-step setup</small>
+                </li>
+                <li>
+                  <FileText aria-hidden="true" />
+                  LICENSE.txt <small>what you may do with it</small>
                 </li>
               </ul>
               <figcaption className="zip-foot">
@@ -122,12 +120,15 @@ export default function Home() {
             <header className="section-head">
               <p className="kicker">Website templates</p>
               <h2 id="templates-title">Pick a finished site and make it yours.</h2>
-              <p className="lead">Each template is a complete, responsive website. Buy it, download the ZIP, add your brand.</p>
+              <p className="lead">
+                Each template is a complete, responsive website with a light and a dark theme. Open the live demo, then
+                buy it and download the ZIP.
+              </p>
             </header>
             <ul className="tpl-grid" role="list">
               {templates.map((t) => (
                 <li key={t.id} className="tpl-card">
-                  <div className={`tpl-thumb tpl-${t.id.replace("tpl-", "")}`} aria-hidden="true">
+                  <a className={`tpl-thumb tpl-${t.id.replace("tpl-", "")}`} href={`/demos/${t.demo}/index.html`} target="_blank" rel="noopener" aria-label={`Open the ${t.name} live demo`}>
                     <div className="tpl-bar">
                       <i />
                       <i />
@@ -139,7 +140,7 @@ export default function Home() {
                       <span className="tb-b" />
                       <span className="tb-c" />
                     </div>
-                  </div>
+                  </a>
                   <div className="tpl-info">
                     <div className="tpl-title">
                       <h3>{t.name}</h3>
@@ -151,9 +152,14 @@ export default function Home() {
                         <li key={x}>{x}</li>
                       ))}
                     </ul>
-                    <BuyButton priceId={t.priceId} label={`${t.name} template`} variant="secondary" className="btn-block">
-                      Buy {t.name} template
-                    </BuyButton>
+                    <div className="tpl-actions">
+                      <BuyButton priceId={t.priceId} label={`${t.name} template`} variant="primary" className="btn-block">
+                        Buy for {formatPrice(t)}
+                      </BuyButton>
+                      <a className="btn btn-secondary btn-block" href={`/demos/${t.demo}/index.html`} target="_blank" rel="noopener">
+                        Live demo <ExternalLink aria-hidden="true" />
+                      </a>
+                    </div>
                   </div>
                 </li>
               ))}
@@ -161,83 +167,32 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Automations */}
-        <section className="section" id="automations" aria-labelledby="auto-title">
-          <div className="container auto-grid">
-            <div>
-              <p className="kicker">Automation systems</p>
-              <h2 id="auto-title">Let the repetitive work run itself.</h2>
-              <p className="lead">
-                We connect your store, forms, inbox and spreadsheets so orders, leads and updates move on their own. You
-                get alerts if anything fails.
-              </p>
-              <div className="auto-cta">
-                <BuyButton priceId={planAutomation.priceId} label="Automation system">
-                  Buy automation system · {formatPrice(planAutomation)}
-                </BuyButton>
-                <a className="btn btn-secondary" href="#custom">
-                  Ask for a custom workflow
-                </a>
-              </div>
-            </div>
-            <ol className="auto-list" role="list">
-              {automations.map((a) => (
-                <li key={a.title}>
-                  <h3>{a.title}</h3>
-                  <p>{a.detail}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
         <Pricing
-          tiers={plans.map((p) => ({
-            id: p.id,
-            kind: p.kind,
-            name: p.name,
-            summary: p.summary,
-            includes: p.includes,
-            price: p.price,
-            clientPrice: p.clientPrice ?? p.price,
-            priceId: p.priceId,
-            clientPriceId: p.clientPriceId,
-          }))}
+          tiers={[
+            {
+              id: "single",
+              name: "Single template",
+              summary: "One finished website. Download the ZIP and host it anywhere.",
+              includes: ["Complete source code as a ZIP", "No monthly platform fee", "Light and dark themes", "Setup guide included"],
+              price: Math.min(...templates.map((t) => t.price)),
+              prefix: "From ",
+              action: "templates",
+            },
+            ...bundles.map((b) => ({
+              id: b.id,
+              name: b.name,
+              summary: b.summary,
+              includes: b.includes,
+              price: b.price,
+              priceId: b.priceId,
+              featured: b.featured,
+              action: "buy" as const,
+            })),
+          ]}
         />
 
-        {/* Custom request */}
-        <section className="section custom" id="custom" aria-labelledby="custom-title">
-          <div className="blob blob-side" aria-hidden="true">
-            <span className="b b1" />
-            <span className="b b2" />
-            <span className="b b3" />
-            <span className="b b4" />
-          </div>
-          <div className="container custom-grid">
-            <div>
-              <p className="kicker">Custom project</p>
-              <h2 id="custom-title">Tell us what you need. We build it.</h2>
-              <p className="lead">
-                Describe the website, app or automation in your own words. No technical terms needed.
-              </p>
-              <ol className="custom-steps" role="list">
-                <li>
-                  <b>You describe it</b> in a few sentences.
-                </li>
-                <li>
-                  <b>We reply with a fixed quote</b> within 2 working days.
-                </li>
-                <li>
-                  <b>You pay through Paddle</b> and we start building.
-                </li>
-              </ol>
-            </div>
-            <CustomRequest />
-          </div>
-        </section>
-
         {/* FAQ */}
-        <section className="section" aria-labelledby="faq-title">
+        <section className="section" id="faq" aria-labelledby="faq-title">
           <div className="container faq-grid">
             <h2 id="faq-title">Questions</h2>
             <div className="faq">
@@ -261,14 +216,14 @@ export default function Home() {
           <div className="container cta-inner">
             <div>
               <h2 id="cta-title">Your next launch is already built.</h2>
-              <p>Pick a template, an app or an automation, and start from something finished.</p>
+              <p>Open a live demo, pick the template you like and start from something finished.</p>
             </div>
             <div className="cta-actions">
               <a className="btn btn-primary" href="#templates">
                 Browse templates
               </a>
-              <a className="btn btn-secondary" href="#custom">
-                Describe your project
+              <a className="btn btn-secondary" href="#pricing">
+                See pricing
               </a>
             </div>
           </div>
@@ -278,13 +233,10 @@ export default function Home() {
       <footer className="site-footer">
         <div className="container footer-inner">
           <Image src="/unidev-logo.png" alt="uniDev" width={640} height={189} className="footer-logo" />
-          <p>
-            © 2026 uniDev. Payments processed by Paddle.com, our merchant of record.
-          </p>
+          <p>© 2026 uniDev. Payments processed by Paddle.com, our merchant of record.</p>
           <nav aria-label="Footer">
             <a href="#templates">Templates</a>
             <a href="#pricing">Pricing</a>
-            <a href="#custom">Custom project</a>
             <a href={`mailto:${LEGAL.email}`}>Contact</a>
             <a href="/terms">Terms</a>
             <a href="/privacy">Privacy</a>

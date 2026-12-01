@@ -16,8 +16,8 @@ export default function CheckoutSuccess() {
         <Image src="/unidev-mark.png" alt="" width={56} height={56} />
         <h1>Thanks, your order is in.</h1>
         <p>
-          Paddle has emailed your receipt. Your download link or next steps arrive in a separate email from uniDev
-          within a few minutes.
+          Paddle has emailed your receipt. We&apos;ll email your download link to the same address, usually within a few
+          hours and always within 24 hours. Didn&apos;t get it? Write to us and we&apos;ll resend it.
         </p>
         <Link className="btn btn-primary" href="/">
           Back to uniDev

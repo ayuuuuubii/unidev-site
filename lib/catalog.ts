@@ -1,140 +1,70 @@
-// Product catalog for uniDev.
-// Prices are placeholders until the real Paddle products exist.
+// Product catalog for uniDev: ready-made website templates sold as downloadable ZIP files.
 // Each product reads its Paddle price ID from an env var, so sandbox and live
 // IDs can be swapped without touching code (see .env.example).
 
-export type ProductKind = "template" | "app" | "automation";
-
 export type Product = {
   id: string;
-  kind: ProductKind;
   name: string;
   summary: string;
-  price: number; // USD, one-time unless `per` is set
-  per?: "month";
+  price: number; // USD, one-time
   includes: string[];
   priceId?: string;
-  /** Client license: use the product for paid client work (resell, white-label). */
-  clientPrice?: number;
-  clientPriceId?: string;
+  /** Folder under /demos with the live, clickable version of the template. */
+  demo?: string;
 };
 
 const env = (key: string) => process.env[key] || undefined;
 
 export const templates: Product[] = [
   {
-    id: "tpl-store",
-    kind: "template",
-    name: "Store",
-    summary: "Online shop with product pages, cart and checkout pages.",
-    price: 79,
-    includes: ["Home, shop, product, cart", "Mobile-first layout", "Full source as a ZIP"],
-    priceId: env("NEXT_PUBLIC_PADDLE_PRICE_TPL_STORE"),
-  },
-  {
-    id: "tpl-restaurant",
-    kind: "template",
-    name: "Restaurant",
-    summary: "Menu, online ordering form and opening hours.",
-    price: 59,
-    includes: ["Menu with categories", "Order form", "Full source as a ZIP"],
-    priceId: env("NEXT_PUBLIC_PADDLE_PRICE_TPL_RESTAURANT"),
+    id: "tpl-portfolio",
+    name: "Portfolio",
+    summary: "Project grid, about page and contact section for freelancers and creators.",
+    price: 39,
+    demo: "portfolio",
+    includes: ["Home, work and contact sections", "Light and dark themes", "Plain HTML, CSS and JavaScript"],
+    priceId: env("NEXT_PUBLIC_PADDLE_PRICE_TPL_PORTFOLIO"),
   },
   {
     id: "tpl-agency",
-    kind: "template",
     name: "Agency",
-    summary: "Services, case studies and a contact form for studios.",
+    summary: "Services, case studies and a contact section for studios and small teams.",
     price: 59,
-    includes: ["Case study pages", "Contact form", "Full source as a ZIP"],
+    demo: "agency",
+    includes: ["Services and case study sections", "Light and dark themes", "Plain HTML, CSS and JavaScript"],
     priceId: env("NEXT_PUBLIC_PADDLE_PRICE_TPL_AGENCY"),
   },
   {
     id: "tpl-saas",
-    kind: "template",
     name: "SaaS launch",
-    summary: "Landing page with pricing, FAQ and a waitlist.",
+    summary: "Landing page with features, pricing, FAQ and a waitlist section for a new product.",
     price: 69,
-    includes: ["Pricing and FAQ", "Waitlist form", "Full source as a ZIP"],
+    demo: "saas",
+    includes: ["Features, pricing and FAQ", "Light and dark themes", "Plain HTML, CSS and JavaScript"],
     priceId: env("NEXT_PUBLIC_PADDLE_PRICE_TPL_SAAS"),
   },
+];
+
+export type Bundle = Product & { featured?: boolean };
+
+export const bundles: Bundle[] = [
   {
-    id: "tpl-realestate",
-    kind: "template",
-    name: "Real estate",
-    summary: "Listings with filters, property pages and visit requests.",
-    price: 79,
-    includes: ["Listing filters", "Property pages", "Full source as a ZIP"],
-    priceId: env("NEXT_PUBLIC_PADDLE_PRICE_TPL_REALESTATE"),
+    id: "bundle",
+    name: "All templates bundle",
+    summary: "Every template in the catalog for one price, for your own projects.",
+    price: 129,
+    featured: true,
+    includes: ["All 3 templates as ZIP files", "Every new template added later", "Use on your own sites", "Setup guide in each ZIP"],
+    priceId: env("NEXT_PUBLIC_PADDLE_PRICE_BUNDLE"),
   },
   {
-    id: "tpl-portfolio",
-    kind: "template",
-    name: "Portfolio",
-    summary: "Work grid and about page for freelancers and creators.",
-    price: 39,
-    includes: ["Project grid", "About and contact", "Full source as a ZIP"],
-    priceId: env("NEXT_PUBLIC_PADDLE_PRICE_TPL_PORTFOLIO"),
+    id: "bundle-client",
+    name: "Bundle with client license",
+    summary: "The full bundle, plus the right to use the templates in paid work for your clients.",
+    price: 249,
+    includes: ["Everything in the bundle", "Use in paid client projects", "Unlimited client sites", "Setup guide in each ZIP"],
+    priceId: env("NEXT_PUBLIC_PADDLE_PRICE_BUNDLE_CLIENT"),
   },
 ];
 
-export const plans: Product[] = [
-  {
-    id: "plan-template",
-    kind: "template",
-    name: "Website template",
-    summary: "One finished site. Download the ZIP and host it anywhere.",
-    price: 39,
-    clientPrice: 89,
-    includes: [
-      "Complete source code as a ZIP",
-      "No monthly platform fee",
-      "Free updates for 12 months",
-      "Setup guide included",
-    ],
-  },
-  {
-    id: "plan-app",
-    kind: "app",
-    name: "Web app",
-    summary: "A working business app, set up with your brand and data.",
-    price: 490,
-    includes: [
-      "Dashboard, admin and customer portal",
-      "Deployed on your domain",
-      "Your logo, colors and content",
-      "30 days of support",
-    ],
-    priceId: env("NEXT_PUBLIC_PADDLE_PRICE_APP"),
-    clientPrice: 990,
-    clientPriceId: env("NEXT_PUBLIC_PADDLE_PRICE_APP_CLIENT"),
-  },
-  {
-    id: "plan-automation",
-    kind: "automation",
-    name: "Automation system",
-    summary: "Workflows that move orders, leads and messages for you.",
-    price: 290,
-    includes: [
-      "Up to 5 connected workflows",
-      "Works with the tools you already use",
-      "Monitoring and error alerts",
-      "30 days of support",
-    ],
-    priceId: env("NEXT_PUBLIC_PADDLE_PRICE_AUTOMATION"),
-    clientPrice: 590,
-    clientPriceId: env("NEXT_PUBLIC_PADDLE_PRICE_AUTOMATION_CLIENT"),
-  },
-];
-
-export const automations = [
-  { title: "New order → invoice", detail: "Each paid order creates an invoice and emails it to the customer." },
-  { title: "Lead → CRM → alert", detail: "Form leads land in your CRM and your team gets a message." },
-  { title: "Abandoned cart follow-up", detail: "Customers who leave the cart get a reminder an hour later." },
-  { title: "Low stock warning", detail: "You get notified before a product runs out." },
-  { title: "Weekly sales report", detail: "Every Monday, a summary of last week's sales lands in your inbox." },
-  { title: "WhatsApp order updates", detail: "Customers get a message when their order ships." },
-];
-
-export const formatPrice = (p: Product) =>
-  `$${p.price.toLocaleString("en-US")}${p.per ? `/${p.per}` : ""}`;
+export const formatPrice = (p: { price: number }) => `$${p.price.toLocaleString("en-US")}`;

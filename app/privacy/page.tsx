@@ -8,23 +8,19 @@ export default function Privacy() {
   return (
     <LegalPage title="Privacy policy">
       <p>
-        This explains what personal information {LEGAL.brand} ({LEGAL.legalName}, {LEGAL.country}) collects through {LEGAL.site}, why,
-        and what your choices are.
+        This explains what personal information {LEGAL.brand} ({LEGAL.legalName}, {LEGAL.country}) collects through{" "}
+        {LEGAL.site}, why, and what your choices are.
       </p>
 
       <h2>What we collect</h2>
       <ul>
         <li>
-          <b>Project requests:</b> when you use the &quot;Describe your project&quot; form we receive your name, email,
-          budget range and project description.
-        </li>
-        <li>
           <b>Purchases:</b> payments are handled by Paddle.com, our merchant of record. Paddle collects your payment
           details, billing country and tax information and shares with us what we need to deliver your order (such as
-          your name, email and what you bought). We never see your full card number.
+          your name, email address and what you bought). We never see your full card number.
         </li>
         <li>
-          <b>Messages:</b> anything you send us by email.
+          <b>Messages:</b> anything you send us by email, such as a support question.
         </li>
         <li>
           <b>Technical data:</b> our hosting provider keeps standard server logs (IP address, browser, pages requested)
@@ -34,23 +30,26 @@ export default function Privacy() {
 
       <h2>How we use it</h2>
       <ul>
-        <li>To reply to your request and prepare a quote.</li>
-        <li>To deliver what you bought and give support.</li>
+        <li>To deliver the templates you bought and send you download links.</li>
+        <li>To give support and answer your questions.</li>
         <li>To keep the site secure and working, and to meet legal and tax obligations.</li>
       </ul>
       <p>We don&apos;t sell your personal information and we don&apos;t run advertising trackers on this site.</p>
 
       <h2>Who else handles your data</h2>
       <ul>
-        <li>Paddle.com: payments, tax and invoices. See the <a href="https://www.paddle.com/legal/privacy">Paddle privacy notice</a>.</li>
+        <li>
+          Paddle.com: payments, tax and invoices. See the{" "}
+          <a href="https://www.paddle.com/legal/privacy">Paddle privacy notice</a>.
+        </li>
         <li>Our hosting provider, which serves the website.</li>
-        <li>Email providers we use to reply to you.</li>
+        <li>Our email provider, which sends order notifications and download links.</li>
       </ul>
 
       <h2>How long we keep it</h2>
       <p>
-        Project requests are kept while we discuss or work on your project and for a reasonable period afterwards.
-        Order records are kept as long as tax and accounting rules require.
+        We keep order records as long as tax and accounting rules require, and support emails for a reasonable period
+        afterwards.
       </p>
 
       <h2>Your rights</h2>
