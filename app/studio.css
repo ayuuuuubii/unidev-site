@@ -92,7 +92,7 @@ body:has(.studio)::after { display: none; }
   box-shadow: 0 0 0 1.5px #2b2b2b inset, 0 40px 70px -30px rgba(10, 0, 50, 0.65);
   transition: border-radius 0.55s var(--ease);
 }
-.phone-screen { width: calc(390px * var(--s)); height: calc(844px * var(--s)); overflow: hidden; border-radius: calc(56px * var(--s)); background: #fff; transition: border-radius 0.55s var(--ease); }
+.phone-screen { width: calc(390px * var(--s)); height: calc(844px * var(--s)); overflow: hidden; border-radius: calc(56px * var(--s)); background: #fff; transition: border-radius 0.55s var(--ease); isolation: isolate; -webkit-mask-image: linear-gradient(#000, #000); mask-image: linear-gradient(#000, #000); }
 .phone iframe { display: block; width: 390px; height: 844px; border: 0; transform: scale(var(--s)); transform-origin: 0 0; }
 .phone-cam {
   position: absolute; left: 50%; top: calc(var(--pad) + 11px * var(--s)); translate: -50% 0;
@@ -133,7 +133,7 @@ body:has(.studio)::after { display: none; }
 .shot { display: block; }
 .shot-frame { display: block; width: 384px; height: 240px; overflow: hidden; border-radius: 12px; border: 1.5px solid var(--ink); background: #f3f2f6; transition: transform 0.35s var(--ease); }
 .shot:hover .shot-frame { transform: translateY(-3px); }
-.shot iframe { width: 1280px; height: 800px; border: 0; transform: scale(0.3); transform-origin: 0 0; pointer-events: none; }
+.shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .row-txt h3 { font-size: 28px; font-weight: 800; line-height: 1.05; }
 .row-txt p { margin-top: 10px; color: var(--grey); max-width: 52ch; }
 .row-txt ul { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; font-size: 15px; }
@@ -183,7 +183,7 @@ body:has(.studio)::after { display: none; }
   .phones { gap: 24px; }
   .row { grid-template-columns: 300px 1fr; }
   .shot-frame { width: 300px; height: 188px; }
-  .shot iframe { transform: scale(0.234); }
+
   .row-buy { grid-column: 2; grid-template-columns: auto 1fr 1fr; align-items: center; }
   .row-buy strong { margin: 0 12px 0 0; font-size: 32px; }
 }
@@ -202,7 +202,7 @@ body:has(.studio)::after { display: none; }
   .tpls { padding-top: 80px; }
   .row { grid-template-columns: 1fr; gap: 20px; }
   .shot-frame { width: 100%; height: auto; aspect-ratio: 16 / 10; }
-  .shot iframe { width: 400%; height: 400%; transform: scale(0.25); }
+
   .row-buy { grid-column: auto; }
   .plans { grid-template-columns: 1fr; }
   .plan + .plan { border-left: 0; border-top: 1px solid var(--rule); }
@@ -240,11 +240,13 @@ body:has(.studio)::after { display: none; }
 }
 
 /* Scroll: the stage starts as a pill and opens to the full width (driven by GSAP) */
-.apps { will-change: clip-path; }
+/* The violet panel is its own layer: GSAP widens it by transform, so the phones inside are never repainted. */
+.apps { position: relative; isolation: isolate; background: transparent; }
+.apps-bg { position: absolute; inset: 0; z-index: -1; background: var(--iris); transform-origin: 50% 0; }
 
 /* Hover: the template preview zooms a little inside its frame */
-.shot iframe { transition: transform 0.6s var(--ease); }
-.shot:hover iframe { transform: scale(0.31); }
+.shot img { transition: transform 0.6s var(--ease); }
+.shot:hover img { transform: scale(1.03); }
 
 /* Sign-off: the name set as large as the page allows, with the mark */
 .sign { padding: 120px 0 48px; overflow: hidden; }
@@ -255,6 +257,4 @@ body:has(.studio)::after { display: none; }
   letter-spacing: -0.045em; line-height: 0.8; color: var(--ink);
 }
 .sign p { margin-top: 28px; color: var(--grey); font-size: 18px; max-width: 46ch; }
-@media (max-width: 1120px) { .shot:hover iframe { transform: scale(0.242); } }
-@media (max-width: 860px) { .shot:hover iframe { transform: scale(0.258); } }
 @media (max-width: 520px) { .sign { padding-top: 80px; } }

@@ -273,4 +273,17 @@
   fit();
   if (me && me.dataset.name) document.title = me.dataset.name + " · app design by uniDev";
   addEventListener("load", function () { enter(start.dataset.screen, null); });
+
+  // Embedded on a page: stop every animation while this phone is scrolled out of view, so the page around it
+  // scrolls smoothly. Inside a frame, IntersectionObserver measures against the top page's viewport.
+  if (embed && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      var on = entries[entries.length - 1].isIntersecting;
+      html.classList.toggle("is-off", !on);
+      if (window.gsap) {
+        gsap.globalTimeline.paused(!on);
+        if (on) gsap.ticker.wake(); else gsap.ticker.sleep();
+      }
+    }).observe(html);
+  }
 })();

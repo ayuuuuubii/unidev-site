@@ -52,21 +52,22 @@ body:has(.studio) { background: #f3f2ef; }
 
 /* Footer: the name sinks into fog lit by the logo colours */
 .foot { position: relative; overflow: hidden; isolation: isolate; border-top: 0; padding: 0; background: var(--paper); }
-.foot-sky {
-  position: absolute; inset: 0; z-index: 0;
+.foot-sky { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+/* The coloured light drifts by transform on its own layer, so the frosted name above it is never repainted. */
+.foot-sky::before {
+  content: ""; position: absolute; inset: 0 -20%;
   background:
-    radial-gradient(48% 42% at 18% 92%, rgba(31, 107, 255, 0.55), transparent 70%),
-    radial-gradient(42% 40% at 52% 100%, rgba(155, 44, 242, 0.55), transparent 70%),
-    radial-gradient(40% 38% at 86% 94%, rgba(255, 106, 77, 0.5), transparent 70%);
-  background-size: 140% 140%; background-position: 50% 100%;
+    radial-gradient(34% 42% at 28% 92%, rgba(31, 107, 255, 0.55), transparent 70%),
+    radial-gradient(30% 40% at 50% 100%, rgba(155, 44, 242, 0.55), transparent 70%),
+    radial-gradient(29% 38% at 76% 94%, rgba(255, 106, 77, 0.5), transparent 70%);
 }
 .foot-sky::after {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(to bottom, var(--paper) 0%, rgba(243, 242, 239, 0.9) 30%, rgba(243, 242, 239, 0.35) 52%, rgba(243, 242, 239, 0) 72%);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .foot-sky { animation: sky-drift 16s ease-in-out infinite alternate; }
-  @keyframes sky-drift { to { background-position: 20% 100%; } }
+  .foot-sky::before { will-change: transform; animation: sky-drift 16s ease-in-out infinite alternate; }
+  @keyframes sky-drift { to { transform: translate3d(9%, 0, 0); } }
 }
 .foot .foot-word {
   position: absolute; left: 50%; bottom: -0.1em; z-index: 1; margin: 0; transform: translateX(-50%);

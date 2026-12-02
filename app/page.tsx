@@ -110,6 +110,7 @@ export default function Home() {
         </section>
 
         <section className="apps" id="apps" aria-label="App designs">
+          <div className="apps-bg" aria-hidden="true" />
           <PhoneStage prices={{ bank: appProducts.bank.priceId, food: appProducts.food.priceId, flight: appProducts.flight.priceId }} />
         </section>
 
@@ -124,7 +125,8 @@ export default function Home() {
                 <li key={t.id} className="row">
                   <a className="shot" href={`/demos/${t.demo}/index.html`} target="_blank" rel="noopener" aria-label={`Open the ${t.name} live demo`}>
                     <span className="shot-frame">
-                      <iframe src={`/demos/${t.demo}/index.html`} title={`${t.name} template preview`} loading="lazy" tabIndex={-1} aria-hidden="true" />
+                      {/* A real screenshot of the demo: three live sites here made the page heavy to scroll. */}
+                      <Image src={`/shots/${t.demo}-light-desktop.webp`} alt={`${t.name} template home page`} width={1600} height={1000} sizes="(max-width: 860px) 100vw, 384px" />
                     </span>
                   </a>
                   <div className="row-txt">

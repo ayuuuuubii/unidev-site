@@ -237,3 +237,6 @@ img { display: block; max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* Embedded and scrolled out of view (set by phone.js): hold every CSS animation. */
+html.is-off *, html.is-off *::before, html.is-off *::after { animation-play-state: paused !important; }
