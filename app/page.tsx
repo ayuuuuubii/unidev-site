@@ -1,20 +1,21 @@
+import { PhoneStage } from "@/components/PhoneStage";
 import Image from "next/image";
-import { ArrowDown, ArrowRight, Code2, ExternalLink, FileCode, FileText, FolderArchive, Infinity as InfinityIcon } from "lucide-react";
-import { Story } from "@/components/Story";
-import { Pricing } from "@/components/Pricing";
-import { PlatformLogos } from "@/components/PlatformLogos";
+import { RibbonU } from "@/components/RibbonU";
+import { StudioMotion } from "@/components/StudioMotion";
 import { BuyButton } from "@/components/Checkout";
 import { LEGAL } from "@/lib/legal";
 import { bundles, formatPrice, templates } from "@/lib/catalog";
+import "./studio.css";
+import "./ribbon.css";
 
 const FAQ = [
   {
-    q: "What exactly do I get with a template?",
-    a: "A ZIP file with the complete website: HTML, CSS and JavaScript files, a setup guide and the license. Upload it to any web host, edit every file, and you never pay a monthly platform fee.",
+    q: "Can I buy the app designs?",
+    a: "The three app designs are live demos for now. Write to us about the one you want and we reply with what the files include and the price.",
   },
   {
-    q: "How is this different from Shopify or Wix?",
-    a: "Those platforms rent you a site for a monthly fee and keep the code. With uniDev you buy the template once and own the files.",
+    q: "What do I get with a website template?",
+    a: "A ZIP file with the complete website: HTML, CSS and JavaScript files, a setup guide and the license. Upload it to any web host and edit every file. There is no monthly fee.",
   },
   {
     q: "Can I try a template before I buy?",
@@ -22,11 +23,11 @@ const FAQ = [
   },
   {
     q: "How do I receive my files?",
-    a: "After checkout we email a download link to the address you used, usually within a few hours and always within 24 hours. Paddle also emails your receipt right away.",
+    a: "After checkout we email a download link to the address you used, usually within a few hours and always within 24 hours. Paddle emails your receipt right away.",
   },
   {
     q: "Can I use a template for my clients?",
-    a: "The standard license covers your own business and projects. To use templates in paid client work, choose the bundle with client license.",
+    a: "The standard license covers your own business and projects. For paid client work, choose the bundle with client license.",
   },
   {
     q: "Who handles payment, tax and invoices?",
@@ -35,138 +36,106 @@ const FAQ = [
 ];
 
 export default function Home() {
+  const plans = [
+    { id: "single", name: "One template", summary: "A single website of your choice.", price: Math.min(...templates.map((t) => t.price)), from: true, priceId: undefined as string | undefined, featured: false },
+    ...bundles.map((b) => ({ id: b.id, name: b.name, summary: b.summary, price: b.price, from: false, priceId: b.priceId, featured: !!b.featured })),
+  ];
+
   return (
-    <>
-      <a className="skip-link" href="#main">
+    <div className="studio" id="top">
+      <StudioMotion />
+      <a className="skip" href="#main">
         Skip to content
       </a>
 
-      <header className="site-header">
-        <div className="container header-inner">
-          <a className="brand" href="#top" aria-label="uniDev home">
-            <Image className="logo-dark" src="/unidev-logo.png" alt="uniDev" width={640} height={189} priority />
-            <Image className="logo-light" src="/unidev-logo-light.png" alt="" width={640} height={189} priority />
+      <header className="nav">
+        <div className="wrap nav-in">
+          <a className="mark" href="#top" aria-label="uniDev home">
+            <Image src="/unidev-logo.png" alt="uniDev" width={640} height={189} priority />
           </a>
-          <nav className="header-nav" aria-label="Primary">
-            <a href="#templates">Templates</a>
+          <nav aria-label="Primary">
+            <a href="#apps">App designs</a>
+            <a href="#templates">Website templates</a>
             <a href="#pricing">Pricing</a>
-            <a href="#faq">FAQ</a>
+            <a href="#faq">Questions</a>
           </nav>
-          <a className="btn btn-primary btn-sm" href="#templates">
-            Browse templates
-            <ArrowDown className="i-down" aria-hidden="true" />
+          <a className="b b-ink b-sm" href="#apps">
+            See the apps
           </a>
         </div>
       </header>
 
       <main id="main">
-        <Story />
-
-        {/* Own it instead of renting it */}
-        <section className="section own" aria-labelledby="own-title">
-          <div className="container own-grid">
-            <div>
-              <p className="kicker">Own your site</p>
-              <h2 id="own-title">Get the whole website as a ZIP. No monthly platform fee.</h2>
-              <p className="lead">
-                Store builders rent you a site by the month. A uniDev template is a finished website you download once,
-                host where you like and change however you want.
-              </p>
-              <p className="platforms-label">Instead of renting a site on</p>
-              <PlatformLogos />
-            </div>
-
-            <figure className="zip-card" aria-label="Contents of a uniDev template ZIP">
-              <div className="zip-head">
-                <FolderArchive aria-hidden="true" />
-                <span>portfolio-template.zip</span>
-                <em>&lt; 1 MB</em>
-              </div>
-              <ul className="zip-tree" role="list">
-                <li>
-                  <FileCode aria-hidden="true" />
-                  index.html <small>the whole page, ready to open</small>
-                </li>
-                <li>
-                  <FileCode aria-hidden="true" />
-                  styles.css <small>colors and fonts in one place</small>
-                </li>
-                <li>
-                  <FileCode aria-hidden="true" />
-                  script.js <small>theme switch and menu</small>
-                </li>
-                <li>
-                  <FileText aria-hidden="true" />
-                  README.md <small>step-by-step setup</small>
-                </li>
-                <li>
-                  <FileText aria-hidden="true" />
-                  LICENSE.txt <small>what you may do with it</small>
-                </li>
+        <section className="hero" aria-labelledby="hero-title">
+          <div className="wrap hero-in">
+            <div className="hero-copy">
+              <ul className="ud-chips" aria-label="What is on this page">
+                <li className="ud-chip"><span className="ud-dot" aria-hidden="true" />3 app designs live</li>
+                <li className="ud-chip">iOS and Android</li>
+                <li className="ud-chip">3 website templates</li>
               </ul>
-              <figcaption className="zip-foot">
-                <span>
-                  <InfinityIcon aria-hidden="true" /> Yours forever
-                </span>
-                <span>
-                  <Code2 aria-hidden="true" /> Every file editable
-                </span>
-              </figcaption>
-            </figure>
+              <h1 id="hero-title">
+                <span className="ln"><span>Finished</span></span>
+                <span className="ln"><span>app designs</span></span>
+                <span className="ln"><span>you can tap.</span></span>
+              </h1>
+              <p className="hero-lead">
+                Banking, food delivery and flight booking, each drawn for iOS and Android. Open any of them and tap
+                through every screen before you ask about it.
+              </p>
+              <div className="hero-actions">
+                <a className="b b-ink" href="#apps">
+                  See the app designs
+                </a>
+                <a className="b b-line" href="#templates">
+                  Website templates
+                </a>
+              </div>
+            </div>
+            <div className="hero-art" aria-hidden="true">
+              <RibbonU />
+              <div className="hero-phone">
+                <iframe src="/apps/flight/index.html?embed=1" title="" tabIndex={-1} loading="eager" />
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* Template catalog */}
-        <section className="section section-alt" id="templates" aria-labelledby="templates-title">
-          <div className="container">
-            <header className="section-head">
-              <p className="kicker">Website templates</p>
-              <h2 id="templates-title">Pick a finished site and make it yours.</h2>
-              <p className="lead">
-                Each template is a complete, responsive website with a light and a dark theme. Open the live demo, then
-                buy it and download the ZIP.
-              </p>
-            </header>
-            <ul className="tpl-grid" role="list">
+        <section className="apps" id="apps" aria-label="App designs">
+          <PhoneStage />
+        </section>
+
+        <section className="tpls" id="templates" aria-labelledby="tpl-title">
+          <div className="wrap">
+            <div className="head">
+              <h2 id="tpl-title">Website templates you can buy today</h2>
+              <p>Finished websites delivered as a ZIP: plain HTML, CSS and JavaScript with a light and a dark theme. Open the live demo first, it is the same code you download.</p>
+            </div>
+            <ul className="rows" role="list">
               {templates.map((t) => (
-                <li key={t.id} className="tpl-card">
-                  <a className={`tpl-thumb tpl-${t.id.replace("tpl-", "")}`} href={`/demos/${t.demo}/index.html`} target="_blank" rel="noopener" aria-label={`Open the ${t.name} live demo`}>
-                    <div className="tpl-bar">
-                      <i />
-                      <i />
-                      <i />
-                    </div>
-                    {/* The real template, scaled down: what you see is what you download */}
-                    <div className="tpl-live">
-                      <iframe
-                        src={`/demos/${t.demo}/index.html`}
-                        title={`${t.name} template preview`}
-                        loading="lazy"
-                        tabIndex={-1}
-                        aria-hidden="true"
-                      />
-                    </div>
+                <li key={t.id} className="row">
+                  <a className="shot" href={`/demos/${t.demo}/index.html`} target="_blank" rel="noopener" aria-label={`Open the ${t.name} live demo`}>
+                    <span className="shot-frame">
+                      <iframe src={`/demos/${t.demo}/index.html`} title={`${t.name} template preview`} loading="lazy" tabIndex={-1} aria-hidden="true" />
+                    </span>
                   </a>
-                  <div className="tpl-info">
-                    <div className="tpl-title">
-                      <h3>{t.name}</h3>
-                      <span className="tpl-price">{formatPrice(t)}</span>
-                    </div>
+                  <div className="row-txt">
+                    <h3>{t.name}</h3>
                     <p>{t.summary}</p>
-                    <ul className="tpl-tags" role="list">
+                    <ul role="list">
                       {t.includes.map((x) => (
                         <li key={x}>{x}</li>
                       ))}
                     </ul>
-                    <div className="tpl-actions">
-                      <BuyButton priceId={t.priceId} label={`${t.name} template`} variant="primary" className="btn-block">
-                        Buy for {formatPrice(t)}
-                        <ArrowRight className="i-right" aria-hidden="true" />
-                      </BuyButton>
-                      <a className="btn btn-secondary btn-block" href={`/demos/${t.demo}/index.html`} target="_blank" rel="noopener">
-                        Live demo <ExternalLink className="i-out" aria-hidden="true" />
-                      </a>
-                    </div>
+                  </div>
+                  <div className="row-buy">
+                    <strong>{formatPrice(t)}</strong>
+                    <BuyButton priceId={t.priceId} label={`${t.name} template`} variant="primary" className="b b-ink">
+                      Buy {t.name}
+                    </BuyButton>
+                    <a className="b b-line" href={`/demos/${t.demo}/index.html`} target="_blank" rel="noopener">
+                      Live demo
+                    </a>
                   </div>
                 </li>
               ))}
@@ -174,35 +143,39 @@ export default function Home() {
           </div>
         </section>
 
-        <Pricing
-          tiers={[
-            {
-              id: "single",
-              name: "Single template",
-              summary: "One finished website. Download the ZIP and host it anywhere.",
-              includes: ["Complete source code as a ZIP", "No monthly platform fee", "Light and dark themes", "Setup guide included"],
-              price: Math.min(...templates.map((t) => t.price)),
-              prefix: "From ",
-              action: "templates",
-            },
-            ...bundles.map((b) => ({
-              id: b.id,
-              name: b.name,
-              summary: b.summary,
-              includes: b.includes,
-              price: b.price,
-              priceId: b.priceId,
-              featured: b.featured,
-              action: "buy" as const,
-            })),
-          ]}
-        />
+        <section className="pricing-s" id="pricing" aria-labelledby="price-title">
+          <div className="wrap">
+            <div className="head">
+              <h2 id="price-title">Pay once for templates</h2>
+              <p>Checkout runs through Paddle. No subscription, and sales tax or VAT is added for your country at checkout.</p>
+            </div>
+            <ul className="plans" role="list">
+              {plans.map((p) => (
+                <li key={p.id} className={`plan${p.featured ? " is-best" : ""}`}>
+                  <h3>{p.name}</h3>
+                  <p>{p.summary}</p>
+                  <strong>
+                    {p.from && <small>from </small>}${p.price}
+                  </strong>
+                  {p.id === "single" ? (
+                    <a className="b b-line" href="#templates">
+                      Choose a template
+                    </a>
+                  ) : (
+                    <BuyButton priceId={p.priceId} label={p.name} variant="primary" className={`b ${p.featured ? "b-violet" : "b-ink"}`}>
+                      Buy for ${p.price}
+                    </BuyButton>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
-        {/* FAQ */}
-        <section className="section" id="faq" aria-labelledby="faq-title">
-          <div className="container faq-grid">
+        <section className="faq-s" id="faq" aria-labelledby="faq-title">
+          <div className="wrap faq-in">
             <h2 id="faq-title">Questions</h2>
-            <div className="faq">
+            <div className="faq-list">
               {FAQ.map((f) => (
                 <details key={f.q}>
                   <summary>{f.q}</summary>
@@ -212,47 +185,57 @@ export default function Home() {
             </div>
           </div>
         </section>
-
-        <section className="cta" aria-labelledby="cta-title">
-          <div className="blob blob-cta" aria-hidden="true">
-            <span className="b b1" />
-            <span className="b b2" />
-            <span className="b b3" />
-            <span className="b b4" />
-          </div>
-          <div className="container cta-inner">
-            <div>
-              <h2 id="cta-title">Your next launch is already built.</h2>
-              <p>Open a live demo, pick the template you like and start from something finished.</p>
-            </div>
-            <div className="cta-actions">
-              <a className="btn btn-primary" href="#templates">
-                Browse templates
-                <ArrowDown className="i-down" aria-hidden="true" />
-              </a>
-              <a className="btn btn-secondary" href="#pricing">
-                See pricing
-              </a>
-            </div>
-          </div>
-        </section>
       </main>
 
-      <footer className="site-footer">
-        <div className="container footer-inner">
-          <Image src="/unidev-logo.png" alt="uniDev" width={640} height={189} className="footer-logo logo-dark" />
-          <Image src="/unidev-logo-light.png" alt="" width={640} height={189} className="footer-logo logo-light" />
-          <p>© 2026 uniDev. Payments processed by Paddle.com, our merchant of record.</p>
-          <nav aria-label="Footer">
-            <a href="#templates">Templates</a>
-            <a href="#pricing">Pricing</a>
-            <a href={`mailto:${LEGAL.email}`}>Contact</a>
-            <a href="/terms">Terms</a>
-            <a href="/privacy">Privacy</a>
-            <a href="/refunds">Refunds</a>
+      <footer className="foot">
+        <div className="foot-sky" aria-hidden="true" />
+        <p className="foot-word" aria-hidden="true">uniDev</p>
+        <div className="foot-fog" aria-hidden="true" />
+        <div className="wrap foot-in">
+          <div className="foot-brand">
+            <a className="mark" href="#top" aria-label="uniDev home">
+              <Image src="/unidev-logo.png" alt="uniDev" width={640} height={189} />
+            </a>
+            <h2>Apps and websites, finished</h2>
+            <p>Mobile app designs you can tap through, and website templates you can buy, download and put online today.</p>
+            <a className="b b-ink b-sm" href="#apps">
+              See the app designs
+            </a>
+            <ul className="ud-chips" aria-label="uniDev at a glance">
+              <li className="ud-chip"><span className="ud-dot" aria-hidden="true" />3 apps live</li>
+              <li className="ud-chip">Pay once</li>
+              <li className="ud-chip">Checkout by Paddle</li>
+            </ul>
+          </div>
+          <nav className="foot-col" aria-label="Shop">
+            <h3>Shop</h3>
+            <ul>
+              <li><a href="#apps">App designs</a></li>
+              <li><a href="#templates">Website templates</a></li>
+              <li><a href="#pricing">Pricing</a></li>
+              <li><a href="#faq">Questions</a></li>
+            </ul>
           </nav>
+          <nav className="foot-col" aria-label="Demos">
+            <h3>Demos</h3>
+            <ul>
+              <li><a href="/apps/bank/index.html" target="_blank" rel="noopener">Fennec</a></li>
+              <li><a href="/apps/food/index.html" target="_blank" rel="noopener">M Snack</a></li>
+              <li><a href="/apps/flight/index.html" target="_blank" rel="noopener">Wayfare</a></li>
+            </ul>
+          </nav>
+          <nav className="foot-col" aria-label="Help">
+            <h3>Help</h3>
+            <ul>
+              <li><a href={`mailto:${LEGAL.email}`}>Contact</a></li>
+              <li><a href="/refunds">Refunds</a></li>
+              <li><a href="/terms">Terms</a></li>
+              <li><a href="/privacy">Privacy</a></li>
+            </ul>
+          </nav>
+          <p className="foot-copy">© 2026 uniDev. Payments processed by Paddle.com, our merchant of record.</p>
         </div>
       </footer>
-    </>
+    </div>
   );
 }

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en" data-os="ios">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wayfare · flight booking app design by uniDev</title>
+<meta name="description" content="Wayfare, a flight booking app design for iOS and Android: search, results, filters, seat map and boarding pass. Live demo by uniDev.">
+<meta name="theme-color" content="#0b1f3a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kit/phone.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="stage"><div class="device"><div class="screen"><div class="app">
+
+  <!-- Search -->
+  <section class="scr has-tabs on" data-screen="search" data-sbar="light">
+    <header class="sky">
+      <div class="sky-art" data-sky aria-hidden="true"></div>
+      <div class="sky-top"><span class="avatar">SA</span><div><span class="dim">Hi Salma</span><b>Where to next?</b></div><button class="iconbtn glass tap" aria-label="Notifications" data-note><i data-i="bell" data-s="20"></i></button></div>
+      <div class="trip-type" role="tablist" aria-label="Trip type">
+        <span class="tt-ind" aria-hidden="true"></span>
+        <button role="tab" class="tap" data-trip="one" aria-selected="false">One way</button>
+        <button role="tab" class="tap" data-trip="round" aria-selected="true">Round trip</button>
+        <button role="tab" class="tap" data-trip="multi" aria-selected="false">Multi-city</button>
+      </div>
+    </header>
+
+    <div class="form">
+      <div class="route-box">
+        <button class="place tap" data-pick-airport="from"><span class="dim">From</span><strong data-from-code>CMN</strong><span data-from-city>Casablanca</span></button>
+        <button class="swap tap" data-swap aria-label="Swap airports"><i data-i="arrow-left-right" data-s="20"></i></button>
+        <button class="place right tap" data-pick-airport="to"><span class="dim">To</span><strong data-to-code>LIS</strong><span data-to-city>Lisbon</span></button>
+      </div>
+      <div class="two">
+        <button class="cell tap" data-sheet-open="dates"><i data-i="calendar" data-s="18"></i><span><span class="dim">Depart</span><b data-dep>Fri, 18 Dec</b></span></button>
+        <button class="cell tap" data-sheet-open="dates" data-ret-cell><i data-i="calendar" data-s="18"></i><span><span class="dim">Return</span><b data-ret>Sun, 27 Dec</b></span></button>
+      </div>
+      <button class="cell wide tap" data-sheet-open="pax"><i data-i="users" data-s="18"></i><span><span class="dim">Travellers and cabin</span><b data-pax>1 adult · Economy</b></span><i data-i="chevron-down" data-s="18"></i></button>
+      <button class="btn main tap" data-find><i data-i="search" data-s="18"></i> Search flights</button>
+    </div>
+
+    <div class="row-head"><h2>Cheap from Casablanca</h2><span class="dim">Round trip, Jan</span></div>
+    <div class="deals" data-deals></div>
+  </section>
+
+  <!-- Searching -->
+  <section class="scr seeking" data-screen="seeking" data-sbar="light">
+    <div class="seek-clouds" data-seek-clouds aria-hidden="true"></div>
+    <div class="seek-in">
+      <svg class="arc" viewBox="0 0 320 160" aria-hidden="true">
+        <circle class="radar" cx="20" cy="140" r="8" fill="none" stroke="#ffb547" stroke-width="1.5"/>
+        <circle class="radar" cx="20" cy="140" r="8" fill="none" stroke="#ffb547" stroke-width="1.5"/>
+        <circle class="radar" cx="20" cy="140" r="8" fill="none" stroke="#ffb547" stroke-width="1.5"/>
+        <path class="arc-path" d="M20 140 Q160 -20 300 140" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-dasharray="4 8"/>
+        <path class="arc-trail" d="M20 140 Q160 -20 300 140" fill="none" stroke="#ffb547" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="20" cy="140" r="6" fill="#ffb547"/><circle class="arc-end" cx="300" cy="140" r="6" fill="#fff"/>
+        <g class="arc-plane"><path d="M-12 0 L10 -3 L14 0 L10 3 Z M-2 -1 L-6 -10 L-2 -10 L5 -1 Z M-2 1 L-6 10 L-2 10 L5 1 Z M-11 -1 L-13 -5 L-10 -5 L-7 -1 Z M-11 1 L-13 5 L-10 5 L-7 1 Z" fill="#fff"/></g>
+      </svg>
+      <div class="seek-codes"><b data-s-from>CMN</b><b data-s-to>LIS</b></div>
+      <p class="seek-txt">Checking <span data-count>0</span> flights from 9 airlines</p>
+      <div class="seek-bar"><i data-seek-bar></i></div>
+      <div class="seek-air" data-seek-air></div>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section class="scr results" data-screen="results">
+    <header class="sky small">
+      <div class="bar light"><button class="iconbtn back glass tap" data-back aria-label="Back"><i data-i="chevron-left" class="ic-ios"></i><i data-i="arrow-left" class="ic-android"></i></button><span class="title" data-r-title>CMN → LIS</span><button class="iconbtn glass tap" data-sheet-open="filters" aria-label="Filter"><i data-i="sliders-horizontal" data-s="20"></i></button></div>
+      <p class="r-sub" data-r-sub>Fri, 18 Dec · 1 adult · Economy</p>
+      <div class="days" data-days></div>
+    </header>
+    <div class="sort" role="group" aria-label="Sort">
+      <button class="chip tap" aria-pressed="true" data-sort="best">Best</button>
+      <button class="chip tap" aria-pressed="false" data-sort="cheap">Cheapest</button>
+      <button class="chip tap" aria-pressed="false" data-sort="fast">Fastest</button>
+    </div>
+    <p class="count" data-r-count></p>
+    <ul class="tickets" data-tickets></ul>
+  </section>
+
+  <!-- Flight details -->
+  <section class="scr" data-screen="detail">
+    <div class="bar"><button class="iconbtn back tap" data-back aria-label="Back"><i data-i="chevron-left" class="ic-ios"></i><i data-i="arrow-left" class="ic-android"></i></button><h1>Flight details</h1><button class="iconbtn tap" data-save aria-label="Save flight"><i data-i="heart"></i></button></div>
+    <div class="route-hero" data-hero>
+      <svg class="rmap" viewBox="0 0 340 150" aria-hidden="true">
+        <defs><pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#fff" opacity=".16"/></pattern><radialGradient id="fade" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="mfade"><rect width="340" height="150" fill="url(#fade)"/></mask></defs>
+        <rect width="340" height="150" fill="url(#dots)" mask="url(#mfade)"/>
+        <path class="land" d="M18 96 q30 -26 62 -10 q22 10 40 -6 q20 -16 46 -4 l0 64 h-148z M196 70 q26 -20 58 -6 q30 12 66 -8 v94 h-124z" fill="#fff" opacity=".05"/>
+        <path class="r-base" d="M44 112 Q170 -6 296 112" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2" stroke-dasharray="3 6"/>
+        <path class="r-line" d="M44 112 Q170 -6 296 112" fill="none" stroke="#ffb547" stroke-width="3" stroke-linecap="round"/>
+        <g class="r-via"><circle cx="170" cy="53" r="5" fill="#0b1f3a" stroke="#fff" stroke-width="2.5"/><text x="170" y="40" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" data-h-via>MAD</text></g>
+        <circle class="r-pulse" cx="296" cy="112" r="6" fill="none" stroke="#ffb547" stroke-width="2"/>
+        <circle cx="44" cy="112" r="6" fill="#ffb547"/><circle cx="296" cy="112" r="6" fill="#fff"/>
+        <g class="r-plane"><path d="M-12 0 L10 -3 L14 0 L10 3 Z M-2 -1 L-6 -10 L-2 -10 L5 -1 Z M-2 1 L-6 10 L-2 10 L5 1 Z M-11 -1 L-13 -5 L-10 -5 L-7 -1 Z M-11 1 L-13 5 L-10 5 L-7 1 Z" fill="#fff"/></g>
+      </svg>
+      <div class="rh-row"><div><strong data-h-from>CMN</strong><span data-h-fcity>Casablanca</span></div><div class="rh-mid"><b data-h-dur>2h 15m</b><span data-h-stops>Direct</span></div><div class="r"><strong data-h-to>LIS</strong><span data-h-tcity>Lisbon</span></div></div>
+    </div>
+    <div class="itin" data-itin></div>
+    <h2 class="h2">Choose your fare</h2>
+    <div class="fares" role="radiogroup" aria-label="Fare" data-fares></div>
+    <div class="foot"><div><span class="dim">Total</span><strong data-d-total>$0</strong></div><button class="btn main tap" data-to-seats>Choose a seat</button></div>
+  </section>
+
+  <!-- Seats -->
+  <section class="scr seats-scr" data-screen="seats">
+    <div class="bar"><button class="iconbtn back tap" data-back aria-label="Back"><i data-i="chevron-left" class="ic-ios"></i><i data-i="arrow-left" class="ic-android"></i></button><h1>Pick a seat</h1><span></span></div>
+    <div class="legend"><span><i class="s-free"></i>Free</span><span><i class="s-xl"></i>Extra legroom +$18</span><span><i class="s-taken"></i>Taken</span></div>
+    <div class="cabin">
+      <i class="wing l" aria-hidden="true"></i><i class="wing r" aria-hidden="true"></i>
+      <div class="nose"></div>
+      <div class="cols"><span>A</span><span>B</span><span>C</span><span></span><span>D</span><span>E</span><span>F</span></div>
+      <div class="seatmap" data-seatmap></div>
+    </div>
+    <div class="foot"><div><span class="dim" data-seat-kind>No seat yet</span><strong data-seat-name>Seat –</strong></div><button class="btn main tap" data-book disabled>Book and pay</button></div>
+  </section>
+
+  <!-- Boarding pass -->
+  <section class="scr pass-scr" data-screen="pass" data-sbar="light">
+    <div class="bar light"><button class="iconbtn glass tap" data-done aria-label="Close"><i data-i="x"></i></button><h1>Boarding pass</h1><span></span></div>
+    <div class="pass">
+      <i class="shine" aria-hidden="true"></i>
+      <div class="pass-top">
+        <div class="pass-air"><span class="air-badge" data-p-badge>KA</span><b data-p-air>Kasbah Air</b><span class="dim" data-p-flight>KA 212</span></div>
+        <div class="pass-route">
+          <div><strong data-p-from>CMN</strong><span data-p-fcity>Casablanca</span><b data-p-dep>07:40</b></div>
+          <span class="pass-plane"><i data-i="plane" data-s="22"></i></span>
+          <div class="r"><strong data-p-to>LIS</strong><span data-p-tcity>Lisbon</span><b data-p-arr>09:55</b></div>
+        </div>
+      </div>
+      <div class="perf"></div>
+      <dl class="pass-grid">
+        <div><dt>Passenger</dt><dd>Salma Amrani</dd></div>
+        <div><dt>Date</dt><dd data-p-date>18 Dec</dd></div>
+        <div><dt>Seat</dt><dd data-p-seat>7A</dd></div>
+        <div><dt>Gate</dt><dd>B14</dd></div>
+        <div><dt>Boarding</dt><dd data-p-board>07:05</dd></div>
+        <div><dt>Group</dt><dd>2</dd></div>
+      </dl>
+      <div class="qr" data-qr aria-label="Boarding pass code"></div>
+    </div>
+    <div class="pass-cta"><button class="btn light tap" data-wallet><i data-i="wallet" data-s="18"></i> Save to phone</button></div>
+  </section>
+
+  <!-- Trips -->
+  <section class="scr has-tabs" data-screen="trips">
+    <div class="bar"><span></span><h1>Trips</h1><span></span></div>
+    <div data-trips></div>
+  </section>
+
+  <!-- Profile -->
+  <section class="scr has-tabs" data-screen="profile">
+    <div class="bar"><span></span><h1>Profile</h1><span></span></div>
+    <div class="me"><span class="avatar xl">SA</span><b>Salma Amrani</b><span class="dim">Wayfare Silver · 12,480 miles</span></div>
+    <div class="miles"><div><span class="dim">To Gold</span><b>7,520 miles</b></div><div class="meter"><i style="--p:.62"></i></div></div>
+    <ul class="menu-list">
+      <li><button class="tap" data-pf="Passport details"><i data-i="shield-check" data-s="18"></i>Passport details<i data-i="chevron-right" data-s="18"></i></button></li>
+      <li><button class="tap" data-pf="Payment cards"><i data-i="credit-card" data-s="18"></i>Payment cards<i data-i="chevron-right" data-s="18"></i></button></li>
+      <li><button class="tap" data-pf="Price alerts"><i data-i="bell" data-s="18"></i>Price alerts<i data-i="chevron-right" data-s="18"></i></button></li>
+      <li><button class="tap" data-pf="Help"><i data-i="message-circle" data-s="18"></i>Help<i data-i="chevron-right" data-s="18"></i></button></li>
+    </ul>
+  </section>
+
+  <nav class="tabs" aria-label="Main">
+    <button class="tab tap" data-tab="search" aria-current="true"><span class="pill"><i data-i="search"></i></span><em>Search</em></button>
+    <button class="tab tap" data-tab="trips" aria-current="false"><span class="pill"><i data-i="ticket"></i></span><em>Trips</em></button>
+    <button class="tab tap" data-tab="profile" aria-current="false"><span class="pill"><i data-i="user"></i></span><em>Profile</em></button>
+  </nav>
+
+  <!-- Sheets -->
+  <div class="sheet" data-sheet="airport">
+    <h2 data-ap-title>Flying from</h2>
+    <label class="search-in"><i data-i="search" data-s="18"></i><input type="search" placeholder="City or airport" data-ap-q aria-label="City or airport"></label>
+    <ul class="ap-list" data-ap-list></ul>
+  </div>
+
+  <div class="sheet" data-sheet="dates">
+    <h2>Pick your dates</h2>
+    <p class="sub" data-cal-hint>Tap your departure date, then your return.</p>
+    <div class="wk"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+    <div class="cal" data-cal></div>
+    <button class="btn main tap" data-cal-ok>Select dates</button>
+  </div>
+
+  <div class="sheet" data-sheet="pax">
+    <h2>Travellers and cabin</h2>
+    <div class="steppers">
+      <div class="stp"><span><b>Adults</b><small>12 years and over</small></span><div class="qty"><button class="tap" data-p="ad" data-d="-1" aria-label="One less adult"><i data-i="minus" data-s="16"></i></button><b data-n="ad">1</b><button class="tap" data-p="ad" data-d="1" aria-label="One more adult"><i data-i="plus" data-s="16"></i></button></div></div>
+      <div class="stp"><span><b>Children</b><small>2 to 11 years</small></span><div class="qty"><button class="tap" data-p="ch" data-d="-1" aria-label="One less child"><i data-i="minus" data-s="16"></i></button><b data-n="ch">0</b><button class="tap" data-p="ch" data-d="1" aria-label="One more child"><i data-i="plus" data-s="16"></i></button></div></div>
+    </div>
+    <div class="cabins" role="radiogroup" aria-label="Cabin">
+      <button class="chip tap" role="radio" aria-checked="true" data-cabin="Economy">Economy</button>
+      <button class="chip tap" role="radio" aria-checked="false" data-cabin="Premium">Premium</button>
+      <button class="chip tap" role="radio" aria-checked="false" data-cabin="Business">Business</button>
+    </div>
+    <button class="btn main tap" data-close>Done</button>
+  </div>
+
+  <div class="sheet" data-sheet="filters">
+    <h2>Filter and sort</h2>
+    <h3 class="h3">Stops</h3>
+    <div class="opts" data-f-stops>
+      <button class="chip tap" aria-pressed="true" data-v="any">Any</button>
+      <button class="chip tap" aria-pressed="false" data-v="0">Direct only</button>
+      <button class="chip tap" aria-pressed="false" data-v="1">1 stop max</button>
+    </div>
+    <h3 class="h3">Departure time</h3>
+    <div class="opts grid2" data-f-time>
+      <button class="chip tap" aria-pressed="false" data-v="m">Morning · 5–12</button>
+      <button class="chip tap" aria-pressed="false" data-v="a">Afternoon · 12–18</button>
+      <button class="chip tap" aria-pressed="false" data-v="e">Evening · 18–24</button>
+      <button class="chip tap" aria-pressed="false" data-v="n">Night · 0–5</button>
+    </div>
+    <h3 class="h3 between">Max price <b data-f-max-l>$420</b></h3>
+    <input class="range no-drag" type="range" min="80" max="420" step="10" value="420" data-f-max aria-label="Max price">
+    <div class="f-foot"><button class="btn plain tap" data-f-reset>Reset</button><button class="btn main tap" data-f-apply>Show flights</button></div>
+  </div>
+
+</div></div></div></div>
+<script src="../kit/gsap.min.js"></script>
+<script src="../kit/icons.js"></script>
+<script src="../kit/phone.js" data-name="Wayfare"></script>
+<script src="app.js"></script>
+</body>
+</html>

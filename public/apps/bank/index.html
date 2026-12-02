@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en" data-os="ios">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fennec · banking app design by uniDev</title>
+<meta name="description" content="Fennec, a banking app design for iOS and Android: cards, transfers, spending and limits. Live demo by uniDev.">
+<meta name="theme-color" content="#f3f2ee">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kit/phone.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="stage"><div class="device"><div class="screen"><div class="app">
+
+  <!-- ───────── HOME ───────── -->
+  <section class="scr has-tabs on" data-screen="home">
+    <header class="top">
+      <button class="avatar tap" data-tab="profile" aria-label="Profile">SA</button>
+      <div class="hello"><span>Good morning</span><b>Salma Amrani</b></div>
+      <button class="iconbtn round tap" aria-label="Notifications" data-sheet-open="notes"><i data-i="bell" data-s="20"></i><span class="dot"></span></button>
+    </header>
+
+    <div class="balance">
+      <span class="lbl">Total balance <button class="eye" aria-label="Hide balance" data-eye><i data-i="eye" data-s="16"></i></button></span>
+      <strong class="money" data-money="12480.52">$12,480.52</strong>
+      <span class="delta up"><i data-i="arrow-up-right" data-s="14"></i> $1,204.10 this month</span>
+    </div>
+
+    <div class="cards-rail" data-rail>
+      <button class="card c-cobalt tap" data-card="0" aria-label="Everyday card ending 4821">
+        <span class="c-top"><span class="mark"></span><span class="c-kind">Everyday</span></span>
+        <span class="c-chip"></span>
+        <span class="c-num">•••• 4821</span>
+        <span class="c-bal">$4,130.96</span>
+        <span class="c-net">debit</span>
+      </button>
+      <button class="card c-metal tap" data-card="1" aria-label="Travel card ending 7703">
+        <span class="c-top"><span class="mark"></span><span class="c-kind">Travel</span></span>
+        <span class="c-chip"></span>
+        <span class="c-num">•••• 7703</span>
+        <span class="c-bal">$1,852.37</span>
+        <span class="c-net">credit</span>
+      </button>
+      <button class="card c-sand tap" data-card="2" aria-label="Savings vault">
+        <span class="c-top"><span class="mark"></span><span class="c-kind">Vault</span></span>
+        <span class="c-chip"></span>
+        <span class="c-num">4.1% a year</span>
+        <span class="c-bal">$6,497.19</span>
+        <span class="c-net">savings</span>
+      </button>
+    </div>
+    <div class="dots" data-dots><i class="on"></i><i></i><i></i></div>
+
+    <nav class="quick">
+      <button class="tap" data-go="send" data-modal><span><i data-i="send" data-s="20"></i></span>Send</button>
+      <button class="tap" data-sheet-open="request"><span><i data-i="arrow-down-left" data-s="20"></i></span>Request</button>
+      <button class="tap" data-sheet-open="topup"><span><i data-i="plus" data-s="20"></i></span>Top up</button>
+      <button class="tap" data-sheet-open="exchange"><span><i data-i="arrow-left-right" data-s="20"></i></span>Exchange</button>
+    </nav>
+
+    <section class="panel">
+      <div class="row-head"><h2>Spent in December</h2><button class="link tap" data-tab="activity">Details</button></div>
+      <strong class="spent">$2,318.40 <small>of $3,000</small></strong>
+      <div class="split" aria-hidden="true"><i style="--w:38%;--c:#2453ff"></i><i style="--w:24%;--c:#16a36a"></i><i style="--w:15%;--c:#f2a33a"></i><i style="--w:12%;--c:#e0533d"></i></div>
+      <ul class="legend">
+        <li style="--c:#2453ff">Groceries <b>$880</b></li>
+        <li style="--c:#16a36a">Transport <b>$556</b></li>
+        <li style="--c:#f2a33a">Eating out <b>$348</b></li>
+        <li style="--c:#e0533d">Bills <b>$278</b></li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <div class="row-head"><h2>Recent</h2><button class="link tap" data-tab="activity">See all</button></div>
+      <ul class="tx" data-recent></ul>
+    </section>
+  </section>
+
+  <!-- ───────── CARDS ───────── -->
+  <section class="scr has-tabs" data-screen="cards">
+    <div class="bar"><span></span><h1>Cards</h1><button class="iconbtn tap" aria-label="Add card" data-sheet-open="addcard"><i data-i="plus"></i></button></div>
+    <div class="seg-cards" role="tablist" aria-label="Choose card">
+      <button role="tab" class="tap" data-pick="0" aria-selected="true">Everyday</button>
+      <button role="tab" class="tap" data-pick="1" aria-selected="false">Travel</button>
+      <button role="tab" class="tap" data-pick="2" aria-selected="false">Vault</button>
+    </div>
+
+    <div class="flip-wrap">
+      <div class="big-card c-cobalt" data-big>
+        <div class="face front">
+          <span class="c-top"><span class="mark"></span><span class="c-kind" data-kind>Everyday</span></span>
+          <span class="c-chip"></span>
+          <span class="c-num" data-num>•••• •••• •••• 4821</span>
+          <span class="c-name">SALMA AMRANI <em data-net>debit</em></span>
+          <span class="frost"><i data-i="snowflake" data-s="26"></i>Frozen</span>
+        </div>
+        <div class="face back">
+          <span class="stripe"></span>
+          <span class="full" data-full>4821 7750 1192 4821</span>
+          <span class="meta"><span>Expires <b>09/29</b></span><span>CVV <b>318</b></span></span>
+          <button class="copy tap no-drag" data-copy aria-label="Copy card number"><i data-i="copy" data-s="16"></i> Copy number</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="card-actions">
+      <button class="tap" data-freeze><span><i data-i="snowflake" data-s="20"></i></span><em>Freeze</em></button>
+      <button class="tap" data-flip><span><i data-i="eye" data-s="20"></i></span><em>Details</em></button>
+      <button class="tap" data-sheet-open="limit"><span><i data-i="chart-column" data-s="20"></i></span><em>Limit</em></button>
+      <button class="tap" data-sheet-open="pin"><span><i data-i="lock" data-s="20"></i></span><em>PIN</em></button>
+    </nav>
+
+    <section class="panel">
+      <div class="row-head"><h2>Monthly limit</h2><span class="muted" data-limit-left>$1,760 left</span></div>
+      <strong class="spent" data-limit-line>$3,240.50 <small>of $5,000</small></strong>
+      <div class="meter"><i data-meter style="--p:.65"></i></div>
+    </section>
+
+    <section class="panel">
+      <h2 class="h2-pad">Card settings</h2>
+      <label class="switch-row"><span><i data-i="globe" data-s="18"></i>Online payments</span><input type="checkbox" checked role="switch"></label>
+      <label class="switch-row"><span><i data-i="nfc" data-s="18"></i>Contactless</span><input type="checkbox" checked role="switch"></label>
+      <label class="switch-row"><span><i data-i="landmark" data-s="18"></i>Cash withdrawals</span><input type="checkbox" role="switch"></label>
+      <label class="switch-row"><span><i data-i="plane" data-s="18"></i>Payments abroad</span><input type="checkbox" checked role="switch"></label>
+    </section>
+  </section>
+
+  <!-- ───────── ACTIVITY ───────── -->
+  <section class="scr has-tabs" data-screen="activity">
+    <div class="bar"><span></span><h1>Activity</h1><span></span></div>
+    <div class="week">
+      <div class="week-head"><span class="muted">This week</span><strong>$612.80</strong></div>
+      <div class="bars" data-bars>
+        <span style="--h:.42"><i></i>M</span><span style="--h:.7"><i></i>T</span><span style="--h:.3"><i></i>W</span><span style="--h:.88"><i></i>T</span><span style="--h:.55"><i></i>F</span><span style="--h:1" class="hi"><i></i>S</span><span style="--h:.22"><i></i>S</span>
+      </div>
+    </div>
+    <label class="search"><i data-i="search" data-s="18"></i><input type="search" placeholder="Search payments" data-q aria-label="Search payments"></label>
+    <div class="chips" role="group" aria-label="Filter">
+      <button class="chip tap" aria-pressed="true" data-f="all">All</button>
+      <button class="chip tap" aria-pressed="false" data-f="in">Money in</button>
+      <button class="chip tap" aria-pressed="false" data-f="out">Money out</button>
+    </div>
+    <div data-feed></div>
+  </section>
+
+  <!-- ───────── PROFILE ───────── -->
+  <section class="scr has-tabs" data-screen="profile">
+    <div class="bar"><span></span><h1>Profile</h1><span></span></div>
+    <div class="me">
+      <span class="avatar xl">SA</span>
+      <b>Salma Amrani</b>
+      <span class="muted">Member since 2023 · Premium plan</span>
+    </div>
+    <section class="panel list">
+      <label class="switch-row"><span><i data-i="scan-line" data-s="18"></i>Face ID to open the app</span><input type="checkbox" checked role="switch"></label>
+      <label class="switch-row"><span><i data-i="bell" data-s="18"></i>Payment alerts</span><input type="checkbox" checked role="switch"></label>
+      <button class="nav-row tap" data-sheet-open="limit"><span><i data-i="chart-column" data-s="18"></i>Spending limits</span><i data-i="chevron-right" data-s="18"></i></button>
+      <button class="nav-row tap" data-tab="cards"><span><i data-i="credit-card" data-s="18"></i>Cards</span><i data-i="chevron-right" data-s="18"></i></button>
+      <button class="nav-row tap" data-sheet-open="help"><span><i data-i="message-circle" data-s="18"></i>Help and chat</span><i data-i="chevron-right" data-s="18"></i></button>
+    </section>
+  </section>
+
+  <!-- ───────── SEND (modal flow) ───────── -->
+  <section class="scr" data-screen="send">
+    <div class="bar"><button class="iconbtn tap" data-back aria-label="Close"><i data-i="x"></i></button><h1>Send money</h1><span></span></div>
+    <label class="search"><i data-i="search" data-s="18"></i><input type="search" placeholder="Name, phone or IBAN" data-who aria-label="Search people"></label>
+    <h2 class="h2-pad">Recent</h2>
+    <div class="faces" data-faces></div>
+    <h2 class="h2-pad">Everyone</h2>
+    <ul class="people" data-people></ul>
+  </section>
+
+  <section class="scr" data-screen="amount">
+    <div class="bar"><button class="iconbtn back tap" data-back aria-label="Back"><i data-i="chevron-left" class="ic-ios"></i><i data-i="arrow-left" class="ic-android"></i></button><span class="title" data-to>To Yassine</span><span></span></div>
+    <div class="amount">
+      <span class="avatar lg" data-to-av>YB</span>
+      <div class="big-amt"><span>$</span><strong data-amt>0</strong></div>
+      <span class="muted" data-from>From Everyday · $4,130.96</span>
+      <div class="presets"><button class="chip tap" data-add="20">$20</button><button class="chip tap" data-add="50">$50</button><button class="chip tap" data-add="100">$100</button></div>
+    </div>
+    <div class="pad" data-pad>
+      <button class="tap">1</button><button class="tap">2</button><button class="tap">3</button>
+      <button class="tap">4</button><button class="tap">5</button><button class="tap">6</button>
+      <button class="tap">7</button><button class="tap">8</button><button class="tap">9</button>
+      <button class="tap">.</button><button class="tap">0</button><button class="tap" aria-label="Delete"><i data-i="chevron-left"></i></button>
+    </div>
+    <div class="slide" data-slide aria-disabled="true">
+      <span class="slide-txt">Slide to send</span>
+      <button class="knob no-drag" data-knob aria-label="Send"><i data-i="arrow-up-right"></i></button>
+    </div>
+  </section>
+
+  <section class="scr done" data-screen="sent" data-sbar="light">
+    <div class="done-in">
+      <svg class="tick" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><path d="M38 62l15 15 30-33"/></svg>
+      <h1 data-sent-amt>$120.00 sent</h1>
+      <p data-sent-to>Yassine will see it in seconds.</p>
+      <div class="receipt">
+        <span>Reference</span><b>FN-48219-DEC</b>
+        <span>From</span><b>Everyday ·· 4821</b>
+        <span>Fee</span><b>$0.00</b>
+      </div>
+    </div>
+    <div class="done-cta">
+      <button class="btn ghost tap" data-sheet-open="receipt">Share receipt</button>
+      <button class="btn light tap" data-home>Done</button>
+    </div>
+  </section>
+
+  <!-- Tab bar -->
+  <nav class="tabs" aria-label="Main">
+    <button class="tab tap" data-tab="home" aria-current="true"><span class="pill"><i data-i="house"></i></span><em>Home</em></button>
+    <button class="tab tap" data-tab="cards" aria-current="false"><span class="pill"><i data-i="credit-card"></i></span><em>Cards</em></button>
+    <button class="tab fab tap" data-go="send" data-modal aria-label="Send money"><i data-i="send"></i></button>
+    <button class="tab tap" data-tab="activity" aria-current="false"><span class="pill"><i data-i="chart-column"></i></span><em>Activity</em></button>
+    <button class="tab tap" data-tab="profile" aria-current="false"><span class="pill"><i data-i="user"></i></span><em>Profile</em></button>
+  </nav>
+
+  <!-- ───────── SHEETS ───────── -->
+  <div class="sheet" data-sheet="limit">
+    <h2>Monthly limit</h2>
+    <p class="sub">Card payments stop once you reach it. Resets on the 1st.</p>
+    <div class="limit-amt">$<strong data-lim>5,000</strong></div>
+    <input class="range no-drag" type="range" min="500" max="10000" step="250" value="5000" data-lim-range aria-label="Monthly limit">
+    <div class="presets wide"><button class="chip tap" data-lim-set="1000">$1,000</button><button class="chip tap" data-lim-set="2500">$2,500</button><button class="chip tap" data-lim-set="5000">$5,000</button><button class="chip tap" data-lim-set="8000">$8,000</button></div>
+    <button class="btn dark tap" data-lim-save>Save limit</button>
+  </div>
+
+  <div class="sheet" data-sheet="pin">
+    <h2>Card PIN</h2>
+    <p class="sub">Hold the button to show your PIN. Make sure nobody is looking.</p>
+    <div class="pin" data-pin><span>•</span><span>•</span><span>•</span><span>•</span></div>
+    <button class="btn dark tap hold no-drag" data-hold><i data-i="eye" data-s="18"></i> Hold to reveal</button>
+  </div>
+
+  <div class="sheet" data-sheet="request">
+    <h2>Request money</h2>
+    <p class="sub">Share a link. Anyone can pay you with a card or a Fennec account.</p>
+    <div class="share-link"><span>fennec.example/pay/salma</span><button class="chip tap" data-copy-link>Copy</button></div>
+    <button class="btn dark tap" data-close>Done</button>
+  </div>
+
+  <div class="sheet" data-sheet="topup">
+    <h2>Top up</h2>
+    <p class="sub">Add money from your linked bank. Arrives instantly.</p>
+    <div class="presets wide"><button class="chip tap" data-topup="100">$100</button><button class="chip tap" data-topup="250">$250</button><button class="chip tap" data-topup="500">$500</button><button class="chip tap" data-topup="1000">$1,000</button></div>
+  </div>
+
+  <div class="sheet" data-sheet="exchange">
+    <h2>Exchange</h2>
+    <p class="sub">Live rate, no hidden fee.</p>
+    <div class="fx">
+      <div><span class="muted">You pay</span><b>$500.00</b><em>USD</em></div>
+      <span class="fx-swap"><i data-i="arrow-up-down" data-s="18"></i></span>
+      <div><span class="muted">You get</span><b>€461.35</b><em>EUR</em></div>
+    </div>
+    <p class="sub center">1 USD = 0.9227 EUR</p>
+    <button class="btn dark tap" data-exchange>Exchange now</button>
+  </div>
+
+  <div class="sheet" data-sheet="addcard">
+    <h2>Add a card</h2>
+    <p class="sub">Get a new virtual card in seconds, or order a metal one.</p>
+    <button class="nav-row tap" data-new-card="virtual"><span><i data-i="smartphone" data-s="18"></i>Virtual card · ready now</span><i data-i="chevron-right" data-s="18"></i></button>
+    <button class="nav-row tap" data-new-card="metal"><span><i data-i="credit-card" data-s="18"></i>Metal card · ships in 5 days</span><i data-i="chevron-right" data-s="18"></i></button>
+  </div>
+
+  <div class="sheet" data-sheet="notes">
+    <h2>Notifications</h2>
+    <ul class="tx small">
+      <li><span class="tile" style="--t:#e8eeff;--i:#2453ff"><i data-i="arrow-down-left" data-s="18"></i></span><div><b>Salary arrived</b><small>Northwind Studio · today</small></div><b class="pos">+$3,850.00</b></li>
+      <li><span class="tile" style="--t:#fdf0e1;--i:#c77a12"><i data-i="shield-check" data-s="18"></i></span><div><b>New sign-in</b><small>iPhone · Casablanca · yesterday</small></div></li>
+    </ul>
+  </div>
+
+  <div class="sheet" data-sheet="help">
+    <h2>Help</h2>
+    <p class="sub">Chat with us any time. Average reply in 2 minutes.</p>
+    <button class="btn dark tap" data-close><i data-i="message-circle" data-s="18"></i> Start a chat</button>
+  </div>
+
+  <div class="sheet" data-sheet="receipt">
+    <h2>Share receipt</h2>
+    <p class="sub">A PDF receipt with the reference number.</p>
+    <button class="btn dark tap" data-close>Share</button>
+  </div>
+
+</div></div></div></div>
+<script src="../kit/gsap.min.js"></script>
+<script src="../kit/icons.js"></script>
+<script src="../kit/phone.js" data-name="Fennec"></script>
+<script src="app.js"></script>
+</body>
+</html>

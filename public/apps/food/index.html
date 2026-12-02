@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en" data-os="ios">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>M Snack · food delivery app design by uniDev</title>
+<meta name="description" content="M Snack, a food delivery app design for iOS and Android: menu, cart, checkout and live order tracking. Live demo by uniDev.">
+<meta name="theme-color" content="#fff7ee">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kit/phone.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="stage"><div class="device"><div class="screen"><div class="app">
+
+  <!-- Splash -->
+  <section class="scr splash on" data-screen="splash">
+    <div class="splash-in">
+      <img class="s-logo" src="img/logo.webp" alt="M Snack" width="320" height="180">
+      <img class="s-burger" data-art="burger" alt="" width="520" height="520">
+      <p class="s-line">Hot from the grill, at your door in 30 minutes.</p>
+    </div>
+  </section>
+
+  <!-- Sign in -->
+  <section class="scr auth" data-screen="login">
+    <div class="auth-hero">
+      <img data-art="tacos" alt="" width="520" height="520">
+    </div>
+    <div class="auth-body">
+      <h1>Welcome back</h1>
+      <p class="muted">Sign in with your phone. We text you a 4-digit code.</p>
+      <label class="field" data-field>
+        <span class="lbl">Phone number</span>
+        <span class="input"><b>+212</b><input type="tel" inputmode="numeric" placeholder="6 12 34 56 78" maxlength="12" data-phone autocomplete="tel-national"></span>
+        <span class="err" data-err>Enter the 9 digits after +212.</span>
+      </label>
+      <button class="btn main tap" data-login>Send code</button>
+      <button class="btn plain tap" data-guest>Continue as guest</button>
+    </div>
+  </section>
+
+  <section class="scr auth" data-screen="otp">
+    <div class="bar"><button class="iconbtn back tap" data-back aria-label="Back"><i data-i="chevron-left" class="ic-ios"></i><i data-i="arrow-left" class="ic-android"></i></button><span></span><span></span></div>
+    <div class="auth-body">
+      <h1>Enter the code</h1>
+      <p class="muted" data-sent-to>We sent it to +212 6 12 34 56 78.</p>
+      <div class="otp" data-otp><span></span><span></span><span></span><span></span></div>
+      <p class="muted small" data-resend>Resend in 0:24</p>
+    </div>
+  </section>
+
+  <!-- Home -->
+  <section class="scr has-tabs" data-screen="home">
+    <header class="where">
+      <button class="addr tap" data-sheet-open="address"><span class="muted">Deliver to</span><b data-addr>Maârif, Casablanca <i data-i="chevron-down" data-s="16"></i></b></button>
+      <button class="iconbtn soft tap" data-tab="orders" aria-label="Your orders"><i data-i="receipt" data-s="20"></i></button>
+    </header>
+    <button class="search tap" data-tab="menu"><i data-i="search" data-s="18"></i><span>Search tacos, pizzas, burgers…</span></button>
+
+    <article class="promo tap" data-open="0-1">
+      <div><span class="tag">This week</span><h2>2X Large tacos, 20% off</h2><span class="cta">Order now <i data-i="chevron-right" data-s="16"></i></span></div>
+      <img data-art="tacos" alt="" width="520" height="520">
+    </article>
+
+    <div class="row-head"><h2>Categories</h2><button class="link tap" data-tab="menu">See all</button></div>
+    <div class="cats" data-cats></div>
+
+    <div class="row-head"><h2>Ready in 20 minutes</h2></div>
+    <div class="rail" data-fast></div>
+
+    <div class="row-head"><h2>Most ordered</h2></div>
+    <div class="grid" data-best></div>
+  </section>
+
+  <!-- Menu -->
+  <section class="scr has-tabs" data-screen="menu">
+    <div class="bar"><span></span><h1>Menu</h1><span></span></div>
+    <label class="search field-search"><i data-i="search" data-s="18"></i><input type="search" placeholder="Search the menu" data-q aria-label="Search the menu"></label>
+    <div class="cat-tabs" data-cat-tabs role="tablist" aria-label="Categories"></div>
+    <ul class="list" data-list></ul>
+  </section>
+
+  <!-- Product -->
+  <section class="scr product" data-screen="product">
+    <div class="p-hero">
+      <div class="bar"><button class="iconbtn soft tap" data-back aria-label="Close"><i data-i="x"></i></button><span></span><button class="iconbtn soft tap" data-fav aria-label="Save to favourites"><i data-i="heart"></i></button></div>
+      <img data-p-img data-art="burger" alt="" width="520" height="520">
+    </div>
+    <div class="p-body">
+      <span class="tag soft" data-p-cat>Burgers</span>
+      <h1 data-p-name>Double cheeseburger</h1>
+      <p class="muted" data-p-desc></p>
+      <div class="facts"><span><i data-i="clock" data-s="16"></i> 15–20 min</span><span><i data-i="flame" data-s="16"></i> Grilled</span><span><i data-i="star" data-s="16"></i> 4.8</span></div>
+      <h2 class="h2">Size</h2>
+      <div class="sizes" data-sizes role="radiogroup" aria-label="Size"></div>
+    </div>
+    <div class="p-foot">
+      <div class="qty"><button class="tap" data-dec aria-label="One less"><i data-i="minus" data-s="18"></i></button><b data-qty>1</b><button class="tap" data-inc aria-label="One more"><i data-i="plus" data-s="18"></i></button></div>
+      <button class="btn main tap" data-add>Add · <span data-p-total>50 DH</span></button>
+    </div>
+  </section>
+
+  <!-- Cart -->
+  <section class="scr has-tabs" data-screen="cart">
+    <div class="bar"><span></span><h1>Your cart</h1><span></span></div>
+    <div data-cart-body></div>
+  </section>
+
+  <!-- Tracking -->
+  <section class="scr track" data-screen="track">
+    <div class="map" aria-hidden="true">
+      <svg viewBox="0 0 390 420" preserveAspectRatio="xMidYMid slice">
+        <rect width="390" height="420" fill="#f4eadc"/>
+        <g fill="#eadcc8">
+          <rect x="18" y="20" width="110" height="80" rx="10"/><rect x="150" y="20" width="90" height="120" rx="10"/><rect x="262" y="20" width="110" height="60" rx="10"/>
+          <rect x="18" y="122" width="110" height="110" rx="10"/><rect x="262" y="102" width="110" height="130" rx="10"/>
+          <rect x="150" y="162" width="90" height="70" rx="10"/><rect x="18" y="254" width="70" height="140" rx="10"/>
+          <rect x="110" y="254" width="130" height="60" rx="10"/><rect x="262" y="254" width="110" height="140" rx="10"/><rect x="110" y="336" width="130" height="60" rx="10"/>
+        </g>
+        <rect x="262" y="254" width="110" height="140" rx="10" fill="#dcebd2"/>
+        <path class="route-bg" d="M64 400 V243 H139 V151 H251 V91 H330" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="route" d="M64 400 V243 H139 V151 H251 V91 H330" fill="none" stroke="#ff5b14" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="pin-home" transform="translate(330 91)"><circle r="16" fill="#1e1611"/><circle r="6" fill="#fff"/></g>
+        <g class="rider"><circle r="17" fill="#ff5b14" stroke="#fff" stroke-width="4"/><path d="M-6 3 L0 -7 L6 3 L0 0 Z" fill="#fff"/></g>
+      </svg>
+      <div class="bar map-bar"><button class="iconbtn soft tap" data-back-home aria-label="Close"><i data-i="x"></i></button><span></span><span></span></div>
+    </div>
+    <div class="track-card">
+      <div class="eta"><div><span class="muted">Arriving in</span><strong data-eta>18 min</strong></div><span class="tag" data-status>Preparing</span></div>
+      <ol class="steps" data-steps>
+        <li class="done"><i></i>Order received</li>
+        <li class="on"><i></i>In the kitchen</li>
+        <li><i></i>On the way</li>
+        <li><i></i>Delivered</li>
+      </ol>
+      <div class="rider-card">
+        <span class="face">HB</span>
+        <div><b>Hamza · your rider</b><span class="muted">Scooter · 4.9 rating</span></div>
+        <button class="iconbtn soft tap" aria-label="Message rider" data-msg><i data-i="message-circle" data-s="20"></i></button>
+        <button class="iconbtn soft tap" aria-label="Call rider" data-call><i data-i="phone" data-s="20"></i></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Orders -->
+  <section class="scr has-tabs" data-screen="orders">
+    <div class="bar"><span></span><h1>Orders</h1><span></span></div>
+    <div data-live></div>
+    <h2 class="h2 pad">Past orders</h2>
+    <ul class="past">
+      <li><img data-art="pizza" alt="" width="520" height="520"><div><b>Pizza Thon · Grande</b><span class="muted">Sat 28 Nov · 55 DH</span></div><button class="chip tap" data-reorder="2-2">Reorder</button></li>
+      <li><img data-art="wings" alt="" width="520" height="520"><div><b>Wings · 10 pieces</b><span class="muted">Tue 24 Nov · 55 DH</span></div><button class="chip tap" data-reorder="7-0">Reorder</button></li>
+      <li><img data-art="salade" alt="" width="520" height="520"><div><b>Salade Pêcheur</b><span class="muted">Fri 20 Nov · 40 DH</span></div><button class="chip tap" data-reorder="8-3">Reorder</button></li>
+    </ul>
+  </section>
+
+  <nav class="tabs" aria-label="Main">
+    <button class="tab tap" data-tab="home" aria-current="true"><span class="pill"><i data-i="house"></i></span><em>Home</em></button>
+    <button class="tab tap" data-tab="menu" aria-current="false"><span class="pill"><i data-i="layout-grid"></i></span><em>Menu</em></button>
+    <button class="tab tap" data-tab="cart" aria-current="false"><span class="pill"><i data-i="shopping-bag"></i><b class="badge" data-badge>0</b></span><em>Cart</em></button>
+    <button class="tab tap" data-tab="orders" aria-current="false"><span class="pill"><i data-i="receipt"></i></span><em>Orders</em></button>
+  </nav>
+
+  <!-- Sheets -->
+  <div class="sheet" data-sheet="address">
+    <h2>Deliver to</h2>
+    <p class="sub">We deliver across Casablanca.</p>
+    <div class="addr-list" role="radiogroup" aria-label="Address">
+      <button class="addr-opt tap" role="radio" aria-checked="true" data-a="Maârif, Casablanca"><i data-i="house" data-s="18"></i><span><b>Home</b><small>Maârif</small></span></button>
+      <button class="addr-opt tap" role="radio" aria-checked="false" data-a="Gauthier, Casablanca"><i data-i="landmark" data-s="18"></i><span><b>Work</b><small>Gauthier</small></span></button>
+      <button class="addr-opt tap" role="radio" aria-checked="false" data-a="Ain Diab, Casablanca"><i data-i="map-pin" data-s="18"></i><span><b>Beach flat</b><small>Ain Diab</small></span></button>
+    </div>
+  </div>
+
+  <div class="sheet" data-sheet="pay">
+    <h2>Pay for your order</h2>
+    <p class="sub" data-pay-sub>Total 0 DH</p>
+    <div class="addr-list" role="radiogroup" aria-label="Payment">
+      <button class="addr-opt tap" role="radio" aria-checked="true" data-m="card"><i data-i="credit-card" data-s="18"></i><span><b>Card</b><small>•••• 4821</small></span></button>
+      <button class="addr-opt tap" role="radio" aria-checked="false" data-m="cash"><i data-i="wallet" data-s="18"></i><span><b>Cash on delivery</b><small>Have change ready</small></span></button>
+    </div>
+    <button class="btn main tap" data-place>Place order</button>
+  </div>
+
+</div></div></div></div>
+<script src="../kit/gsap.min.js"></script>
+<script src="../kit/icons.js"></script>
+<script src="../kit/phone.js" data-name="M Snack"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
