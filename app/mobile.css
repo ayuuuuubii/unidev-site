@@ -1,5 +1,6 @@
-/* ───────── Phone-only shopping layer (components/MobileShop.tsx) ─────────
-   Everything here is hidden from 768px up, where the desktop scroll story takes over. */
+/* ───────── Phones (under 768px): "Clean + Night" ─────────
+   A calm, dark version of the site: plain vertical scroll (nothing pinned, nothing fixed except the
+   header), glass cards, the templates shown on tilted phones. Desktop is not affected. */
 
 .sr-only {
   position: absolute;
@@ -10,27 +11,232 @@
   white-space: nowrap;
 }
 
-.m-only {
+.m-trio,
+.m-facts,
+.logo-light {
   display: none;
 }
 
 @media (max-width: 767px) {
-  .m-only {
-    display: revert;
+  /* Night palette: the whole page reads its colors from these tokens */
+  :root {
+    --bg: #0c0b18;
+    --bg-alt: #110f22;
+    --surface: #1a1830;
+    --ink: #e4e1f2;
+    --ink-strong: #ffffff;
+    --ink-2: #b4b0cb;
+    --ink-3: #8f8aa9;
+    --line: rgba(255, 255, 255, 0.09);
+    --line-2: rgba(255, 255, 255, 0.16);
+    --tint: #231d40;
+    --tint-2: #2f2758;
+    --accent-text: #c9b2ff;
+    --accent-icon: #b48cff;
+    --glass: rgba(255, 255, 255, 0.045);
+    --glass-line: rgba(255, 255, 255, 0.1);
+    --shadow-md: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.8);
+    --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 30px 60px -30px rgba(0, 0, 0, 0.9);
+    color-scheme: dark;
   }
-  /* The phone layer replaces these two desktop pieces */
-  .story .deck,
-  .story .browser-wrap {
-    display: none;
+  body {
+    background: var(--bg);
   }
 
+  /* Header: dark glass */
   .site-header {
-    background: rgba(239, 237, 245, 0.97);
+    background: rgba(12, 11, 24, 0.9);
+    border-bottom-color: var(--line);
   }
   .brand {
     min-height: 44px;
   }
-  /* Store logos: two columns, names never cut off on small phones */
+
+  /* Buttons: the primary is white on night, the secondary is glass */
+  .btn-primary {
+    background: #fff;
+    color: #17162b;
+    box-shadow: 0 10px 30px -12px rgba(139, 60, 246, 0.6);
+  }
+  .btn-primary::before {
+    display: none;
+  }
+  .btn-secondary,
+  .btn-secondary:hover {
+    background: var(--glass);
+    color: #fff;
+    border-color: var(--glass-line);
+  }
+
+  /* ── Hero ── */
+  .story {
+    overflow: hidden;
+  }
+  .story::before {
+    content: "";
+    position: absolute;
+    inset: -10% -40% auto;
+    height: 720px;
+    background:
+      radial-gradient(40% 34% at 30% 30%, rgba(61, 107, 255, 0.4), transparent 70%),
+      radial-gradient(38% 30% at 72% 40%, rgba(224, 60, 216, 0.32), transparent 70%),
+      radial-gradient(30% 26% at 50% 62%, rgba(139, 60, 246, 0.35), transparent 70%);
+    filter: blur(10px);
+    pointer-events: none;
+  }
+  .stage {
+    gap: 40px;
+    padding-top: calc(var(--header-h) + 36px);
+    padding-bottom: 56px;
+  }
+  .st-head {
+    position: relative;
+    gap: 18px;
+  }
+  .hl {
+    font-size: clamp(2.7rem, 0.6rem + 11vw, 4.2rem);
+  }
+  .hl-text .ch {
+    color: #fff;
+  }
+  .st-sub {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .st-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 340px;
+  }
+
+  /* Three phones, the middle one in front */
+  .m-trio {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    height: min(92vw, 380px);
+    margin-top: 14px;
+  }
+  .m-ph {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 38%;
+    aspect-ratio: 390 / 800;
+    margin: 0;
+    padding: 5px;
+    border-radius: 22px;
+    background: #1f1d36;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 30px 50px -24px rgba(0, 0, 0, 0.9);
+  }
+  .m-ph img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 17px;
+    object-fit: cover;
+    object-position: top;
+  }
+  .m-ph-portfolio {
+    translate: -108% 10%;
+    rotate: -9deg;
+  }
+  .m-ph-saas {
+    translate: 8% 10%;
+    rotate: 9deg;
+  }
+  .m-ph-agency {
+    z-index: 1;
+    translate: -50% 0;
+    width: 43%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .m-ph {
+      animation: m-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .m-ph-portfolio { animation-delay: 0.15s; }
+    .m-ph-agency { animation-delay: 0.05s; }
+    .m-ph-saas { animation-delay: 0.25s; }
+  }
+  @keyframes m-rise {
+    from { opacity: 0; transform: translateY(40px); }
+  }
+
+  .m-facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .m-facts li {
+    padding: 8px 14px;
+    border-radius: 99px;
+    border: 1px solid var(--glass-line);
+    background: var(--glass);
+    font-size: 13px;
+    font-weight: 560;
+    color: var(--ink-2);
+  }
+
+  /* The desktop card deck and its caption are not used on phones */
+  .story .deck,
+  .from-line {
+    display: none;
+  }
+
+  /* "Your site is finished" panel: a glass card around the browser */
+  .panel {
+    background:
+      radial-gradient(70% 60% at 20% 0%, rgba(61, 107, 255, 0.22), transparent 70%),
+      radial-gradient(60% 60% at 100% 100%, rgba(224, 60, 216, 0.2), transparent 70%),
+      var(--glass);
+    border: 1px solid var(--glass-line);
+    gap: 28px;
+    padding: 28px 20px;
+    border-radius: 24px;
+  }
+  .panel-copy h2 {
+    font-size: clamp(1.8rem, 1rem + 4vw, 2.3rem);
+  }
+  .browser {
+    --b: 8px;
+    background: #1a1830;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 60px -30px rgba(0, 0, 0, 0.9);
+  }
+  .b-url {
+    background: rgba(255, 255, 255, 0.07);
+    min-width: 0;
+  }
+
+  /* Manifesto: already dark; stickers keep dark text on their pastel */
+  .manifesto {
+    background: transparent;
+  }
+  .sticker {
+    color: #17162b;
+  }
+
+  /* ── Shared glass surfaces for the rest of the page ── */
+  .section-alt {
+    background: var(--bg-alt);
+  }
+  .zip-card,
+  .tpl-card,
+  .platform,
+  .pc,
+  .faq details,
+  .faq-item {
+    background: var(--glass);
+    border-color: var(--glass-line);
+  }
+  .platform svg {
+    fill: #8f8aa9;
+  }
   .platforms {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -42,513 +248,77 @@
   .zip-head em {
     white-space: nowrap;
   }
-  .m-icon-btn {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 1px solid var(--line-2);
-    border-radius: 50%;
-    background: var(--surface);
-    color: var(--ink-strong);
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: scale 160ms var(--ease-out), background-color 160ms;
-  }
-  .m-icon-btn:active {
-    scale: 0.92;
-  }
-  .m-icon-btn svg {
-    width: 18px;
-    height: 18px;
-  }
-  .m-icon-btn:focus-visible {
-    outline: 2px solid var(--violet);
-    outline-offset: 2px;
-  }
-  .m-hint {
-    margin: 0;
-    text-align: center;
-    font-size: 13px;
-    color: var(--ink-3);
+  .tpl-tags li {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ink-2);
   }
 
-  /* ── Stories ── */
-  .m-stories {
-    display: flex;
-    justify-content: safe center;
-    gap: clamp(8px, 3vw, 14px);
-    max-width: 100%;
-    margin: 28px 0 0;
-    padding: 4px 2px;
-    list-style: none;
-    overflow-x: auto;
-    scrollbar-width: none;
+  /* Pricing: night background, dark cards, white main button */
+  .pricing {
+    background: var(--bg-alt);
   }
-  .m-stories::-webkit-scrollbar {
-    display: none;
+  .pricing-glow {
+    opacity: 0.35;
   }
-  .m-story {
-    display: grid;
-    justify-items: center;
-    gap: 6px;
-    width: clamp(64px, 19vw, 72px);
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--ink-strong);
-    font: inherit;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
+  .pc,
+  .pc-ring .pc,
+  .pc-custom {
+    background: #15132a;
+    border-color: var(--glass-line);
   }
-  .m-story-ring {
-    position: relative;
-    display: block;
-    width: clamp(60px, 18vw, 68px);
-    height: clamp(60px, 18vw, 68px);
-    padding: 3px;
-    border-radius: 50%;
-    background: var(--grad);
-    transition: scale 200ms var(--ease-out);
+  .pc-ring {
+    background: linear-gradient(180deg, #3a3f8a, #4b2f86);
   }
-  .m-story:active .m-story-ring {
-    scale: 0.92;
+  .pc-spot {
+    opacity: 0.25;
   }
-  .m-story:focus-visible {
-    outline: none;
+  .lic {
+    background: rgba(255, 255, 255, 0.06);
   }
-  .m-story:focus-visible .m-story-ring {
-    outline: 2px solid var(--violet);
-    outline-offset: 3px;
+  .lic-pill {
+    background: #2a2650;
   }
-  .m-story-ring > img,
-  .m-story-stack {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    border: 3px solid var(--bg);
-    object-fit: cover;
-    object-position: 50% 30%;
-    background: var(--surface);
+  .lic-tag {
+    color: #17162b;
   }
-  .m-story-stack {
-    position: relative;
-    overflow: hidden;
-    background: var(--lav);
+  .pc-cta {
+    background: var(--glass);
+    border-color: var(--glass-line);
+    color: #fff;
   }
-  .m-story-stack img {
-    position: absolute;
-    top: 18%;
-    width: 46%;
-    height: 72%;
-    border-radius: 5px;
-    object-fit: cover;
-    object-position: top;
-    box-shadow: 0 4px 10px -4px rgba(23, 22, 43, 0.5);
-  }
-  .m-story-stack img:nth-child(1) { left: 6%; rotate: -10deg; }
-  .m-story-stack img:nth-child(2) { left: 27%; top: 12%; z-index: 1; }
-  .m-story-stack img:nth-child(3) { left: 48%; rotate: 10deg; }
-  .m-story-name {
-    font-size: 12.5px;
-    font-weight: 560;
-    white-space: nowrap;
+  .pc-cta-main,
+  .pc-cta-main:hover {
+    background: #fff;
+    color: #17162b;
   }
 
-  /* ── Story viewer ── */
-  .m-viewer {
-    position: fixed;
-    inset: 0;
-    z-index: 200;
-    display: grid;
-    grid-template-rows: auto auto 1fr auto;
-    gap: 10px;
-    padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 14px);
-    background: var(--night);
-    color: #fff;
-    touch-action: none;
-    user-select: none;
-  }
-  .m-viewer-bars {
-    display: flex;
-    gap: 4px;
-  }
-  .m-viewer-bars span {
-    flex: 1;
-    height: 3px;
-    border-radius: 3px;
-    overflow: hidden;
-    background: rgba(255, 255, 255, 0.28);
-  }
-  .m-viewer-bars i {
-    display: block;
-    height: 100%;
-    background: #fff;
-    transform-origin: left;
-    transform: scaleX(0);
-  }
-  .m-viewer-bars i.is-done {
-    transform: scaleX(1);
-  }
-  .m-viewer-bars i.is-on {
-    animation: m-bar linear forwards;
-  }
-  @keyframes m-bar {
-    to { transform: scaleX(1); }
-  }
-  .m-viewer-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .m-viewer-avatar {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.6);
-  }
-  .m-viewer-title {
-    flex: 1;
-    display: grid;
-    line-height: 1.25;
-  }
-  .m-viewer-title b {
-    font-size: 15px;
-  }
-  .m-viewer-title small {
-    font-size: 12.5px;
-    color: rgba(255, 255, 255, 0.7);
-  }
-  .m-viewer .m-icon-btn {
-    border-color: rgba(255, 255, 255, 0.2);
-    background: rgba(255, 255, 255, 0.08);
-    color: #fff;
-  }
-  .m-viewer-screen {
-    position: relative;
-    min-height: 0;
-    border-radius: 22px;
-    overflow: hidden;
-    background: #000;
-  }
-  .m-viewer-screen img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
-    opacity: 0;
-    scale: 1.04;
-    transition: opacity 360ms var(--ease-out), scale 900ms var(--ease-out);
-  }
-  .m-viewer-screen img.is-on {
-    opacity: 1;
-    scale: 1;
-  }
-  .m-viewer-tap {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 35%;
-    border: 0;
-    background: none;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .m-viewer-tap.is-prev { left: 0; }
-  .m-viewer-tap.is-next { right: 0; width: 65%; }
-  .m-viewer-actions {
-    display: flex;
-    gap: 10px;
-  }
-  .m-viewer-actions .btn {
-    flex: 1;
-  }
-  .m-viewer-actions .btn-secondary {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.24);
-    color: #fff;
-  }
-  .m-viewer-actions .btn-primary {
-    background: #fff;
-    color: var(--ink-strong);
-  }
-
-  /* ── Swipe deck ── */
-  .m-deck {
-    display: grid;
-    gap: 18px;
-    margin-top: 8px;
-  }
-  .m-stack {
-    position: relative;
-    height: min(118vw, 470px);
-    margin: 0 auto;
-    width: min(82vw, 340px);
-    touch-action: pan-y;
-  }
-  .m-card {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 12px;
-    border-radius: 26px;
-    background: var(--c);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 30px 50px -30px rgba(23, 22, 43, 0.55);
-    will-change: transform;
-    cursor: grab;
-    user-select: none;
-  }
-  .m-card:active {
-    cursor: grabbing;
-  }
-  .m-card-screen {
-    position: relative;
-    flex: 1;
-    border-radius: 18px;
-    overflow: hidden;
-    background: #fff;
-    box-shadow: 0 0 0 1px rgba(23, 22, 43, 0.1);
-  }
-  .m-card-screen img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
-    pointer-events: none;
-  }
-  /* The card on top shows its dark theme every few seconds */
-  .m-card[aria-hidden="false"] .m-card-dark {
-    animation: m-theme 7s 1.5s ease-in-out infinite;
-  }
-  .m-card-dark {
-    opacity: 0;
-  }
-  @keyframes m-theme {
-    0%, 42% { opacity: 0; }
-    50%, 92% { opacity: 1; }
-    100% { opacity: 0; }
-  }
-  .m-card-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 0 6px 2px;
-  }
-  .m-card-meta span {
-    display: grid;
-    line-height: 1.25;
-  }
-  .m-card-meta b {
-    font-size: 19px;
-    letter-spacing: -0.02em;
-    color: var(--ink-strong);
-  }
-  .m-card-meta small {
-    font-size: 13px;
-    color: rgba(23, 22, 43, 0.62);
-  }
-  .m-card-meta em {
-    font-style: normal;
-    font-weight: 700;
-    font-size: 15px;
-    padding: 8px 12px;
-    border-radius: 99px;
-    background: rgba(255, 255, 255, 0.7);
-    color: var(--ink-strong);
-  }
-  .m-deck-nav {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-  }
-  .m-dots {
-    display: flex;
-    gap: 6px;
-  }
-  .m-dots i {
-    width: 7px;
-    height: 7px;
-    border-radius: 99px;
-    background: var(--line-2);
-    transition: width 300ms var(--ease-out), background-color 300ms;
-  }
-  .m-dots i.is-on {
-    width: 22px;
-    background: var(--ink-strong);
-  }
-
-  /* ── Buy bar ── */
-  .m-buybar {
-    position: fixed;
-    left: 10px;
-    right: 10px;
-    bottom: calc(env(safe-area-inset-bottom) + 10px);
-    z-index: 60;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 8px 8px 8px;
-    border-radius: 20px;
-    background: rgba(23, 22, 43, 0.92);
-    backdrop-filter: blur(14px) saturate(1.4);
-    -webkit-backdrop-filter: blur(14px) saturate(1.4);
-    color: #fff;
-    box-shadow: 0 20px 40px -18px rgba(23, 22, 43, 0.7);
-    translate: 0 calc(100% + 30px);
-    transition: translate 420ms cubic-bezier(0.2, 0.9, 0.2, 1.05);
-  }
-  .m-buybar.is-on {
-    translate: 0 0;
-  }
-  .m-buybar > img {
-    width: 40px;
-    height: 44px;
-    border-radius: 10px;
-    object-fit: cover;
-    object-position: top;
-    background: #fff;
-  }
-  .m-buybar-name {
-    flex: 1;
-    min-width: 0;
-    display: grid;
-    line-height: 1.25;
-  }
-  .m-buybar-name b {
-    font-size: 15px;
-    animation: m-swap 360ms var(--ease-out);
-  }
-  .m-buybar-name small {
-    font-size: 12.5px;
-    color: rgba(255, 255, 255, 0.68);
-  }
-  @keyframes m-swap {
-    from { opacity: 0; translate: 0 6px; }
-  }
-  .m-buybar .m-icon-btn {
-    border-color: rgba(255, 255, 255, 0.18);
-    background: rgba(255, 255, 255, 0.08);
-    color: #fff;
-  }
-  .m-buybar .btn-primary {
-    background: #fff;
-    color: var(--ink-strong);
-    padding: 0 20px;
-  }
-
-  /* ── Live phone ── */
-  .panel {
-    overflow: visible;
-  }
-  .m-live {
-    display: grid;
-    justify-items: center;
-    gap: 14px;
-    min-width: 0;
-    width: 100%;
-    padding-top: 8px;
-  }
-  .m-phone {
-    --ph: min(calc(100svh - var(--header-h) - 150px), 600px);
-    position: relative;
-    height: var(--ph);
-    aspect-ratio: 390 / 800;
-    padding: 9px;
-    border-radius: calc(var(--ph) * 0.085);
-    background: #17162b;
-    box-shadow: inset 0 0 0 2px #2f2d4a, 0 40px 70px -36px rgba(23, 22, 43, 0.8);
-  }
-  .m-phone-island {
-    position: absolute;
-    top: 16px;
-    left: 50%;
-    z-index: 2;
-    width: 30%;
-    height: 18px;
-    border-radius: 99px;
-    background: #000;
-    translate: -50% 0;
-  }
-  .m-phone-screen {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    border-radius: calc(var(--ph) * 0.07);
+  /* Closing call to action and footer */
+  .cta {
     background: var(--bg);
   }
-  .m-phone-screen iframe {
-    position: absolute;
-    top: 0;
-    left: 0;
-    border: 0;
-    transform-origin: 0 0;
-    pointer-events: none;
+  .site-footer {
+    background: var(--bg-alt);
+    border-top: 1px solid var(--line);
   }
-  .m-live-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    max-width: 100%;
+  .logo-dark {
+    display: none;
   }
-  .m-seg {
-    display: flex;
-    padding: 4px;
-    border-radius: 99px;
-    background: rgba(255, 255, 255, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.8);
+  .logo-light {
+    display: block;
   }
-  .m-seg button {
-    min-height: 40px;
-    padding: 0 clamp(10px, 3.4vw, 14px);
-    border: 0;
-    border-radius: 99px;
-    background: none;
-    color: var(--ink-2);
-    font: inherit;
-    font-size: clamp(13px, 3.6vw, 14px);
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: background-color 200ms, color 200ms;
+
+  /* After-payment and request cards were white glass: make them night glass */
+  .success-card,
+  .request-card {
+    background: rgba(26, 24, 48, 0.85);
+    border-color: var(--glass-line);
   }
-  .m-seg button[aria-pressed="true"] {
-    background: var(--ink-strong);
-    color: #fff;
+  .success-card {
+    padding: 28px 22px;
   }
-  .m-seg button:focus-visible {
-    outline: 2px solid var(--violet);
-    outline-offset: 1px;
-  }
-  .m-live .m-hint {
-    max-width: 30ch;
-    color: var(--ink-2);
-  }
-  /* Reduced motion: nothing pinned, the phone can be scrolled with a finger instead */
-  @media (prefers-reduced-motion: reduce) {
-    .m-phone-screen iframe {
-      pointer-events: auto;
-    }
-    .m-buybar,
-    .m-story-ring,
-    .m-viewer-screen img {
-      transition: none;
-    }
-    .m-card-dark {
-      animation: none !important;
-    }
+
+  .toast {
+    background: #fff;
+    color: #17162b;
   }
 }

@@ -9,7 +9,8 @@ export function LegalPage({ title, children }: { title: string; children: React.
       <header className="site-header">
         <div className="container header-inner">
           <Link className="brand" href="/" aria-label="uniDev home">
-            <Image src="/unidev-logo.png" alt="uniDev" width={640} height={189} priority />
+            <Image className="logo-dark" src="/unidev-logo.png" alt="uniDev" width={640} height={189} priority />
+            <Image className="logo-light" src="/unidev-logo-light.png" alt="" width={640} height={189} priority />
           </Link>
           <Link className="btn btn-secondary btn-sm" href="/">
             Back to site

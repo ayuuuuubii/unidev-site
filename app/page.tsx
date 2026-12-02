@@ -44,7 +44,8 @@ export default function Home() {
       <header className="site-header">
         <div className="container header-inner">
           <a className="brand" href="#top" aria-label="uniDev home">
-            <Image src="/unidev-logo.png" alt="uniDev" width={640} height={189} priority />
+            <Image className="logo-dark" src="/unidev-logo.png" alt="uniDev" width={640} height={189} priority />
+            <Image className="logo-light" src="/unidev-logo-light.png" alt="" width={640} height={189} priority />
           </a>
           <nav className="header-nav" aria-label="Primary">
             <a href="#templates">Templates</a>
@@ -239,7 +240,8 @@ export default function Home() {
 
       <footer className="site-footer">
         <div className="container footer-inner">
-          <Image src="/unidev-logo.png" alt="uniDev" width={640} height={189} className="footer-logo" />
+          <Image src="/unidev-logo.png" alt="uniDev" width={640} height={189} className="footer-logo logo-dark" />
+          <Image src="/unidev-logo-light.png" alt="" width={640} height={189} className="footer-logo logo-light" />
           <p>© 2026 uniDev. Payments processed by Paddle.com, our merchant of record.</p>
           <nav aria-label="Footer">
             <a href="#templates">Templates</a>

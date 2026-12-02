@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { BuyBar, LivePhone, MobileDeck, MobileShopProvider, MobileStories } from "@/components/MobileShop";
 import { ArrowDown, BadgeCheck, CreditCard, FolderArchive, Moon, Receipt, Smartphone } from "lucide-react";
 
 /* ───────── Content ───────── */
@@ -306,7 +305,6 @@ export function Story() {
   }, []);
 
   return (
-    <MobileShopProvider>
     <div ref={rootRef} className="story-root" id="top">
       <section className="story" aria-labelledby="hl">
         <div className="stage">
@@ -338,7 +336,19 @@ export function Story() {
                 See pricing
               </a>
             </div>
-            <MobileStories />
+            {/* Phones only: the three templates on tilted phones (real screenshots) */}
+            <div className="m-trio" aria-hidden="true">
+              {["portfolio", "agency", "saas"].map((t) => (
+                <figure key={t} className={`m-ph m-ph-${t}`}>
+                  <img src={`/shots/${t}-dark-phone.webp`} alt="" width={1040} height={2133} decoding="async" />
+                </figure>
+              ))}
+            </div>
+            <ul className="m-facts" role="list">
+              <li>3 templates</li>
+              <li>Light and dark</li>
+              <li>Yours to keep</li>
+            </ul>
           </header>
 
           <div className="deck" role="list" aria-label="What uniDev builds">
@@ -354,7 +364,6 @@ export function Story() {
               </div>
             ))}
           </div>
-          <MobileDeck />
 
           <div className="wheel-text">
             <h2>Pick a starting point.</h2>
@@ -379,7 +388,6 @@ export function Story() {
             <div className="browser-wrap">
               <Browser />
             </div>
-            <LivePhone />
           </div>
           <div className="blackout" aria-hidden="true" />
         </div>
@@ -404,8 +412,6 @@ export function Story() {
           </p>
         </div>
       </section>
-      <BuyBar />
     </div>
-    </MobileShopProvider>
   );
 }
