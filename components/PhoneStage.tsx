@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { appDesigns } from "@/lib/apps";
 import { LEGAL } from "@/lib/legal";
+import { APP_PRICE } from "@/lib/catalog";
 
 type OS = "ios" | "android";
 
@@ -78,8 +79,8 @@ export function PhoneStage() {
                 <a className="b b-light" href={`/apps/${a.id}/index.html`} target="_blank" rel="noopener">
                   Open full demo
                 </a>
-                <a className="b b-ghost-light" href={`mailto:${LEGAL.email}?subject=${encodeURIComponent(`About the ${a.name} app design`)}`}>
-                  Ask about it
+                <a className="b b-ghost-light" href={`mailto:${LEGAL.email}?subject=${encodeURIComponent(`Order: ${a.name} app design ($${APP_PRICE})`)}`}>
+                  Order for ${APP_PRICE}
                 </a>
               </div>
             </div>

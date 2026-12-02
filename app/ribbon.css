@@ -136,6 +136,17 @@ body:has(.studio) { background: #f3f2ef; }
 .studio .pc-cta { border-radius: 999px; }
 .studio .pc-cta-main, .studio .pc-cta-main:hover { background: var(--iris); }
 .studio .pc-cta-main:hover { background: var(--ink); }
+.studio .pc-was { color: var(--ink-3); text-decoration-thickness: 1.5px; margin-right: 4px; }
+.studio .pricing .lic { margin-top: 36px; background: rgba(255, 255, 255, 0.6); border-color: rgba(12, 12, 12, 0.1); }
+.studio .pricing .lic-tag { color: #fff; background: var(--iris); }
+.studio .pricing .lic-pill { background: #fff; }
+@media (max-width: 767px) {
+  .studio .pricing .lic { background: rgba(255, 255, 255, 0.6); }
+  .studio .pricing .lic-tag { color: #fff; }
+}
+@media (max-width: 480px) {
+  .studio .pricing .lic button { padding: 0 12px; font-size: 14px; }
+}
 
 /* The old phone-only night theme (mobile.css) rewrites the shared tokens under 768px.
    The studio page is light at every width, so pin the light values here. */

@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, FolderArchive, Layers, LayoutTemplate, Receipt, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, FolderArchive, Gift, Layers, LayoutTemplate, Receipt, ShieldCheck, Smartphone } from "lucide-react";
 import { useCheckout } from "@/components/Checkout";
+import { LEGAL } from "@/lib/legal";
 
 export type PricingTier = {
   id: string;
@@ -13,11 +14,24 @@ export type PricingTier = {
   prefix?: string;
   priceId?: string;
   featured?: boolean;
-  /** "templates" scrolls to the template list, "buy" opens Paddle checkout. */
-  action: "templates" | "buy";
+  /** Full price before an offer, shown struck through. */
+  was?: number;
+  /** Text on the ring above the featured card. */
+  flag?: string;
+  /** "templates" and "apps" scroll to that list, "buy" opens checkout (or an order email while no price is set). */
+  action: "templates" | "apps" | "buy";
 };
 
-const ICONS: Record<string, typeof LayoutTemplate> = { single: LayoutTemplate, bundle: Layers, "bundle-client": FolderArchive };
+export type PricingGroup = { id: string; label: string; tag?: string; tiers: PricingTier[] };
+
+const ICONS: Record<string, typeof LayoutTemplate> = {
+  single: LayoutTemplate,
+  bundle: Layers,
+  "bundle-client": FolderArchive,
+  "app-single": Smartphone,
+  "app-3for2": Gift,
+  "app-everything": Layers,
+};
 
 /* ───────── Rolling price: each digit is a 0–9 reel moved with transform only ───────── */
 function RollingPrice({ value, prefix, armed }: { value: number; prefix?: string; armed: boolean }) {
@@ -71,12 +85,26 @@ function TierCard({ tier, index, armed }: { tier: PricingTier; index: number; ar
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   const onBuy = useCallback(() => {
-    if (tier.action === "templates") {
-      document.getElementById("templates")?.scrollIntoView({ behavior: "smooth" });
+    if (tier.action !== "buy") {
+      document.getElementById(tier.action)?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    if (!tier.priceId) {
+      // Not on checkout yet: open an email to order it instead of a dead button.
+      window.location.href = `mailto:${LEGAL.email}?subject=${encodeURIComponent(`Order: ${tier.name} ($${tier.price})`)}`;
       return;
     }
     buy(tier.priceId, tier.name);
-  }, [buy, tier.action, tier.name, tier.priceId]);
+  }, [buy, tier.action, tier.name, tier.price, tier.priceId]);
+
+  const label =
+    tier.action === "templates"
+      ? "Choose a template"
+      : tier.action === "apps"
+        ? "Choose an app"
+        : tier.priceId
+          ? `Buy for $${tier.price}`
+          : `Order for $${tier.price}`;
 
   const card = (
     <article className="pc" ref={cardRef} onPointerMove={onMove}>
@@ -90,7 +118,14 @@ function TierCard({ tier, index, armed }: { tier: PricingTier; index: number; ar
       <div className="pc-price">
         <RollingPrice value={tier.price} prefix={tier.prefix} armed={armed} />
         <span className="pc-per">
-          <span className="is-on">one-time</span>
+          <span className="is-on">
+            {tier.was && (
+              <>
+                <s className="pc-was" aria-label={`was $${tier.was}`}>${tier.was}</s>{" "}
+              </>
+            )}
+            one-time
+          </span>
         </span>
       </div>
 
@@ -117,7 +152,7 @@ function TierCard({ tier, index, armed }: { tier: PricingTier; index: number; ar
           </span>
         )}
         <span className="pc-cta-label">
-          {tier.action === "templates" ? "Choose a template" : `Buy for $${tier.price}`}
+          {label}
           <ArrowRight aria-hidden="true" />
         </span>
       </button>
@@ -129,7 +164,7 @@ function TierCard({ tier, index, armed }: { tier: PricingTier; index: number; ar
       {tier.featured ? (
         <div className="pc-ring">
           <span className="pc-ring-spin" aria-hidden="true" />
-          <p className="pc-flag">Best value</p>
+          <p className="pc-flag">{tier.flag ?? "Best value"}</p>
           {card}
         </div>
       ) : (
@@ -140,8 +175,9 @@ function TierCard({ tier, index, armed }: { tier: PricingTier; index: number; ar
 }
 
 /* ───────── Section ───────── */
-export function Pricing({ tiers }: { tiers: PricingTier[] }) {
+export function Pricing({ groups }: { groups: PricingGroup[] }) {
   const [armed, setArmed] = useState(false);
+  const [active, setActive] = useState(0);
   const ref = useRef<HTMLElement>(null);
 
   // Reveal once when the section scrolls in; the prices roll up from zero at the same moment.
@@ -162,8 +198,15 @@ export function Pricing({ tiers }: { tiers: PricingTier[] }) {
     return () => io.disconnect();
   }, []);
 
-  // Put the featured tier in the middle, like the reference layout.
-  const ordered = [...tiers];
+  // Switching group: the new cards mount with their reels at zero, then roll up to the new prices.
+  const pick = useCallback((i: number) => {
+    setActive(i);
+    setArmed(false);
+    requestAnimationFrame(() => requestAnimationFrame(() => setArmed(true)));
+  }, []);
+
+  // Put the featured tier in the middle.
+  const ordered = [...groups[active].tiers];
   const f = ordered.findIndex((t) => t.featured);
   if (f > -1 && ordered.length === 3 && f !== 1) [ordered[1], ordered[f]] = [ordered[f], ordered[1]];
 
@@ -173,17 +216,29 @@ export function Pricing({ tiers }: { tiers: PricingTier[] }) {
       <div className="container">
         <header className="pricing-head">
           <h2 id="pricing-title">Choose your plan</h2>
-          <p>Pay once through Paddle. No subscriptions, and sales tax or VAT is worked out at checkout.</p>
+          <p>Pay once. No subscriptions, and sales tax or VAT is worked out at checkout.</p>
         </header>
 
-        <ul className="pc-grid" role="list">
+        {groups.length > 1 && (
+          <div className="lic" role="radiogroup" aria-label="What you are buying">
+            <span className={`lic-pill${active === 1 ? " is-right" : ""}`} aria-hidden="true" />
+            {groups.map((g, i) => (
+              <button key={g.id} type="button" role="radio" aria-checked={active === i} onClick={() => pick(i)}>
+                {g.label}
+                {g.tag && <span className="lic-tag">{g.tag}</span>}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <ul className="pc-grid" role="list" key={groups[active].id}>
           {ordered.map((t, i) => (
             <TierCard key={t.id} tier={t} index={i} armed={armed} />
           ))}
         </ul>
 
         <p className="pricing-trust">
-          <ShieldCheck aria-hidden="true" /> Secure checkout by Paddle
+          <ShieldCheck aria-hidden="true" /> Secure checkout
           <Receipt aria-hidden="true" /> Invoice emailed after payment
         </p>
       </div>

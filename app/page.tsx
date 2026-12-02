@@ -6,7 +6,7 @@ import { RibbonU } from "@/components/RibbonU";
 import { StudioMotion } from "@/components/StudioMotion";
 import { BuyButton } from "@/components/Checkout";
 import { LEGAL } from "@/lib/legal";
-import { bundles, formatPrice, templates } from "@/lib/catalog";
+import { APP_PRICE, appOffers, bundles, formatPrice, templates } from "@/lib/catalog";
 import "./studio.css";
 import "./ribbon.css";
 import "./howto.css";
@@ -14,7 +14,11 @@ import "./howto.css";
 const FAQ = [
   {
     q: "Can I buy the app designs?",
-    a: "The three app designs are live demos for now. Write to us about the one you want and we reply with what the files include and the price.",
+    a: `Yes. One app design is $${APP_PRICE}. Buy two and the third is free, so all three cost $${APP_PRICE * 2}. Each design covers every screen on iOS and Android. Press Order to write to us and we reply with a payment link.`,
+  },
+  {
+    q: "What do I get with the templates bundle?",
+    a: "All the website templates as ZIP files for $150, plus every new template we release in the year after you buy.",
   },
   {
     q: "What do I get with a website template?",
@@ -146,26 +150,42 @@ export default function Home() {
         <HowItWorks />
 
         <Pricing
-          tiers={[
+          groups={[
             {
-              id: "single",
-              name: "Single template",
-              summary: "One finished website. Download the ZIP and host it anywhere.",
-              includes: ["Complete source code as a ZIP", "No monthly platform fee", "Light and dark themes", "Setup guide included"],
-              price: Math.min(...templates.map((t) => t.price)),
-              prefix: "From ",
-              action: "templates",
+              id: "apps",
+              label: "App designs",
+              tag: "3rd free",
+              tiers: appOffers.map((o) => ({
+                ...o,
+                flag: o.featured ? "Buy 2, get the 3rd free" : undefined,
+                action: o.id === "app-single" ? ("apps" as const) : ("buy" as const),
+              })),
             },
-            ...bundles.map((b) => ({
-              id: b.id,
-              name: b.name,
-              summary: b.summary,
-              includes: b.includes,
-              price: b.price,
-              priceId: b.priceId,
-              featured: b.featured,
-              action: "buy" as const,
-            })),
+            {
+              id: "templates",
+              label: "Website templates",
+              tiers: [
+                {
+                  id: "single",
+                  name: "Single template",
+                  summary: "One finished website. Download the ZIP and host it anywhere.",
+                  includes: ["Complete source code as a ZIP", "No monthly platform fee", "Light and dark themes", "Setup guide included"],
+                  price: Math.min(...templates.map((t) => t.price)),
+                  prefix: "From ",
+                  action: "templates" as const,
+                },
+                ...bundles.map((b) => ({
+                  id: b.id,
+                  name: b.name,
+                  summary: b.summary,
+                  includes: b.includes,
+                  price: b.price,
+                  priceId: b.priceId,
+                  featured: b.featured,
+                  action: "buy" as const,
+                })),
+              ],
+            },
           ]}
         />
 

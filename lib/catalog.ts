@@ -57,10 +57,10 @@ export const bundles: Bundle[] = [
     id: "bundle",
     name: "All templates bundle",
     summary: "Every template in the catalog for one price, for your own projects.",
-    price: 129,
+    price: 150,
     featured: true,
     files: ["portfolio-template.zip", "agency-template.zip", "saas-template.zip"],
-    includes: ["All 3 templates as ZIP files", "Every new template added later", "Use on your own sites", "Setup guide in each ZIP"],
+    includes: ["All 3 templates as ZIP files", "Every new template released for 1 year", "Use on your own sites", "Setup guide in each ZIP"],
     priceId: env("NEXT_PUBLIC_PADDLE_PRICE_BUNDLE"),
   },
   {
@@ -71,6 +71,51 @@ export const bundles: Bundle[] = [
     files: ["portfolio-template.zip", "agency-template.zip", "saas-template.zip"],
     includes: ["Everything in the bundle", "Use in paid client projects", "Unlimited client sites", "Setup guide in each ZIP"],
     priceId: env("NEXT_PUBLIC_PADDLE_PRICE_BUNDLE_CLIENT"),
+  },
+];
+
+/* ───────── Mobile app designs ─────────
+   Not on sale yet: no price IDs and no files. Until a price ID is set, the buy buttons open an email
+   to order instead of a checkout. When the files exist, add them to `files` and set the env vars. */
+export const APP_PRICE = 79;
+
+export type AppOffer = {
+  id: string;
+  name: string;
+  summary: string;
+  price: number;
+  /** Full price before the offer, shown struck through. */
+  was?: number;
+  includes: string[];
+  priceId?: string;
+  featured?: boolean;
+};
+
+export const appOffers: AppOffer[] = [
+  {
+    id: "app-single",
+    name: "One app design",
+    summary: "One finished mobile app design for iOS and Android: banking, food delivery or flight booking.",
+    price: APP_PRICE,
+    includes: ["Every screen of the app, iOS and Android", "Figma file and the code of the screens", "Use in your own app", "Pay once, no subscription"],
+  },
+  {
+    id: "app-3for2",
+    name: "Buy 2, get the 3rd free",
+    summary: "All three app designs for the price of two: Fennec, M Snack and Wayfare.",
+    price: APP_PRICE * 2,
+    was: APP_PRICE * 3,
+    featured: true,
+    includes: ["All 3 app designs, iOS and Android", "Figma files and the code of the screens", "Use in your own apps", "Pay once, no subscription"],
+    priceId: env("NEXT_PUBLIC_PADDLE_PRICE_APPS_3FOR2"),
+  },
+  {
+    id: "app-everything",
+    name: "Apps and templates",
+    summary: "Everything uniDev makes: the three app designs and all the website templates.",
+    price: 279,
+    includes: ["All 3 app designs", "All website templates as ZIP files", "New templates released for 1 year", "Use in your own projects"],
+    priceId: env("NEXT_PUBLIC_PADDLE_PRICE_EVERYTHING"),
   },
 ];
 
