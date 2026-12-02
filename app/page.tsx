@@ -5,7 +5,7 @@ import Image from "next/image";
 import { RibbonU } from "@/components/RibbonU";
 import { StudioMotion } from "@/components/StudioMotion";
 import { BuyButton } from "@/components/Checkout";
-import { LEGAL } from "@/lib/legal";
+import { DELIVERY_TEXT, LEGAL, MERCHANT } from "@/lib/legal";
 import { APP_PRICE, appOffers, appProducts, bundles, formatPrice, templates } from "@/lib/catalog";
 import "./studio.css";
 import "./ribbon.css";
@@ -34,7 +34,7 @@ const FAQ = [
   },
   {
     q: "How do I receive my files?",
-    a: "After checkout we email a download link to the address you used, usually within a few hours and always within 24 hours. Paddle emails your receipt right away.",
+    a: `${DELIVERY_TEXT} ${MERCHANT.instant ? "Lost them? Write to us and we resend them." : `${MERCHANT.name} emails your receipt right away.`}`,
   },
   {
     q: "Can I use a template for my clients?",
@@ -42,7 +42,7 @@ const FAQ = [
   },
   {
     q: "Who handles payment, tax and invoices?",
-    a: "Paddle, our merchant of record, takes the payment, works out sales tax or VAT for your country and emails you the invoice.",
+    a: `${MERCHANT.name}, our merchant of record, takes the payment, works out sales tax or VAT for your country and emails you the invoice.`,
   },
 ];
 
@@ -227,7 +227,7 @@ export default function Home() {
             <ul className="ud-chips" aria-label="uniDev at a glance">
               <li className="ud-chip"><span className="ud-dot" aria-hidden="true" />3 apps live</li>
               <li className="ud-chip">Pay once</li>
-              <li className="ud-chip">Checkout by Paddle</li>
+              <li className="ud-chip">Checkout by {MERCHANT.name}</li>
             </ul>
           </div>
           <nav className="foot-col" aria-label="Shop">
@@ -256,7 +256,7 @@ export default function Home() {
               <li><a href="/privacy">Privacy</a></li>
             </ul>
           </nav>
-          <p className="foot-copy">© 2026 uniDev. Payments processed by Paddle.com, our merchant of record.</p>
+          <p className="foot-copy">© 2026 uniDev. Payments processed by {MERCHANT.legal}, our merchant of record.</p>
         </div>
       </footer>
     </div>

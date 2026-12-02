@@ -10,6 +10,10 @@ type CheckoutCtx = {
 
 const Ctx = createContext<CheckoutCtx | null>(null);
 
+/* Polar: its embed script opens a product's checkout link as an overlay on this page. Loaded on the first click. */
+const isPolarUrl = (v: string) => /^https:\/\/buy\.polar\.sh\/polar_cl_[A-Za-z0-9]+$/.test(v);
+const USE_POLAR = process.env.NEXT_PUBLIC_POLAR === "1";
+
 export function useCheckout() {
   const ctx = useContext(Ctx);
   if (!ctx) throw new Error("useCheckout must be used inside <CheckoutProvider>");
@@ -23,7 +27,7 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const token = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN;
-    if (!token || paddle?.Initialized) return;
+    if (USE_POLAR || !token || paddle?.Initialized) return;
     initializePaddle({
       token,
       // Live client-side tokens start with "live_", sandbox ones with "test_": follow the token so they can never mismatch.
@@ -52,7 +56,14 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
   const buy = useCallback(
     (priceId: string | undefined, label: string) => {
       if (!priceId) {
-        notify(`${label}: checkout isn't connected yet. Add its Paddle price ID to .env.local.`);
+        notify(`${label}: checkout isn't connected yet. Write to us and we'll send you a payment link.`);
+        return;
+      }
+      if (isPolarUrl(priceId)) {
+        import("@polar-sh/checkout/embed")
+          .then(({ PolarEmbedCheckout }) => PolarEmbedCheckout.create(priceId, { theme: "light" }))
+          // Overlay blocked or script failed: the same checkout still works as a normal page.
+          .catch(() => window.location.assign(priceId));
         return;
       }
       if (!paddle) {

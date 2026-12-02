@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import "@/app/legal.css";
-import { LEGAL } from "@/lib/legal";
+import { LEGAL, MERCHANT } from "@/lib/legal";
 
 export function LegalPage({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -26,7 +26,7 @@ export function LegalPage({ title, children }: { title: string; children: React.
       </main>
       <footer className="site-footer">
         <div className="container footer-inner">
-          <p>© 2026 {LEGAL.brand}. Payments processed by Paddle.com, our merchant of record.</p>
+          <p>© 2026 {LEGAL.brand}. Payments processed by {MERCHANT.legal}, our merchant of record.</p>
           <nav aria-label="Footer">
             <Link href="/terms">Terms</Link>
             <Link href="/privacy">Privacy</Link>

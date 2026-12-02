@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
-import { LEGAL } from "@/lib/legal";
+import { LEGAL, MERCHANT } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Refund policy — uniDev" };
 
@@ -8,8 +8,8 @@ export default function Refunds() {
   return (
     <LegalPage title="Refund policy">
       <p>
-        We want you to be happy with what you buy. Orders are processed by Paddle.com, our merchant of record, and
-        refunds are paid back to your original payment method through Paddle.
+        We want you to be happy with what you buy. Orders are processed by {MERCHANT.legal}, our merchant of record,
+        and refunds are paid back to your original payment method through {MERCHANT.name}.
       </p>
 
       <h2>14-day refund</h2>
@@ -34,8 +34,8 @@ export default function Refunds() {
       <h2>How to ask</h2>
       <p>
         Email <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> with your order number or the email used at checkout
-        and a short note on what went wrong. We reply within 2 working days. You can also contact Paddle through the
-        link in your order receipt at <a href="https://paddle.net">paddle.net</a>.
+        and a short note on what went wrong. We reply within 2 working days. You can also contact {MERCHANT.name} through the
+        link in your order receipt.
       </p>
 
       <h2>Your legal rights</h2>

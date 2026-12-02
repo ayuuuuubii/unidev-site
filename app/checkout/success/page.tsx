@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { DELIVERY_TEXT, MERCHANT } from "@/lib/legal";
 
 export const metadata = { title: "Order received — uniDev" };
 
@@ -16,8 +17,8 @@ export default function CheckoutSuccess() {
         <Image src="/unidev-mark.png" alt="" width={56} height={56} />
         <h1>Thanks, your order is in.</h1>
         <p>
-          Paddle has emailed your receipt. We&apos;ll email your download link to the same address, usually within a few
-          hours and always within 24 hours. Didn&apos;t get it? Write to us and we&apos;ll resend it.
+          {MERCHANT.name} has emailed your receipt. {DELIVERY_TEXT} Didn&apos;t get it? Write to us and we&apos;ll
+          resend it.
         </p>
         <Link className="btn btn-primary" href="/">
           Back to uniDev

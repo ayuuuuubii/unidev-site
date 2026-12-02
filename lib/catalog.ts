@@ -1,5 +1,5 @@
 // Product catalog for uniDev: ready-made website templates sold as downloadable ZIP files.
-// Each product reads its Paddle price ID from an env var, so sandbox and live
+// Each product reads its checkout (Polar checkout link or Paddle price ID) from an env var, so sandbox and live
 // IDs can be swapped without touching code (see .env.example).
 
 export type Product = {
@@ -24,6 +24,12 @@ export type ZipName =
   | "wayfare-app.zip";
 
 const env = (key: string) => process.env[key] || undefined;
+/**
+ * What a Buy button opens: the product's Polar checkout link (NEXT_PUBLIC_POLAR_URL_<KEY>) when the site runs on
+ * Polar, otherwise its Paddle price ID (NEXT_PUBLIC_PADDLE_PRICE_<KEY>). Components pass it to useCheckout().buy.
+ */
+const checkout = (key: string) =>
+  (process.env.NEXT_PUBLIC_POLAR === "1" ? env(`NEXT_PUBLIC_POLAR_URL_${key}`) : undefined) ?? env(`NEXT_PUBLIC_PADDLE_PRICE_${key}`);
 
 export const templates: Product[] = [
   {
@@ -34,7 +40,7 @@ export const templates: Product[] = [
     demo: "portfolio",
     files: ["portfolio-template.zip"],
     includes: ["Animated hero and project hover previews", "Light and dark themes, mobile menu", "Plain HTML, CSS and JavaScript"],
-    priceId: env("NEXT_PUBLIC_PADDLE_PRICE_TPL_PORTFOLIO"),
+    priceId: checkout("TPL_PORTFOLIO"),
   },
   {
     id: "tpl-agency",
@@ -44,7 +50,7 @@ export const templates: Product[] = [
     demo: "agency",
     files: ["agency-template.zip"],
     includes: ["Aurora hero and scroll-lit statement", "Swipeable case studies on mobile", "Plain HTML, CSS and JavaScript"],
-    priceId: env("NEXT_PUBLIC_PADDLE_PRICE_TPL_AGENCY"),
+    priceId: checkout("TPL_AGENCY"),
   },
   {
     id: "tpl-saas",
@@ -54,7 +60,7 @@ export const templates: Product[] = [
     demo: "saas",
     files: ["saas-template.zip"],
     includes: ["Animated dashboard and bento features", "Monthly and yearly pricing toggle", "Plain HTML, CSS and JavaScript"],
-    priceId: env("NEXT_PUBLIC_PADDLE_PRICE_TPL_SAAS"),
+    priceId: checkout("TPL_SAAS"),
   },
 ];
 
@@ -69,7 +75,7 @@ export const bundles: Bundle[] = [
     featured: true,
     files: ["portfolio-template.zip", "agency-template.zip", "saas-template.zip"],
     includes: ["All 3 templates as ZIP files", "Every new template released for 1 year", "Use on your own sites", "Setup guide in each ZIP"],
-    priceId: env("NEXT_PUBLIC_PADDLE_PRICE_BUNDLE"),
+    priceId: checkout("BUNDLE"),
   },
   {
     id: "bundle-client",
@@ -78,7 +84,7 @@ export const bundles: Bundle[] = [
     price: 249,
     files: ["portfolio-template.zip", "agency-template.zip", "saas-template.zip"],
     includes: ["Everything in the bundle", "Use in paid client projects", "Unlimited client sites", "Setup guide in each ZIP"],
-    priceId: env("NEXT_PUBLIC_PADDLE_PRICE_BUNDLE_CLIENT"),
+    priceId: checkout("BUNDLE_CLIENT"),
   },
 ];
 
@@ -92,9 +98,9 @@ const TPL_ZIPS: ZipName[] = ["portfolio-template.zip", "agency-template.zip", "s
 
 /** One product per app design, keyed by the app id in lib/apps.ts. */
 export const appProducts: Record<"bank" | "food" | "flight", { name: string; priceId?: string; files: ZipName[] }> = {
-  bank: { name: "Fennec app design", priceId: env("NEXT_PUBLIC_PADDLE_PRICE_APP_BANK"), files: ["fennec-app.zip"] },
-  food: { name: "M Snack app design", priceId: env("NEXT_PUBLIC_PADDLE_PRICE_APP_FOOD"), files: ["msnack-app.zip"] },
-  flight: { name: "Wayfare app design", priceId: env("NEXT_PUBLIC_PADDLE_PRICE_APP_FLIGHT"), files: ["wayfare-app.zip"] },
+  bank: { name: "Fennec app design", priceId: checkout("APP_BANK"), files: ["fennec-app.zip"] },
+  food: { name: "M Snack app design", priceId: checkout("APP_FOOD"), files: ["msnack-app.zip"] },
+  flight: { name: "Wayfare app design", priceId: checkout("APP_FLIGHT"), files: ["wayfare-app.zip"] },
 };
 
 export type AppOffer = {
@@ -127,7 +133,7 @@ export const appOffers: AppOffer[] = [
     was: APP_PRICE * 3,
     featured: true,
     includes: ["All 3 app designs, iOS and Android", "The code of every screen (HTML, CSS, JS)", "Use them to build your own apps", "Pay once, no subscription"],
-    priceId: env("NEXT_PUBLIC_PADDLE_PRICE_APPS_3FOR2"),
+    priceId: checkout("APPS_3FOR2"),
     files: APP_ZIPS,
   },
   {
@@ -136,7 +142,7 @@ export const appOffers: AppOffer[] = [
     summary: "Everything uniDev makes: the three app designs and all the website templates.",
     price: 279,
     includes: ["All 3 app designs", "All website templates as ZIP files", "New templates released for 1 year", "Use in your own projects"],
-    priceId: env("NEXT_PUBLIC_PADDLE_PRICE_EVERYTHING"),
+    priceId: checkout("EVERYTHING"),
     files: [...APP_ZIPS, ...TPL_ZIPS],
   },
 ];

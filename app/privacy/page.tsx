@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
-import { LEGAL } from "@/lib/legal";
+import { LEGAL, MERCHANT } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Privacy policy — uniDev" };
 
@@ -15,7 +15,7 @@ export default function Privacy() {
       <h2>What we collect</h2>
       <ul>
         <li>
-          <b>Purchases:</b> payments are handled by Paddle.com, our merchant of record. Paddle collects your payment
+          <b>Purchases:</b> payments are handled by {MERCHANT.legal}, our merchant of record. {MERCHANT.name} collects your payment
           details, billing country and tax information and shares with us what we need to deliver your order (such as
           your name, email address and what you bought). We never see your full card number.
         </li>
@@ -39,8 +39,8 @@ export default function Privacy() {
       <h2>Who else handles your data</h2>
       <ul>
         <li>
-          Paddle.com: payments, tax and invoices. See the{" "}
-          <a href="https://www.paddle.com/legal/privacy">Paddle privacy notice</a>.
+          {MERCHANT.legal}: payments, tax, invoices and file delivery. See the{" "}
+          <a href={MERCHANT.privacy}>{MERCHANT.name} privacy notice</a>.
         </li>
         <li>Our hosting provider, which serves the website.</li>
         <li>Our email provider, which sends order notifications and download links.</li>
@@ -61,7 +61,7 @@ export default function Privacy() {
 
       <h2>Cookies</h2>
       <p>
-        The site itself doesn&apos;t set advertising or analytics cookies. Paddle&apos;s checkout may use cookies needed to
+        The site itself doesn&apos;t set advertising or analytics cookies. {MERCHANT.name}&apos;s checkout may use cookies needed to
         process your payment.
       </p>
 

@@ -5,8 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 type Step = { id: string; title: string; text: string };
 
 const STEPS: Step[] = [
-  { id: "pay", title: "Pay once with Paddle", text: "Checkout takes a minute. Paddle emails your receipt right away." },
-  { id: "mail", title: "Get the download link", text: "A private download link for your ZIP arrives in the same inbox." },
+  { id: "pay", title: "Pay once", text: "Checkout takes a minute and your receipt arrives by email right away." },
+  { id: "mail", title: "Get the download link", text: "A private download link for your ZIP, on screen and in the same inbox." },
   { id: "zip", title: "Unzip the folder", text: "Inside: the website files, a README with setup steps and the license." },
   { id: "use", title: "Put it to work", text: "Pick the way that suits you. Every way uses the same files." },
 ];

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
-import { LEGAL } from "@/lib/legal";
+import { DELIVERY_TEXT, LEGAL, MERCHANT } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Terms of service — uniDev" };
 
@@ -14,24 +14,23 @@ export default function Terms() {
 
       <h2>What we sell</h2>
       <p>
-        We sell ready-made website templates. Each template is a finished website made of HTML, CSS and JavaScript files,
-        delivered as a downloadable ZIP together with a setup guide and a license file. We don&apos;t sell services, and
+        We sell ready-made website templates and mobile app designs. Each one is a finished set of HTML, CSS and
+        JavaScript files, delivered as a downloadable ZIP together with a setup guide and a license file. We don&apos;t sell services, and
         we don&apos;t build or host sites for customers.
       </p>
 
       <h2>Payments and merchant of record</h2>
       <p>
-        Our order process is run by Paddle.com, our merchant of record. Paddle takes payment, calculates and collects
-        sales tax or VAT, sends your invoice and handles billing questions. Paddle&apos;s{" "}
-        <a href="https://www.paddle.com/legal/checkout-buyer-terms">checkout buyer terms</a> apply to your purchase in
+        Our order process is run by {MERCHANT.legal}, our merchant of record. {MERCHANT.name} takes payment, calculates
+        and collects sales tax or VAT, sends your invoice and handles billing questions. {MERCHANT.name}&apos;s{" "}
+        <a href={MERCHANT.buyerTerms}>buyer terms</a> apply to your purchase in
         addition to these terms. All prices are one-time payments in US dollars, plus tax where it applies.
       </p>
 
       <h2>Delivery</h2>
       <p>
-        After payment we email a download link for your ZIP to the address you used at checkout. This usually happens
-        within a few hours and always within 24 hours. Paddle emails your receipt immediately. If you haven&apos;t received
-        your files after 24 hours, contact us and we will resend them.
+        {DELIVERY_TEXT} {MERCHANT.name} emails your receipt immediately. If you haven&apos;t received your files within
+        24 hours, contact us and we will resend them.
       </p>
 
       <h2>License</h2>
