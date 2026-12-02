@@ -120,3 +120,37 @@ body:has(.studio) { background: #f3f2ef; }
 @media (max-width: 360px) {
   .foot .foot-in { grid-template-columns: 1fr 1fr; }
 }
+
+/* Pricing dashboard (components/Pricing.tsx) in the paper + U palette */
+.studio .pricing {
+  --blue: #1f6bff; --violet: #9b2cf2; --magenta: #e2389f; --coral: #ff6a4d;
+  background: linear-gradient(180deg, var(--paper) 0%, #eeebf6 60%, var(--paper) 100%);
+  scroll-margin-top: 72px;
+}
+.studio .pricing-glow { opacity: 0.55; }
+.studio .pricing-head h2 { font-weight: 800; font-variation-settings: var(--wide); letter-spacing: -0.03em; }
+.studio .pc { background: rgba(255, 255, 255, 0.82); }
+.studio .pc-list svg { color: var(--iris); }
+.studio .pc-ring { background: linear-gradient(135deg, #1f6bff, #9b2cf2 55%, #ff6a4d); }
+.studio .pc-flag { color: #fff; }
+.studio .pc-cta { border-radius: 999px; }
+.studio .pc-cta-main, .studio .pc-cta-main:hover { background: var(--iris); }
+.studio .pc-cta-main:hover { background: var(--ink); }
+
+/* The old phone-only night theme (mobile.css) rewrites the shared tokens under 768px.
+   The studio page is light at every width, so pin the light values here. */
+.studio {
+  --bg: #f3f2ef; --bg-alt: #eeebf6; --surface: #ffffff;
+  --ink-strong: #0c0c0c; --ink-2: #4a4763; --ink-3: #6e6a86;
+  --line: #dcd8e8; --line-2: #c9c4db; --tint: #e9e2fb; --tint-2: #ddd3fa;
+  --accent-text: #5b2eff; --accent-icon: #5b2eff;
+  --glass: rgba(255, 255, 255, 0.82); --glass-line: rgba(12, 12, 12, 0.08);
+  color-scheme: light;
+}
+@media (max-width: 767px) {
+  .studio .pricing { background: linear-gradient(180deg, var(--paper) 0%, #eeebf6 60%, var(--paper) 100%); }
+  .studio .pc, .studio .pc-ring .pc { background: rgba(255, 255, 255, 0.9); border-color: var(--glass-line); }
+  .studio .pc-ring { background: linear-gradient(135deg, #1f6bff, #9b2cf2 55%, #ff6a4d); }
+  .studio .pc-cta { background: #fff; border-color: rgba(12, 12, 12, 0.14); color: var(--ink); }
+  .studio .pc-cta-main, .studio .pc-cta-main:hover { background: var(--iris); color: #fff; }
+}

@@ -1,4 +1,6 @@
 import { PhoneStage } from "@/components/PhoneStage";
+import { Pricing } from "@/components/Pricing";
+import { HowItWorks } from "@/components/HowItWorks";
 import Image from "next/image";
 import { RibbonU } from "@/components/RibbonU";
 import { StudioMotion } from "@/components/StudioMotion";
@@ -7,6 +9,7 @@ import { LEGAL } from "@/lib/legal";
 import { bundles, formatPrice, templates } from "@/lib/catalog";
 import "./studio.css";
 import "./ribbon.css";
+import "./howto.css";
 
 const FAQ = [
   {
@@ -36,10 +39,6 @@ const FAQ = [
 ];
 
 export default function Home() {
-  const plans = [
-    { id: "single", name: "One template", summary: "A single website of your choice.", price: Math.min(...templates.map((t) => t.price)), from: true, priceId: undefined as string | undefined, featured: false },
-    ...bundles.map((b) => ({ id: b.id, name: b.name, summary: b.summary, price: b.price, from: false, priceId: b.priceId, featured: !!b.featured })),
-  ];
 
   return (
     <div className="studio" id="top">
@@ -56,6 +55,7 @@ export default function Home() {
           <nav aria-label="Primary">
             <a href="#apps">App designs</a>
             <a href="#templates">Website templates</a>
+            <a href="#how">How it works</a>
             <a href="#pricing">Pricing</a>
             <a href="#faq">Questions</a>
           </nav>
@@ -143,34 +143,31 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="pricing-s" id="pricing" aria-labelledby="price-title">
-          <div className="wrap">
-            <div className="head">
-              <h2 id="price-title">Pay once for templates</h2>
-              <p>Checkout runs through Paddle. No subscription, and sales tax or VAT is added for your country at checkout.</p>
-            </div>
-            <ul className="plans" role="list">
-              {plans.map((p) => (
-                <li key={p.id} className={`plan${p.featured ? " is-best" : ""}`}>
-                  <h3>{p.name}</h3>
-                  <p>{p.summary}</p>
-                  <strong>
-                    {p.from && <small>from </small>}${p.price}
-                  </strong>
-                  {p.id === "single" ? (
-                    <a className="b b-line" href="#templates">
-                      Choose a template
-                    </a>
-                  ) : (
-                    <BuyButton priceId={p.priceId} label={p.name} variant="primary" className={`b ${p.featured ? "b-violet" : "b-ink"}`}>
-                      Buy for ${p.price}
-                    </BuyButton>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        <HowItWorks />
+
+        <Pricing
+          tiers={[
+            {
+              id: "single",
+              name: "Single template",
+              summary: "One finished website. Download the ZIP and host it anywhere.",
+              includes: ["Complete source code as a ZIP", "No monthly platform fee", "Light and dark themes", "Setup guide included"],
+              price: Math.min(...templates.map((t) => t.price)),
+              prefix: "From ",
+              action: "templates",
+            },
+            ...bundles.map((b) => ({
+              id: b.id,
+              name: b.name,
+              summary: b.summary,
+              includes: b.includes,
+              price: b.price,
+              priceId: b.priceId,
+              featured: b.featured,
+              action: "buy" as const,
+            })),
+          ]}
+        />
 
         <section className="faq-s" id="faq" aria-labelledby="faq-title">
           <div className="wrap faq-in">
