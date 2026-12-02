@@ -12,8 +12,16 @@ export type Product = {
   /** Folder under /demos with the live, clickable version of the template. */
   demo?: string;
   /** ZIP files in private/zips that a buyer of this product receives. */
-  files: ("portfolio-template.zip" | "agency-template.zip" | "saas-template.zip")[];
+  files: ZipName[];
 };
+
+export type ZipName =
+  | "portfolio-template.zip"
+  | "agency-template.zip"
+  | "saas-template.zip"
+  | "fennec-app.zip"
+  | "msnack-app.zip"
+  | "wayfare-app.zip";
 
 const env = (key: string) => process.env[key] || undefined;
 
@@ -75,9 +83,19 @@ export const bundles: Bundle[] = [
 ];
 
 /* ───────── Mobile app designs ─────────
-   Not on sale yet: no price IDs and no files. Until a price ID is set, the buy buttons open an email
-   to order instead of a checkout. When the files exist, add them to `files` and set the env vars. */
+   Each app is sold on its own, all three come as "buy 2, get the 3rd free", and everything as one pack.
+   The ZIPs are built by scripts/build-app-zips.mjs. */
 export const APP_PRICE = 79;
+
+const APP_ZIPS: ZipName[] = ["fennec-app.zip", "msnack-app.zip", "wayfare-app.zip"];
+const TPL_ZIPS: ZipName[] = ["portfolio-template.zip", "agency-template.zip", "saas-template.zip"];
+
+/** One product per app design, keyed by the app id in lib/apps.ts. */
+export const appProducts: Record<"bank" | "food" | "flight", { name: string; priceId?: string; files: ZipName[] }> = {
+  bank: { name: "Fennec app design", priceId: env("NEXT_PUBLIC_PADDLE_PRICE_APP_BANK"), files: ["fennec-app.zip"] },
+  food: { name: "M Snack app design", priceId: env("NEXT_PUBLIC_PADDLE_PRICE_APP_FOOD"), files: ["msnack-app.zip"] },
+  flight: { name: "Wayfare app design", priceId: env("NEXT_PUBLIC_PADDLE_PRICE_APP_FLIGHT"), files: ["wayfare-app.zip"] },
+};
 
 export type AppOffer = {
   id: string;
@@ -89,6 +107,7 @@ export type AppOffer = {
   includes: string[];
   priceId?: string;
   featured?: boolean;
+  files: ZipName[];
 };
 
 export const appOffers: AppOffer[] = [
@@ -97,7 +116,8 @@ export const appOffers: AppOffer[] = [
     name: "One app design",
     summary: "One finished mobile app design for iOS and Android: banking, food delivery or flight booking.",
     price: APP_PRICE,
-    includes: ["Every screen of the app, iOS and Android", "Figma file and the code of the screens", "Use in your own app", "Pay once, no subscription"],
+    includes: ["Every screen and sheet, iOS and Android", "The code of every screen (HTML, CSS, JS)", "Use it to build your own app", "Pay once, no subscription"],
+    files: [],
   },
   {
     id: "app-3for2",
@@ -106,8 +126,9 @@ export const appOffers: AppOffer[] = [
     price: APP_PRICE * 2,
     was: APP_PRICE * 3,
     featured: true,
-    includes: ["All 3 app designs, iOS and Android", "Figma files and the code of the screens", "Use in your own apps", "Pay once, no subscription"],
+    includes: ["All 3 app designs, iOS and Android", "The code of every screen (HTML, CSS, JS)", "Use them to build your own apps", "Pay once, no subscription"],
     priceId: env("NEXT_PUBLIC_PADDLE_PRICE_APPS_3FOR2"),
+    files: APP_ZIPS,
   },
   {
     id: "app-everything",
@@ -116,6 +137,7 @@ export const appOffers: AppOffer[] = [
     price: 279,
     includes: ["All 3 app designs", "All website templates as ZIP files", "New templates released for 1 year", "Use in your own projects"],
     priceId: env("NEXT_PUBLIC_PADDLE_PRICE_EVERYTHING"),
+    files: [...APP_ZIPS, ...TPL_ZIPS],
   },
 ];
 

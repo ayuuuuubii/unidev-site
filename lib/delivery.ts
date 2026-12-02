@@ -1,8 +1,15 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { bundles, templates } from "@/lib/catalog";
+import { appOffers, appProducts, bundles, templates, type ZipName } from "@/lib/catalog";
 
 /** Files a customer can download. The ZIPs live in ./private/zips (never in /public). */
-export const ZIP_FILES = ["portfolio-template.zip", "agency-template.zip", "saas-template.zip"] as const;
+export const ZIP_FILES = [
+  "portfolio-template.zip",
+  "agency-template.zip",
+  "saas-template.zip",
+  "fennec-app.zip",
+  "msnack-app.zip",
+  "wayfare-app.zip",
+] as const satisfies readonly ZipName[];
 export type ZipFile = (typeof ZIP_FILES)[number];
 
 export const isZipFile = (f: string): f is ZipFile => (ZIP_FILES as readonly string[]).includes(f);
@@ -30,10 +37,8 @@ export function filesForPrices(priceIds: string[]): { files: ZipFile[]; unmatche
   const files = new Set<ZipFile>();
   const unmatched: string[] = [];
   for (const id of priceIds) {
-    const template = templates.find((t) => t.priceId === id);
-    const bundle = bundles.find((b) => b.priceId === id);
-    if (template) template.files.forEach((f) => files.add(f));
-    else if (bundle) bundle.files.forEach((f) => files.add(f));
+    const product = [...templates, ...bundles, ...appOffers, ...Object.values(appProducts)].find((p) => p.priceId === id);
+    if (product) product.files.forEach((f) => files.add(f));
     else unmatched.push(id);
   }
   return { files: [...files], unmatched };
@@ -43,4 +48,7 @@ export const FILE_LABEL: Record<ZipFile, string> = {
   "portfolio-template.zip": "Portfolio template",
   "agency-template.zip": "Agency template",
   "saas-template.zip": "SaaS launch template",
+  "fennec-app.zip": "Fennec banking app design",
+  "msnack-app.zip": "M Snack food delivery app design",
+  "wayfare-app.zip": "Wayfare flight booking app design",
 };

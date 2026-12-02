@@ -6,7 +6,7 @@ import { RibbonU } from "@/components/RibbonU";
 import { StudioMotion } from "@/components/StudioMotion";
 import { BuyButton } from "@/components/Checkout";
 import { LEGAL } from "@/lib/legal";
-import { APP_PRICE, appOffers, bundles, formatPrice, templates } from "@/lib/catalog";
+import { APP_PRICE, appOffers, appProducts, bundles, formatPrice, templates } from "@/lib/catalog";
 import "./studio.css";
 import "./ribbon.css";
 import "./howto.css";
@@ -14,11 +14,15 @@ import "./howto.css";
 const FAQ = [
   {
     q: "Can I buy the app designs?",
-    a: `Yes. One app design is $${APP_PRICE}. Buy two and the third is free, so all three cost $${APP_PRICE * 2}. Each design covers every screen on iOS and Android. Press Order to write to us and we reply with a payment link.`,
+    a: `Yes. One app design is $${APP_PRICE}. Buy two and the third is free, so all three cost $${APP_PRICE * 2}. You get a ZIP with the code of every screen and sheet for iOS and Android, a README and the license, emailed after checkout.`,
   },
   {
     q: "What do I get with the templates bundle?",
     a: "All the website templates as ZIP files for $150, plus every new template we release in the year after you buy.",
+  },
+  {
+    q: "Is there a Figma file?",
+    a: "Not yet. The download is the code of every screen, with every colour, size and spacing value in it. Write to us if you need a Figma file and we tell you when it is ready.",
   },
   {
     q: "What do I get with a website template?",
@@ -106,7 +110,7 @@ export default function Home() {
         </section>
 
         <section className="apps" id="apps" aria-label="App designs">
-          <PhoneStage />
+          <PhoneStage prices={{ bank: appProducts.bank.priceId, food: appProducts.food.priceId, flight: appProducts.flight.priceId }} />
         </section>
 
         <section className="tpls" id="templates" aria-labelledby="tpl-title">

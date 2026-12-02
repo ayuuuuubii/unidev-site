@@ -1,5 +1,5 @@
 // The three mobile app designs shown as live demos (public/apps/<id>).
-// Ordered by email for now (no checkout price yet); prices and offers live in appOffers (lib/catalog.ts).
+// Sold through checkout as code ZIPs; prices and offers live in appProducts and appOffers (lib/catalog.ts).
 
 export type AppDesign = {
   id: "bank" | "food" | "flight";

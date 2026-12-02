@@ -20,8 +20,13 @@ const CATALOG = [
   { id: "tpl-portfolio", env: "NEXT_PUBLIC_PADDLE_PRICE_TPL_PORTFOLIO", name: "Portfolio website template", cents: 3900, desc: "Portfolio template delivered as a ZIP." },
   { id: "tpl-agency", env: "NEXT_PUBLIC_PADDLE_PRICE_TPL_AGENCY", name: "Agency website template", cents: 5900, desc: "Studio and agency template delivered as a ZIP." },
   { id: "tpl-saas", env: "NEXT_PUBLIC_PADDLE_PRICE_TPL_SAAS", name: "SaaS launch website template", cents: 6900, desc: "Launch page template delivered as a ZIP." },
-  { id: "bundle", env: "NEXT_PUBLIC_PADDLE_PRICE_BUNDLE", name: "All templates bundle", cents: 12900, desc: "All uniDev website templates as ZIP files." },
+  { id: "bundle", env: "NEXT_PUBLIC_PADDLE_PRICE_BUNDLE", name: "All templates bundle", cents: 15000, desc: "All uniDev website templates as ZIP files." },
   { id: "bundle-client", env: "NEXT_PUBLIC_PADDLE_PRICE_BUNDLE_CLIENT", name: "All templates bundle, client license", cents: 24900, desc: "All uniDev templates with the right to use them in paid client work." },
+  { id: "app-bank", env: "NEXT_PUBLIC_PADDLE_PRICE_APP_BANK", name: "Fennec banking app design", cents: 7900, desc: "Every screen of the Fennec banking app for iOS and Android, as code, delivered as a ZIP." },
+  { id: "app-food", env: "NEXT_PUBLIC_PADDLE_PRICE_APP_FOOD", name: "M Snack food delivery app design", cents: 7900, desc: "Every screen of the M Snack food delivery app for iOS and Android, as code, delivered as a ZIP." },
+  { id: "app-flight", env: "NEXT_PUBLIC_PADDLE_PRICE_APP_FLIGHT", name: "Wayfare flight booking app design", cents: 7900, desc: "Every screen of the Wayfare flight booking app for iOS and Android, as code, delivered as a ZIP." },
+  { id: "app-3for2", env: "NEXT_PUBLIC_PADDLE_PRICE_APPS_3FOR2", name: "All 3 app designs (buy 2, get the 3rd free)", cents: 15800, desc: "The Fennec, M Snack and Wayfare app designs as ZIP files." },
+  { id: "app-everything", env: "NEXT_PUBLIC_PADDLE_PRICE_EVERYTHING", name: "App designs and website templates", cents: 27900, desc: "All uniDev app designs and website templates as ZIP files." },
 ];
 
 async function paddle(method, path, body) {
@@ -96,8 +101,10 @@ for (const item of CATALOG) {
   env[item.env] = price.id;
 }
 
-console.log("Creating a client-side token for the website…");
-try {
+const hasToken = existsSync(ENV_PATH) && /^NEXT_PUBLIC_PADDLE_CLIENT_TOKEN=test_/m.test(readFileSync(ENV_PATH, "utf8"));
+if (hasToken) console.log("Keeping the client-side token already in .env.local.");
+else console.log("Creating a client-side token for the website…");
+if (!hasToken) try {
   const token = (await paddle("POST", "/client-tokens", { name: "uniDev website (sandbox)" })).data;
   env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN = token.token;
   console.log("  + client token created");

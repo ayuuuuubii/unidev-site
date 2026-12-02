@@ -3,14 +3,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { appDesigns } from "@/lib/apps";
-import { LEGAL } from "@/lib/legal";
+import { useCheckout } from "@/components/Checkout";
 import { APP_PRICE } from "@/lib/catalog";
 
 type OS = "ios" | "android";
 
 /** Three live app demos on one stage. One switch changes the platform of every phone at once. */
-export function PhoneStage() {
+export function PhoneStage({ prices }: { prices: Partial<Record<"bank" | "food" | "flight", string>> }) {
   const [os, setOs] = useState<OS>("ios");
+  const { buy } = useCheckout();
   const frames = useRef<(HTMLIFrameElement | null)[]>([]);
 
   // Tell every embedded app which platform to draw (the apps listen for { unidevOS }).
@@ -76,11 +77,11 @@ export function PhoneStage() {
               </ul>
               <p className="app-meta">{a.screens}, for iOS and Android</p>
               <div className="app-actions">
-                <a className="b b-light" href={`/apps/${a.id}/index.html`} target="_blank" rel="noopener">
+                <button type="button" className="b b-light" onClick={() => buy(prices[a.id], `${a.name} app design`)}>
+                  Buy for ${APP_PRICE}
+                </button>
+                <a className="b b-ghost-light" href={`/apps/${a.id}/index.html`} target="_blank" rel="noopener">
                   Open full demo
-                </a>
-                <a className="b b-ghost-light" href={`mailto:${LEGAL.email}?subject=${encodeURIComponent(`Order: ${a.name} app design ($${APP_PRICE})`)}`}>
-                  Order for ${APP_PRICE}
                 </a>
               </div>
             </div>
