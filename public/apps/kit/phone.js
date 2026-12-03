@@ -77,12 +77,17 @@
   ctl.addEventListener("click", function (e) { var b = e.target.closest("[data-os]"); if (b) setOS(b.dataset.os); });
   addEventListener("message", function (e) { if (e.data && e.data.unidevOS) setOS(e.data.unidevOS); });
 
+  // Fit the phone into the space above the control bar, a little under full size, centred in that space.
   function fit() {
     if (native || embed) return;
     var dev = document.querySelector(".device");
     var h = dev.offsetHeight, w = dev.offsetWidth;
-    var s = Math.min(1, (innerHeight - 110) / h, (innerWidth - 32) / w);
+    var top = 28, gap = 24;
+    var bottom = ctl.offsetHeight + 18 + gap;
+    var room = innerHeight - top - bottom;
+    var s = Math.min(0.9, room / h, (innerWidth - 32) / w);
     dev.style.setProperty("--s", s.toFixed(3));
+    dev.style.setProperty("--dev-top", Math.max(12, top + (room - h * s) / 2).toFixed(0) + "px");
   }
   addEventListener("resize", fit);
 

@@ -240,3 +240,17 @@ img { display: block; max-width: 100%; }
 
 /* Embedded and scrolled out of view (set by phone.js): hold every CSS animation. */
 html.is-off *, html.is-off *::before, html.is-off *::after { animation-play-state: paused !important; }
+
+/* Framed phone on desktop: placed by fit() above the control bar, never under it */
+html:not(.native):not(.embed) .stage { display: block; position: relative; overflow: hidden; padding: 0; }
+html:not(.native):not(.embed) .device {
+  position: absolute; left: 50%; top: var(--dev-top, 28px);
+  transform-origin: top center;
+  transform: translateX(-50%) scale(var(--s, 0.9));
+}
+.ctl { white-space: nowrap; max-width: calc(100vw - 24px); }
+@media (max-width: 480px) {
+  .ctl { gap: 4px; padding: 5px; font-size: 12px; }
+  .ctl > a:first-child { display: none; }
+  .ctl .seg button, .ctl a { padding: 8px 11px; }
+}
