@@ -75,7 +75,6 @@ function HeaderView({ categories, path }: { categories: Cat[]; path: string | nu
       <div className="mk-wrap mk-head-in">
         <Link className="mk-logo" href="/" aria-label="unidev.online home">
           <Image src="/unidev-logo.png" alt="unidev.online" width={640} height={189} priority />
-          <span>.online</span>
         </Link>
 
         <nav className="mk-nav" aria-label="Primary">
