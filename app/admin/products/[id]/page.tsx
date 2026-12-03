@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FigmaIcon } from "@/components/market/FigmaIcon";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { GalleryInput, ImageInput, ZipInput } from "@/components/admin/Upload";
@@ -90,10 +91,10 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
           <h2>Files customers get</h2>
           <div className="ad-actions">
             <label className="ad-check"><input type="checkbox" name="format_zip" defaultChecked={p.formats.includes("zip")} /> ZIP (code)</label>
-            <label className="ad-check"><input type="checkbox" name="format_figma" defaultChecked={p.formats.includes("figma")} /> Figma file</label>
+            <label className="ad-check"><input type="checkbox" name="format_figma" defaultChecked={p.formats.includes("figma")} /> <FigmaIcon className="mk-inline-logo" /> Figma file</label>
           </div>
           <div className="ad-field"><span>ZIP package</span><ZipInput name="zip_key" value={f.zip_storage_key ?? ""} /></div>
-          <label className="ad-field"><span>Figma link (customers duplicate it)</span><input name="figma_url" defaultValue={f.figma_url ?? ""} placeholder="https://www.figma.com/community/file/…" /></label>
+          <label className="ad-field"><span><FigmaIcon className="mk-inline-logo" /> Figma link (customers duplicate it)</span><input name="figma_url" defaultValue={f.figma_url ?? ""} placeholder="https://www.figma.com/community/file/…" /></label>
         </section>
 
         <section className="ad-card">

@@ -7,6 +7,7 @@ import { OrderPoller } from "@/components/market/OrderPoller";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { money } from "@/lib/format";
 import { GetFiles } from "@/components/market/GetFiles";
+import { ClaudeIcon } from "@/components/market/ClaudeIcon";
 import type { Format } from "@/lib/market";
 
 export const metadata: Metadata = { title: "Order status", robots: { index: false } };
@@ -75,7 +76,7 @@ async function Status({ searchParams }: { searchParams: Search }) {
               <GetFiles id={i.product_id} slug={i.product!.slug} formats={i.product!.formats} />
             </div>
           ))}
-          <p style={{ color: "var(--mk-ink-3)", fontSize: 14 }}>New to Claude connectors? <Link className="mk-link" href="/account/claude">See the one-minute guide</Link>.</p>
+          <p style={{ color: "var(--mk-ink-3)", fontSize: 14 }}>New to Claude connectors? <Link className="mk-link" href="/account/claude"><ClaudeIcon className="mk-inline-logo" /> See the one-minute guide</Link>.</p>
         </div>
       )}
 

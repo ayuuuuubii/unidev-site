@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Package, Sparkles } from "lucide-react";
+import { ArrowRight, Package } from "lucide-react";
+import { ClaudeIcon } from "@/components/market/ClaudeIcon";
 import { GetFiles } from "@/components/market/GetFiles";
 import { Empty, Status, Thumb, Title } from "@/components/market/AccountBits";
 import { orders, owned, requireUser } from "@/lib/account";
@@ -50,7 +51,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
 
       {active.length > 0 && (
         <section className="mk-box mk-claude-cta">
-          <Sparkles aria-hidden="true" />
+          <ClaudeIcon />
           <div><h2>Let Claude adapt your designs</h2><p>Connect your own Claude to uniDev in about a minute. It reads the designs you own and rebuilds them with your brand and your data.</p></div>
           <Link className="mk-btn mk-btn-ink" href="/account/claude">Connect Claude</Link>
         </section>

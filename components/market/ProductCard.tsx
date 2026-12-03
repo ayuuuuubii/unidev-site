@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import type { Product } from "@/lib/market";
 import { formatList, money } from "@/lib/format";
 import { toneOf } from "@/lib/tones";
+import { FigmaIcon } from "@/components/market/FigmaIcon";
 import { CardMedia } from "@/components/market/CardMedia";
 import { BuyNow, HeartButton, OpenDemo } from "@/components/market/Actions";
 
@@ -20,6 +21,7 @@ export function ProductCard({ product, categoryName, priority = false }: { produ
       <div className={`mk-card-media is-${p.kind}`} style={{ ["--tone" as string]: toneOf(p.slug) }}>
         <div className="mk-card-tags">
           <span className={p.is_free ? "mk-chip mk-chip-free" : "mk-chip mk-chip-line"}>{p.is_free ? "Free" : KIND_LABEL[p.kind]}</span>
+          {p.formats.includes("figma") && <span className="mk-chip mk-chip-line mk-chip-figma"><FigmaIcon /> Figma</span>}
           <HeartButton productId={p.id} title={p.title} />
         </div>
         <CardMedia kind={p.kind} shots={shots} title={p.title} priority={priority} />

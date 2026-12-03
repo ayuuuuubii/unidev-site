@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Download, Sparkles } from "lucide-react";
+import { Download } from "lucide-react";
+import { ClaudeIcon } from "@/components/market/ClaudeIcon";
 import { FigmaIcon } from "@/components/market/FigmaIcon";
 import { ClaudeGuide } from "@/components/market/ClaudeGuide";
 import { mcpUrl } from "@/lib/mcp";
@@ -25,7 +26,7 @@ export default function ClaudePage() {
       <div className="mk-ways">
         <div className="mk-way"><Download aria-hidden="true" /><h2>Code</h2><p>A ZIP with the full project, ready to run and edit.</p></div>
         <div className="mk-way"><FigmaIcon aria-hidden="true" /><h2>Figma</h2><p>The design file, to duplicate into your own Figma workspace.</p></div>
-        <div className="mk-way"><Sparkles aria-hidden="true" /><h2>Claude</h2><p>Claude reads your designs and rebuilds them for you, in chat or in Claude Code.</p></div>
+        <div className="mk-way"><ClaudeIcon /><h2>Claude</h2><p>Claude reads your designs and rebuilds them for you, in chat or in Claude Code.</p></div>
       </div>
 
       <ClaudeGuide url={mcpUrl()} example="your app design" />

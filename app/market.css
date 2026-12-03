@@ -794,3 +794,13 @@ span.mk-phone, span.mk-phone-screen { display: block; }
   .mk-getfiles { justify-content: start; }
   .mk-next-row { grid-template-columns: 1fr; }
 }
+
+/* Brand logos next to Figma and Claude links */
+.mk-inline-logo { width: 1em; height: 1em; vertical-align: -0.14em; margin-right: 2px; }
+.mk-chip-figma { display: inline-flex; align-items: center; gap: 5px; background: #fff; }
+.mk-chip-figma svg { width: 10px; height: 15px; }
+.mk-nav-claude { display: inline-flex; align-items: center; gap: 6px; }
+.mk-nav-claude svg { width: 16px; height: 16px; }
+.mk-formats { display: flex; flex-wrap: wrap; gap: 6px; }
+.mk-formats span { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border: 1.5px solid var(--mk-ink); border-radius: 999px; font-size: 13px; background: #fff; }
+.mk-formats svg { width: 13px; height: 13px; }

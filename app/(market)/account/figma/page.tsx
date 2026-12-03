@@ -20,7 +20,7 @@ export default async function Figma() {
               <Thumb src={i.product!.cover} mobile={i.product!.kind === "mobile"} />
               <div><h3>{i.product!.title}</h3><small style={{ color: "var(--mk-ink-3)" }}>Version {i.product!.version}</small></div>
               <div className="mk-line-side">
-                <a className="mk-btn mk-btn-ink mk-btn-sm" href={`/api/files/${i.product_id}?kind=figma`} target="_blank" rel="noreferrer">Open in Figma <ExternalLink aria-hidden="true" /></a>
+                <a className="mk-btn mk-btn-ink mk-btn-sm" href={`/api/files/${i.product_id}?kind=figma`} target="_blank" rel="noreferrer"><FigmaIcon /> Open in Figma <ExternalLink aria-hidden="true" /></a>
                 <Link className="mk-link" style={{ fontSize: 13 }} href={`/account/support?category=figma_access&product=${i.product_id}`}>Can&apos;t open it?</Link>
               </div>
             </li>

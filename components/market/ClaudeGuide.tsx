@@ -1,4 +1,5 @@
 import { CopyField } from "@/components/market/CopyField";
+import { ClaudeIcon } from "@/components/market/ClaudeIcon";
 
 /**
  * The step-by-step guide for connecting Claude to uniDev. Shown on the public /claude page
@@ -17,7 +18,7 @@ export function ClaudeGuide({ url, example }: { url: string; example: string }) 
         <h2>In the Claude app (web, desktop or mobile)</h2>
         <ol className="mk-howto">
           <li>Copy the address above.</li>
-          <li>Open <a className="mk-link" href="https://claude.ai/settings/connectors" target="_blank" rel="noreferrer">claude.ai → Settings → Connectors</a>.</li>
+          <li>Open <a className="mk-link" href="https://claude.ai/settings/connectors" target="_blank" rel="noreferrer"><ClaudeIcon className="mk-inline-logo" /> claude.ai → Settings → Connectors</a>.</li>
           <li>Press <strong>Add custom connector</strong>. Name it <strong>uniDev</strong> and paste the address.</li>
           <li>Press <strong>Connect</strong>. Sign in with your uniDev account and press <strong>Allow access</strong>.</li>
           <li>Start a new chat and ask: <em>&ldquo;Show me the designs I own on uniDev.&rdquo;</em> The connector also works in the Claude desktop and mobile apps once it&apos;s added.</li>
