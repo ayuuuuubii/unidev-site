@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Signal: Product analytics</title>
+  <meta name="description" content="Signal is a product analytics dashboard with traffic charts, conversion funnels, a users table and workspace settings.">
+  <meta name="theme-color" content="#0e1116">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#view">Skip to content</a>
+  <div class="app">
+    <aside class="side" data-side>
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Signal</div>
+      <button class="ws" type="button" aria-label="Workspace: Northwind">
+        <span class="ws-avatar">N</span><span><strong>Northwind</strong><small>Growth plan</small></span>
+      </button>
+      <nav class="side-nav" aria-label="Main">
+        <button type="button" data-view="overview" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></svg>Overview</button>
+        <button type="button" data-view="funnels"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Funnels</button>
+        <button type="button" data-view="users"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.8.7 3 2.5 3.5 5.2"/></svg>Users</button>
+        <button type="button" data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Settings</button>
+      </nav>
+      <div class="side-card">
+        <strong>Events this month</strong>
+        <div class="meter"><span style="width:72%"></span></div>
+        <small>1.44M of 2M events</small>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="top">
+        <button class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" data-menu>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <h1 data-title>Overview</h1>
+        <div class="range" role="group" aria-label="Date range" data-range-group>
+          <button type="button" data-range="7" aria-pressed="false">7 days</button>
+          <button type="button" data-range="30" aria-pressed="true">30 days</button>
+          <button type="button" data-range="90" aria-pressed="false">90 days</button>
+        </div>
+        <button class="btn btn-ghost" type="button" data-export>Export CSV</button>
+        <span class="me" aria-label="Signed in as Dana Ruiz">DR</span>
+      </header>
+
+      <main id="view" class="view" tabindex="-1">
+        <!-- Overview -->
+        <section data-panel="overview">
+          <div class="kpis" data-kpis></div>
+          <div class="grid-2">
+            <article class="card card-wide">
+              <div class="card-head">
+                <div><h2>Visitors and sign-ups</h2><p class="muted">Daily, compared with the previous period</p></div>
+                <div class="legend"><span class="lg lg-a">Visitors</span><span class="lg lg-b">Sign-ups</span></div>
+              </div>
+              <div class="chart" data-line></div>
+            </article>
+            <article class="card">
+              <div class="card-head"><div><h2>Top sources</h2><p class="muted">Share of visitors</p></div></div>
+              <ul class="bars" data-sources></ul>
+            </article>
+            <article class="card">
+              <div class="card-head"><div><h2>Live now</h2><p class="muted">Updates every 2 seconds</p></div><span class="live-dot" aria-hidden="true"></span></div>
+              <p class="live-num" data-live>0</p>
+              <div class="spark" data-spark></div>
+              <ul class="feed" data-feed aria-live="off"></ul>
+            </article>
+          </div>
+        </section>
+
+        <!-- Funnels -->
+        <section data-panel="funnels" hidden>
+          <article class="card">
+            <div class="card-head">
+              <div><h2>Sign-up funnel</h2><p class="muted">From first visit to paid plan</p></div>
+              <label class="select"><span class="sr">Device</span>
+                <select data-device><option value="all">All devices</option><option value="desktop">Desktop</option><option value="mobile">Mobile</option></select>
+              </label>
+            </div>
+            <ol class="funnel" data-funnel></ol>
+          </article>
+          <div class="grid-3" data-funnel-notes></div>
+        </section>
+
+        <!-- Users -->
+        <section data-panel="users" hidden>
+          <article class="card">
+            <div class="card-head table-head">
+              <div><h2>Users</h2><p class="muted" data-user-count></p></div>
+              <div class="table-tools">
+                <label class="search"><span class="sr">Search users</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+                  <input type="search" placeholder="Search name or email" data-search>
+                </label>
+                <label class="select"><span class="sr">Plan</span>
+                  <select data-plan><option value="all">All plans</option><option>Free</option><option>Growth</option><option>Scale</option></select>
+                </label>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr>
+                  <th scope="col"><button type="button" data-sort="name">Name</button></th>
+                  <th scope="col"><button type="button" data-sort="plan">Plan</button></th>
+                  <th scope="col"><button type="button" data-sort="events">Events</button></th>
+                  <th scope="col"><button type="button" data-sort="seen">Last seen</button></th>
+                  <th scope="col">Status</th>
+                </tr></thead>
+                <tbody data-rows></tbody>
+              </table>
+            </div>
+            <div class="pager">
+              <span class="muted" data-page-info></span>
+              <div><button class="btn btn-ghost" type="button" data-page="-1">Previous</button><button class="btn btn-ghost" type="button" data-page="1">Next</button></div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Settings -->
+        <section data-panel="settings" hidden>
+          <form class="card settings" data-settings novalidate>
+            <div class="card-head"><div><h2>Workspace settings</h2><p class="muted">Changes apply to everyone in Northwind</p></div></div>
+            <div class="field"><label for="ws-name">Workspace name</label><input id="ws-name" name="name" value="Northwind" required><p class="err" data-err="name"></p></div>
+            <div class="field"><label for="ws-domain">Tracked domain</label><input id="ws-domain" name="domain" value="northwind.example" required><p class="err" data-err="domain"></p></div>
+            <div class="field"><label for="ws-tz">Report time zone</label>
+              <select id="ws-tz" name="tz"><option>UTC</option><option selected>Europe/Paris</option><option>America/New_York</option><option>Asia/Tokyo</option></select></div>
+            <fieldset class="field toggles">
+              <legend>Email reports</legend>
+              <label class="switch"><input type="checkbox" name="weekly" checked><span></span>Weekly summary every Monday</label>
+              <label class="switch"><input type="checkbox" name="alerts" checked><span></span>Alert when sign-ups drop 20%</label>
+              <label class="switch"><input type="checkbox" name="monthly"><span></span>Monthly board report (PDF)</label>
+            </fieldset>
+            <div class="settings-foot"><span class="saved" data-saved role="status"></span><button class="btn btn-accent" type="submit">Save changes</button></div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="tip" data-tip hidden></div>
+
+  <script src="script.js"></script>
+  <script src="../demo-bar.js" data-name="Signal analytics dashboard" data-price="$79" data-slug="signal-analytics-dashboard"></script><!--demo-->
+</body>
+</html>

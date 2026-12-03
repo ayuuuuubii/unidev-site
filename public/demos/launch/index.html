@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Quill: The writing app that keeps you in flow</title>
+  <meta name="description" content="Quill is a distraction-free writing app with focus sessions, word goals and one-click publishing. Join the waitlist for early access.">
+  <meta name="theme-color" content="#fbfbf9">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="logo" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C12 4 6 9 5 19l-1 1M8 15c4 0 7-2 9-6"/></svg>Quill</a>
+      <nav aria-label="Main"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
+      <a class="btn btn-dark btn-sm" href="#join">Join the waitlist</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-in">
+        <p class="pill"><span class="dot" aria-hidden="true"></span>Launching in <b data-countdown>—</b></p>
+        <h1>The writing app that keeps you in flow.</h1>
+        <p class="lead">Quill hides everything except the sentence you're writing. Set a word goal, start a focus session and publish to your blog or newsletter in one click.</p>
+        <form class="join" id="join" data-join novalidate>
+          <label class="sr" for="join-email">Email address</label>
+          <input id="join-email" type="email" placeholder="you@example.com" autocomplete="email" required>
+          <button class="btn btn-blue" type="submit">Get early access</button>
+        </form>
+        <p class="join-msg" data-join-msg role="status"><span data-spots>2,140</span> writers on the waitlist · free for the first 1,000</p>
+      </div>
+      <div class="wrap">
+        <div class="app" aria-label="Quill editor preview">
+          <div class="app-bar">
+            <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="app-title">Draft · The case for slow mornings</span>
+            <span class="app-goal"><span data-words>0</span> / 800 words</span>
+          </div>
+          <div class="app-body">
+            <div class="app-text" data-typer aria-live="off"></div>
+            <div class="goal-ring" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle cx="22" cy="22" r="19" data-ring/></svg></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" id="features" aria-labelledby="f-title">
+      <div class="wrap">
+        <h2 id="f-title">Everything you need to finish the draft.</h2>
+        <div class="f-grid">
+          <article class="f-card">
+            <div class="f-vis f-focus" aria-hidden="true"><span>Only this line is in focus.</span><span>Everything else fades back.</span><span>So you keep going.</span></div>
+            <h3>Focus mode</h3><p>The line you're on stays sharp and the rest fades. Typewriter scrolling keeps it in the middle of the screen.</p>
+          </article>
+          <article class="f-card">
+            <div class="f-vis f-timer" aria-hidden="true"><b data-timer>25:00</b><small>Focus session</small></div>
+            <h3>Sessions and goals</h3><p>Start a 25-minute session with a word target. Quill tracks your streak and shows when you write best.</p>
+          </article>
+          <article class="f-card">
+            <div class="f-vis f-pub" aria-hidden="true"><span>Ghost</span><span>Substack</span><span>WordPress</span><span>Markdown</span></div>
+            <h3>One-click publishing</h3><p>Send a finished post to Ghost, Substack or WordPress with images and formatting intact. Or export clean Markdown.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="pricing" id="pricing" aria-labelledby="p-title">
+      <div class="wrap">
+        <div class="p-head">
+          <h2 id="p-title">Simple pricing after launch.</h2>
+          <div class="bill" role="group" aria-label="Billing period">
+            <button type="button" data-bill="month" aria-pressed="false">Monthly</button>
+            <button type="button" data-bill="year" aria-pressed="true">Yearly <em>Save 25%</em></button>
+          </div>
+        </div>
+        <div class="plans">
+          <article class="plan">
+            <h3>Free</h3><p class="price"><b>$0</b></p><p class="muted">For trying Quill on one project.</p>
+            <ul><li>3 documents</li><li>Focus mode and sessions</li><li>Markdown export</li></ul>
+            <a class="btn btn-line" href="#join">Join the waitlist</a>
+          </article>
+          <article class="plan plan-pro">
+            <span class="ribbon">Free for the first 1,000</span>
+            <h3>Pro</h3><p class="price"><b data-price>$6</b><span data-per>/ month, billed yearly</span></p><p class="muted">For people who publish every week.</p>
+            <ul><li>Unlimited documents</li><li>Publishing to Ghost, Substack and WordPress</li><li>Writing stats and streaks</li><li>Sync across Mac, Windows and iPad</li></ul>
+            <a class="btn btn-blue" href="#join">Get early access</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq" id="faq" aria-labelledby="q-title">
+      <div class="wrap faq-in">
+        <h2 id="q-title">Questions</h2>
+        <div>
+          <details><summary>When does Quill launch?</summary><p>Public launch is on the date in the countdown above. Waitlist members get access one week earlier.</p></details>
+          <details><summary>Does Quill work offline?</summary><p>Yes. Everything is saved on your device first and syncs when you are back online.</p></details>
+          <details><summary>Can I import my existing drafts?</summary><p>You can drag in Markdown, Word and Google Docs files. Formatting, headings and images come across.</p></details>
+          <details><summary>What happens to my writing if I cancel?</summary><p>You keep every document. Pro features turn off, and you can export everything as Markdown at any time.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="wrap cta-in">
+        <h2>Write the thing you keep putting off.</h2>
+        <a class="btn btn-blue" href="#join">Get early access</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot"><div class="wrap foot-in"><span>© <span data-year></span> Quill Labs</span><span><a href="#features">Features</a> · <a href="#pricing">Pricing</a> · <a href="#faq">FAQ</a></span></div></footer>
+
+  <script src="script.js"></script>
+  <script src="../demo-bar.js" data-name="Launch landing page" data-price="Free" data-slug="launch-free-landing-page"></script><!--demo-->
+</body>
+</html>

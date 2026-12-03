@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lumen: Skincare with five ingredients or fewer</title>
+  <meta name="description" content="Lumen makes short-formula skincare for sensitive skin. Build a morning or evening routine and get two free samples with every order.">
+  <meta name="theme-color" content="#eef2f0">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="head">
+    <div class="wrap head-in">
+      <a class="logo" href="#top" aria-label="Lumen home"><span class="logo-dot" aria-hidden="true"></span>lumen</a>
+      <nav id="nav" class="nav" aria-label="Main">
+        <a href="#routine">Routine</a>
+        <a href="#shop">Shop</a>
+        <a href="#ingredients">Ingredients</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="head-actions">
+        <button class="bag-btn" type="button" data-open-bag aria-label="Open bag">Bag <span data-bag-count>0</span></button>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <h1>Skincare for sensitive skin, with five ingredients or fewer.</h1>
+          <p class="lead">Every Lumen formula lists each ingredient and why it is there. No fragrance, no essential oils, nothing you need to look up.</p>
+          <div class="hero-cta">
+            <a class="btn btn-ink" href="#routine">Build my routine</a>
+            <a class="btn btn-soft" href="#shop">Shop all 8 products</a>
+          </div>
+          <ul class="hero-proof">
+            <li><strong>94%</strong> saw less redness in 4 weeks</li>
+            <li><strong>0</strong> added fragrance</li>
+            <li><strong>2</strong> free samples per order</li>
+          </ul>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-disc"></div>
+          <div class="hero-bottles">
+            <span data-bottle="pump" data-color="#cfe0d8"></span>
+            <span data-bottle="dropper" data-color="#f2d9c9"></span>
+            <span data-bottle="jar" data-color="#dfe3ee"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="routine" id="routine" aria-labelledby="routine-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="routine-title">Your routine in four steps</h2>
+          <div class="toggle" role="tablist" aria-label="Time of day">
+            <button type="button" role="tab" aria-selected="true" data-time="am">Morning</button>
+            <button type="button" role="tab" aria-selected="false" data-time="pm">Evening</button>
+          </div>
+        </div>
+        <ol class="steps" data-steps></ol>
+        <div class="routine-foot">
+          <p data-routine-total></p>
+          <button class="btn btn-ink" type="button" data-add-routine>Add the full routine</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="shop" id="shop" aria-labelledby="shop-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <h2 id="shop-title">Shop by skin type</h2>
+            <p class="muted" data-count></p>
+          </div>
+          <div class="chips" role="group" aria-label="Skin type">
+            <button type="button" class="chip" aria-pressed="true" data-skin="all">All</button>
+            <button type="button" class="chip" aria-pressed="false" data-skin="dry">Dry</button>
+            <button type="button" class="chip" aria-pressed="false" data-skin="oily">Oily</button>
+            <button type="button" class="chip" aria-pressed="false" data-skin="sensitive">Sensitive</button>
+          </div>
+        </div>
+        <ul class="products" data-products></ul>
+      </div>
+    </section>
+
+    <section class="ingredients" id="ingredients" aria-labelledby="ing-title">
+      <div class="wrap ing-in">
+        <div>
+          <h2 id="ing-title">Every ingredient, explained</h2>
+          <p class="muted">Pick one to see what it does and where we use it.</p>
+          <div class="ing-list" role="tablist" aria-label="Ingredients" data-ing-list></div>
+        </div>
+        <article class="ing-card" role="tabpanel" aria-live="polite" data-ing-card></article>
+      </div>
+    </section>
+
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <div class="wrap faq-in">
+        <h2 id="faq-title">Questions we get every week</h2>
+        <div class="faq-list">
+          <details><summary>Is Lumen safe for rosacea and eczema?</summary><p>Our formulas are tested on sensitive skin by an independent lab and contain no fragrance or essential oils. If you are under treatment, show the ingredient list to your dermatologist first.</p></details>
+          <details><summary>How long does one bottle last?</summary><p>Used twice a day, cleansers and moisturisers last about 10 weeks. Serums last about 8 weeks at three drops per use.</p></details>
+          <details><summary>Which samples do I get?</summary><p>You choose two in the bag before checkout. Each sample has enough for about a week of use.</p></details>
+          <details><summary>Can I return an opened product?</summary><p>Yes. If a product doesn't suit your skin, send it back within 30 days, even opened, for a full refund.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <a class="logo" href="#top"><span class="logo-dot" aria-hidden="true"></span>lumen</a>
+      <form class="news" data-news>
+        <label for="news-email">Skin tips once a month, no promotions spam.</label>
+        <div class="news-row">
+          <input id="news-email" type="email" required placeholder="you@example.com" autocomplete="email">
+          <button class="btn btn-ink" type="submit">Subscribe</button>
+        </div>
+        <p class="news-msg" role="status" data-news-msg></p>
+      </form>
+      <p class="muted">© <span data-year></span> Lumen Skincare. Prices in USD.</p>
+    </div>
+  </footer>
+
+  <aside class="drawer" data-drawer aria-label="Your bag" hidden>
+    <div class="drawer-back" data-close-bag></div>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="bag-title">
+      <div class="drawer-head">
+        <h3 id="bag-title">Your bag</h3>
+        <button class="x-btn" type="button" aria-label="Close bag" data-close-bag>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <ul class="bag-list" data-bag-list></ul>
+      <fieldset class="samples">
+        <legend>Pick 2 free samples <span data-sample-count>0/2</span></legend>
+        <div data-samples></div>
+      </fieldset>
+      <div class="drawer-foot">
+        <div class="bag-total"><span>Subtotal</span><strong data-bag-total>$0</strong></div>
+        <button class="btn btn-ink btn-wide" type="button" data-checkout>Checkout</button>
+        <p class="note" data-checkout-msg role="status"></p>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast" data-toast role="status" hidden></div>
+
+  <script src="script.js"></script>
+  <script src="../demo-bar.js" data-name="Lumen skincare shop" data-price="$59" data-slug="lumen-skincare-shop"></script><!--demo-->
+</body>
+</html>

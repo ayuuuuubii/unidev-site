@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Maison — Furniture made to stay</title>
+  <meta name="description" content="Maison makes solid-wood furniture and lighting in small batches. Free delivery over $500 and a 30-day home trial.">
+  <meta name="theme-color" content="#f3eee6">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="announce">Free delivery on orders over $500 · 30-day home trial</div>
+
+  <header class="head">
+    <div class="wrap head-in">
+      <button class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <a class="logo" href="#top" aria-label="Maison home">maison</a>
+      <nav id="nav" class="nav" aria-label="Main">
+        <a href="#shop">Shop all</a>
+        <a href="#rooms">Rooms</a>
+        <a href="#materials">Materials</a>
+        <a href="#visit">Showroom</a>
+      </nav>
+      <div class="head-actions">
+        <button class="icon-btn bag-btn" type="button" aria-label="Open bag" data-open-bag>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          <span class="bag-count" data-bag-count hidden>0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <p class="kicker">Autumn collection</p>
+          <h1>Furniture made to stay for decades.</h1>
+          <p class="lead">Solid oak and walnut pieces, built by hand in small batches and finished with natural oils. Delivered and assembled in your room.</p>
+          <div class="hero-cta">
+            <a class="btn btn-dark" href="#shop">Shop the collection</a>
+            <a class="btn btn-line" href="#rooms">Shop by room</a>
+          </div>
+          <dl class="hero-facts">
+            <div><dt>10 years</dt><dd>frame guarantee</dd></div>
+            <div><dt>30 days</dt><dd>home trial</dd></div>
+            <div><dt>4.9/5</dt><dd>from 2,300 homes</dd></div>
+          </dl>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-room">
+            <span class="hero-window"></span>
+            <div class="hero-lamp" data-art="floorlamp" data-color="#2f3a2a"></div>
+            <div class="hero-sofa" data-art="sofa" data-color="#b9a07c"></div>
+            <div class="hero-table" data-art="coffeetable" data-color="#6b4a31"></div>
+          </div>
+          <div class="hero-tag">
+            <strong>Alba three-seat sofa</strong>
+            <span>Linen, oak legs · $1,890</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="rooms" id="rooms" aria-labelledby="rooms-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="rooms-title">Shop by room</h2>
+          <p>Pick a room to see everything made for it.</p>
+        </div>
+        <div class="room-grid">
+          <button type="button" class="room" data-room="living"><span class="room-art" data-art="armchair" data-color="#8c6b4f"></span><span class="room-name">Living room <small>12 pieces</small></span></button>
+          <button type="button" class="room" data-room="dining"><span class="room-art" data-art="chair" data-color="#3d342b"></span><span class="room-name">Dining <small>9 pieces</small></span></button>
+          <button type="button" class="room" data-room="bedroom"><span class="room-art" data-art="bed" data-color="#a7b39a"></span><span class="room-name">Bedroom <small>7 pieces</small></span></button>
+          <button type="button" class="room" data-room="lighting"><span class="room-art" data-art="pendant" data-color="#c58f45"></span><span class="room-name">Lighting <small>6 pieces</small></span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="shop" id="shop" aria-labelledby="shop-title">
+      <div class="wrap">
+        <div class="sec-head shop-head">
+          <div>
+            <h2 id="shop-title">The collection</h2>
+            <p data-result-count>12 pieces</p>
+          </div>
+          <div class="shop-tools">
+            <div class="chips" role="group" aria-label="Filter by type">
+              <button type="button" class="chip" aria-pressed="true" data-filter="all">All</button>
+              <button type="button" class="chip" aria-pressed="false" data-filter="seating">Seating</button>
+              <button type="button" class="chip" aria-pressed="false" data-filter="tables">Tables</button>
+              <button type="button" class="chip" aria-pressed="false" data-filter="storage">Storage</button>
+              <button type="button" class="chip" aria-pressed="false" data-filter="lighting">Lighting</button>
+            </div>
+            <label class="sort">
+              <span class="sr">Sort by</span>
+              <select data-sort>
+                <option value="featured">Featured</option>
+                <option value="low">Price: low to high</option>
+                <option value="high">Price: high to low</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <ul class="grid" data-grid></ul>
+      </div>
+    </section>
+
+    <section class="materials" id="materials" aria-labelledby="mat-title">
+      <div class="wrap mat-in">
+        <h2 id="mat-title">What every piece is made of</h2>
+        <ul class="mat-list">
+          <li><strong>FSC oak and walnut</strong><span>From managed forests in France and the US. Solid boards, never veneer over chipboard.</span></li>
+          <li><strong>Natural oil finish</strong><span>Plant-based oils that soak into the wood. Scratches sand out and re-oil in minutes.</span></li>
+          <li><strong>Washable linen</strong><span>Removable covers in heavy European linen, pre-washed so they won't shrink.</span></li>
+          <li><strong>Built to be repaired</strong><span>Bolted joints and spare parts for every piece we have ever made.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="visit" id="visit" aria-labelledby="visit-title">
+      <div class="wrap visit-in">
+        <div>
+          <h2 id="visit-title">Sit on it first.</h2>
+          <p>Our showroom in the Marais has every piece on the floor, with fabric and wood samples to take home.</p>
+          <p class="hours">Tue–Sat 10:00–19:00 · Sun 11:00–17:00</p>
+        </div>
+        <form class="news" data-news>
+          <label for="news-email">Get first look at new pieces</label>
+          <div class="news-row">
+            <input id="news-email" type="email" name="email" required placeholder="you@example.com" autocomplete="email">
+            <button class="btn btn-dark" type="submit">Subscribe</button>
+          </div>
+          <p class="news-msg" role="status" data-news-msg></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <a class="logo" href="#top">maison</a>
+      <nav aria-label="Footer">
+        <a href="#shop">Shop</a><a href="#rooms">Rooms</a><a href="#materials">Materials</a><a href="#visit">Showroom</a>
+      </nav>
+      <p>© <span data-year></span> Maison Furniture. Prices in USD.</p>
+    </div>
+  </footer>
+
+  <!-- Quick view -->
+  <div class="modal" data-modal hidden>
+    <div class="modal-back" data-close-modal></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="qv-title">
+      <button class="icon-btn modal-x" type="button" aria-label="Close" data-close-modal>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="qv-art" data-qv-art></div>
+      <div class="qv-body">
+        <p class="kicker" data-qv-type></p>
+        <h3 id="qv-title" data-qv-title></h3>
+        <p class="qv-price" data-qv-price></p>
+        <p class="qv-desc" data-qv-desc></p>
+        <fieldset class="swatches">
+          <legend>Finish: <span data-qv-finish></span></legend>
+          <div data-qv-swatches></div>
+        </fieldset>
+        <div class="qv-row">
+          <div class="qty" aria-label="Quantity">
+            <button type="button" data-qty="-1" aria-label="Decrease quantity">−</button>
+            <output data-qv-qty>1</output>
+            <button type="button" data-qty="1" aria-label="Increase quantity">+</button>
+          </div>
+          <button class="btn btn-dark btn-wide" type="button" data-qv-add>Add to bag</button>
+        </div>
+        <p class="qv-note">Ships in 2–3 weeks · Free returns within 30 days</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bag drawer -->
+  <aside class="drawer" data-drawer aria-label="Your bag" hidden>
+    <div class="drawer-back" data-close-bag></div>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="bag-title">
+      <div class="drawer-head">
+        <h3 id="bag-title">Your bag</h3>
+        <button class="icon-btn" type="button" aria-label="Close bag" data-close-bag>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="ship-bar"><p data-ship-text></p><span><i data-ship-fill></i></span></div>
+      <ul class="bag-list" data-bag-list></ul>
+      <div class="drawer-foot">
+        <div class="bag-total"><span>Subtotal</span><strong data-bag-total>$0</strong></div>
+        <button class="btn btn-dark btn-wide" type="button" data-checkout>Checkout</button>
+        <p class="qv-note" data-checkout-msg role="status"></p>
+      </div>
+    </div>
+  </aside>
+
+  <script src="script.js"></script>
+  <script src="../demo-bar.js" data-name="Maison furniture store" data-price="$69" data-slug="maison-furniture-store"></script><!--demo-->
+</body>
+</html>

@@ -12,6 +12,12 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Static demo templates, built ZIPs and local test tooling are plain browser JS, not app code.
+    "public/**",
+    "release/**",
+    "private/**",
+    ".taste-skill/**",
+    "scripts/**",
   ]),
 ]);
 

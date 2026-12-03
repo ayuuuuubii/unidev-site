@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mini Admin: Store dashboard starter</title>
+  <meta name="description" content="Mini Admin is a small admin starter with a sidebar, stat cards, a sales chart, an orders table and a dark mode switch.">
+  <meta name="theme-color" content="#f4f6f8">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <div class="layout">
+    <aside class="side" data-side>
+      <div class="brand"><span aria-hidden="true">m</span>Mini Admin</div>
+      <nav aria-label="Main">
+        <a href="#content" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Dashboard</a>
+        <a href="#orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1 13H6zM9 7a3 3 0 0 1 6 0"/></svg>Orders<span class="count" data-pending-badge>0</span></a>
+        <a href="#products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Products</a>
+      </nav>
+      <label class="theme"><input type="checkbox" data-theme-toggle><span class="track"><span></span></span>Dark mode</label>
+    </aside>
+
+    <div class="main">
+      <header class="top">
+        <button class="menu" type="button" aria-label="Open menu" aria-expanded="false" data-menu><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div><h1>Dashboard</h1><p class="muted" data-date></p></div>
+        <span class="avatar" aria-label="Signed in as Sam Lee">SL</span>
+      </header>
+
+      <main id="content" tabindex="-1">
+        <div class="stats" data-stats></div>
+
+        <div class="row">
+          <article class="card">
+            <div class="card-head"><h2>Sales this week</h2><div class="seg" role="group" aria-label="Metric"><button type="button" data-metric="revenue" aria-pressed="true">Revenue</button><button type="button" data-metric="orders" aria-pressed="false">Orders</button></div></div>
+            <div class="chart" data-chart></div>
+          </article>
+          <article class="card" id="products">
+            <div class="card-head"><h2>Top products</h2></div>
+            <ol class="top-list" data-top></ol>
+          </article>
+        </div>
+
+        <article class="card" id="orders">
+          <div class="card-head wrap-head">
+            <h2>Recent orders</h2>
+            <div class="tools">
+              <input type="search" placeholder="Search orders" aria-label="Search orders" data-q>
+              <select aria-label="Order status" data-status><option value="all">All statuses</option><option value="pending">Pending</option><option value="shipped">Shipped</option><option value="refunded">Refunded</option></select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Date</th><th scope="col" class="r">Total</th><th scope="col">Status</th><th scope="col"><span class="sr">Action</span></th></tr></thead>
+              <tbody data-rows></tbody>
+            </table>
+          </div>
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="../demo-bar.js" data-name="Mini Admin dashboard" data-price="Free" data-slug="mini-admin-free-dashboard"></script><!--demo-->
+</body>
+</html>
