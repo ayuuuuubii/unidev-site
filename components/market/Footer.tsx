@@ -39,6 +39,7 @@ export function Footer({ categories, title, note }: { categories: { slug: string
             <h3>Help</h3>
             <ul>
               <li><Link href="/account/downloads">Download again</Link></li>
+              <li><Link href="/claude">Use with Claude</Link></li>
               <li><Link href="/account/support">Support center</Link></li>
               <li><a href={`mailto:${LEGAL.email}`}>Contact</a></li>
             </ul>

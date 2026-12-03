@@ -6,6 +6,8 @@ import { CheckCircle2, Clock, Download, FileText, XCircle } from "lucide-react";
 import { OrderPoller } from "@/components/market/OrderPoller";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { money } from "@/lib/format";
+import { GetFiles } from "@/components/market/GetFiles";
+import type { Format } from "@/lib/market";
 
 export const metadata: Metadata = { title: "Order status", robots: { index: false } };
 
@@ -32,13 +34,14 @@ async function Status({ searchParams }: { searchParams: Search }) {
   const supabase = await supabaseServer();
   const { data: order } = await supabase
     .from("orders")
-    .select("id,number,status,total_cents,currency,order_items(title,price_cents)")
+    .select("id,number,status,total_cents,currency,order_items(title,price_cents,product_id,product:products(slug,formats))")
     .eq("id", id)
     .maybeSingle();
   if (!order) redirect("/account/orders");
 
   const done = order.status === "paid" || order.status === "free";
-  const items = (order.order_items ?? []) as { title: string; price_cents: number }[];
+  type Item = { title: string; price_cents: number; product_id: string; product: { slug: string; formats: Format[] } | null };
+  const items = (order.order_items ?? []) as unknown as Item[];
 
   return (
     <section className="mk-box" style={{ gap: 20 }} aria-live="polite">
@@ -63,6 +66,19 @@ async function Status({ searchParams }: { searchParams: Search }) {
         </>
       )}
 
+      {done && (
+        <div className="mk-next">
+          <h2 style={{ fontSize: 18 }}>Get your files</h2>
+          {items.filter((i) => i.product).map((i) => (
+            <div key={i.product_id} className="mk-next-row">
+              <strong>{i.title}</strong>
+              <GetFiles id={i.product_id} slug={i.product!.slug} formats={i.product!.formats} />
+            </div>
+          ))}
+          <p style={{ color: "var(--mk-ink-3)", fontSize: 14 }}>New to Claude connectors? <Link className="mk-link" href="/account/claude">See the one-minute guide</Link>.</p>
+        </div>
+      )}
+
       <div style={{ display: "grid", gap: 8 }}>
         {items.map((i) => (
           <div key={i.title} className="mk-sum-row"><span>{i.title}</span><span>{money(i.price_cents, order.currency)}</span></div>
@@ -73,7 +89,7 @@ async function Status({ searchParams }: { searchParams: Search }) {
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         {done ? (
           <>
-            <Link className="mk-btn mk-btn-lime mk-btn-lg" href="/account/downloads"><Download aria-hidden="true" /> Go to my downloads</Link>
+            <Link className="mk-btn mk-btn-line mk-btn-lg" href="/account/downloads"><Download aria-hidden="true" /> All my downloads</Link>
             <Link className="mk-btn mk-btn-line mk-btn-lg" href={`/account/orders/${order.id}`}><FileText aria-hidden="true" /> View order</Link>
           </>
         ) : order.status === "pending" ? (

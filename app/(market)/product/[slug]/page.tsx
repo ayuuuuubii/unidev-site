@@ -91,7 +91,7 @@ async function ProductBody({ params }: { params: Promise<{ slug: string }> }) {
               <li><Download aria-hidden="true" />Download right after payment, and again any time from your account.</li>
               <li><RefreshCw aria-hidden="true" />Future updates to this version are free and appear in your downloads.</li>
               <li><ShieldCheck aria-hidden="true" />Secure checkout by Polar. Your PDF invoice is in your account.</li>
-              <li><Sparkles aria-hidden="true" />Works with Claude: connect your own Claude and let it adapt this design to your brand and data. <Link className="mk-link" href="/account/claude">How it works</Link></li>
+              <li><Sparkles aria-hidden="true" />Works with Claude: connect your own Claude and let it adapt this design to your brand and data. <Link className="mk-link" href="/claude">How it works</Link></li>
             </ul>
           </aside>
         </div>

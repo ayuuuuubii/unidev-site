@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { ChevronDown, Gift, LayoutDashboard, LayoutTemplate, Menu, ShoppingBag, ShoppingCart, Smartphone, User, X, Grid2x2 } from "lucide-react";
+import { ChevronDown, Gift, LayoutDashboard, LayoutTemplate, Menu, ShoppingBag, ShoppingCart, Smartphone, Sparkles, User, X, Grid2x2 } from "lucide-react";
 import { useMarket } from "@/components/market/Providers";
 
 type Cat = { slug: string; name: string; summary: string; count: number };
@@ -99,6 +99,7 @@ function HeaderView({ categories, path }: { categories: Cat[]; path: string | nu
             </div>
           </div>
           <Link href="/freebies" aria-current={current("/freebies")}>Freebies</Link>
+          <Link href="/claude" aria-current={current("/claude")}>Use with Claude</Link>
         </nav>
 
         <div className="mk-head-actions">
@@ -142,6 +143,7 @@ function HeaderView({ categories, path }: { categories: Cat[]; path: string | nu
               })}
             </div>
             <Link href="/freebies"><Gift aria-hidden="true" />Freebies</Link>
+            <Link href="/claude"><Sparkles aria-hidden="true" />Use with Claude</Link>
             <Link href="/account"><User aria-hidden="true" />My Account</Link>
             <Link href="/cart"><ShoppingCart aria-hidden="true" />Cart{count > 0 ? ` (${count})` : ""}</Link>
           </div>

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Download, Package } from "lucide-react";
+import { ArrowRight, Package, Sparkles } from "lucide-react";
+import { GetFiles } from "@/components/market/GetFiles";
 import { Empty, Status, Thumb, Title } from "@/components/market/AccountBits";
 import { orders, owned, requireUser } from "@/lib/account";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -40,12 +41,20 @@ export default async function Overview({ searchParams }: { searchParams: Promise
               <li key={i.product_id} className="mk-line" style={{ gridTemplateColumns: "88px 1fr auto" }}>
                 <Thumb src={i.product!.cover} mobile={i.product!.kind === "mobile"} />
                 <div><h3>{i.product!.title}</h3><small style={{ color: "var(--mk-ink-3)" }}>Version {i.product!.version} · since {shortDate(i.granted_at)}</small></div>
-                <a className="mk-btn mk-btn-lime mk-btn-sm" href={`/api/files/${i.product_id}`}><Download aria-hidden="true" /> Download</a>
+                <GetFiles id={i.product_id} slug={i.product!.slug} formats={i.product!.formats} />
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      {active.length > 0 && (
+        <section className="mk-box mk-claude-cta">
+          <Sparkles aria-hidden="true" />
+          <div><h2>Let Claude adapt your designs</h2><p>Connect your own Claude to uniDev in about a minute. It reads the designs you own and rebuilds them with your brand and your data.</p></div>
+          <Link className="mk-btn mk-btn-ink" href="/account/claude">Connect Claude</Link>
+        </section>
+      )}
 
       {list.length > 0 && (
         <section className="mk-box">

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Download, Package } from "lucide-react";
+import { Package } from "lucide-react";
+import { GetFiles } from "@/components/market/GetFiles";
 import { Empty, Status, Thumb, Title } from "@/components/market/AccountBits";
 import { owned } from "@/lib/account";
 import { formatList, shortDate } from "@/lib/format";
@@ -25,7 +26,7 @@ export default async function Purchases() {
               </div>
               <div className="mk-line-side">
                 {i.status === "active" ? (
-                  <a className="mk-btn mk-btn-lime mk-btn-sm" href={`/api/files/${i.product_id}`}><Download aria-hidden="true" /> Download</a>
+                  <GetFiles id={i.product_id} slug={i.product!.slug} formats={i.product!.formats} />
                 ) : (
                   <small style={{ color: "var(--mk-ink-3)" }}>Refunded</small>
                 )}

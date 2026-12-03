@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Download, LifeBuoy } from "lucide-react";
 import { Empty, Thumb, Title } from "@/components/market/AccountBits";
-import { FigmaIcon } from "@/components/market/FigmaIcon";
+import { GetFiles } from "@/components/market/GetFiles";
 import { owned } from "@/lib/account";
 import { supabaseServer } from "@/lib/supabase/server";
 import { shortDate } from "@/lib/format";
@@ -35,8 +35,7 @@ export default async function Downloads() {
                   <small style={{ color: "var(--mk-ink-3)" }}>Version {p.version}, updated {shortDate(p.updated_at)}{last.has(p.id) ? ` · last downloaded ${shortDate(last.get(p.id)!)}` : ""}</small>
                 </div>
                 <div className="mk-line-side" style={{ display: "flex", flexWrap: "wrap", justifyContent: "end", gap: 8 }}>
-                  {p.formats.includes("zip") && <a className="mk-btn mk-btn-lime mk-btn-sm" href={`/api/files/${p.id}`}><Download aria-hidden="true" /> Download ZIP</a>}
-                  {p.formats.includes("figma") && <a className="mk-btn mk-btn-line mk-btn-sm" href={`/api/files/${p.id}?kind=figma`} target="_blank" rel="noreferrer"><FigmaIcon aria-hidden="true" /> Open Figma</a>}
+                  <GetFiles id={p.id} slug={p.slug} formats={p.formats} />
                   <Link className="mk-btn mk-btn-ghost mk-btn-sm" href={`/account/support?category=zip_problem&product=${p.id}`}><LifeBuoy aria-hidden="true" /> Report a problem</Link>
                 </div>
               </li>

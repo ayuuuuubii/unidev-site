@@ -775,3 +775,22 @@ span.mk-phone, span.mk-phone-screen { display: block; }
 .mk-consent-note { font-size: 13px; color: var(--mk-ink-3); }
 .mk-consent-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 @media (max-width: 520px) { .mk-copy { flex-direction: column; align-items: stretch; } .mk-consent-actions .mk-btn { flex: 1; } }
+
+/* What a buyer can do with a product: ZIP, Figma, Claude */
+.mk-getfiles { display: flex; flex-wrap: wrap; justify-content: end; gap: 8px; }
+.mk-claude-cta { grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; background: var(--mk-violet-soft); }
+.mk-claude-cta > svg { width: 32px; height: 32px; color: var(--mk-violet); }
+.mk-claude-cta p { color: var(--mk-ink-2); }
+.mk-ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.mk-way { display: grid; gap: 6px; padding: 20px; background: #fff; border: 2px solid var(--mk-ink); border-radius: 16px; }
+.mk-way svg { width: 26px; height: 26px; color: var(--mk-violet); }
+.mk-way h2 { font-size: 18px; }
+.mk-way p { color: var(--mk-ink-2); font-size: 15px; }
+.mk-next { display: grid; gap: 10px; }
+.mk-next-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 14px 0; border-top: 1px solid var(--mk-line, #e5e5e5); }
+@media (max-width: 720px) {
+  .mk-ways { grid-template-columns: 1fr; }
+  .mk-claude-cta { grid-template-columns: 1fr; }
+  .mk-getfiles { justify-content: start; }
+  .mk-next-row { grid-template-columns: 1fr; }
+}
