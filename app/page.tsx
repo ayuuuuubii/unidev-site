@@ -1,20 +1,20 @@
 import { PhoneStage } from "@/components/PhoneStage";
-import { Pricing } from "@/components/Pricing";
-import { HowItWorks } from "@/components/HowItWorks";
 import Image from "next/image";
-import { RibbonU } from "@/components/RibbonU";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+import { WorkbenchHero } from "@/components/WorkbenchHero";
 import { StudioMotion } from "@/components/StudioMotion";
 import { BuyButton } from "@/components/Checkout";
-import { DELIVERY_TEXT, LEGAL, MERCHANT } from "@/lib/legal";
-import { APP_PRICE, appOffers, appProducts, bundles, formatPrice, templates } from "@/lib/catalog";
+import { DELIVERY_TEXT, MERCHANT } from "@/lib/legal";
+import { APP_PRICE, appProducts, formatPrice, templates } from "@/lib/catalog";
 import "./studio.css";
 import "./ribbon.css";
-import "./howto.css";
+import "./workbench.css";
 
 const FAQ = [
   {
     q: "Can I buy the app designs?",
-    a: `Yes. One app design is $${APP_PRICE}. Buy two and the third is free, so all three cost $${APP_PRICE * 2}. You get a ZIP with the code of every screen and sheet for iOS and Android, a README and the license, emailed after checkout.`,
+    a: `Yes. One app design is $${APP_PRICE}. Fennec, M Snack and Wayfare come as buy two, get the third free, so those three cost $${APP_PRICE * 2}. You get a ZIP with the code of every screen and sheet for iOS and Android, a README and the license, emailed after checkout.`,
   },
   {
     q: "What do I get with the templates bundle?",
@@ -55,63 +55,14 @@ export default function Home() {
         Skip to content
       </a>
 
-      <header className="nav">
-        <div className="wrap nav-in">
-          <a className="mark" href="#top" aria-label="uniDev home">
-            <Image src="/unidev-logo.png" alt="uniDev" width={640} height={189} priority />
-          </a>
-          <nav aria-label="Primary">
-            <a href="#apps">App designs</a>
-            <a href="#templates">Website templates</a>
-            <a href="#how">How it works</a>
-            <a href="#pricing">Pricing</a>
-            <a href="#faq">Questions</a>
-          </nav>
-          <a className="b b-ink b-sm" href="#apps">
-            See the apps
-          </a>
-        </div>
-      </header>
+      <SiteHeader over />
 
       <main id="main">
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="wrap hero-in">
-            <div className="hero-copy">
-              <ul className="ud-chips" aria-label="What is on this page">
-                <li className="ud-chip"><span className="ud-dot" aria-hidden="true" />3 app designs live</li>
-                <li className="ud-chip">iOS and Android</li>
-                <li className="ud-chip">3 website templates</li>
-              </ul>
-              <h1 id="hero-title">
-                <span className="ln"><span>Finished</span></span>
-                <span className="ln"><span>app designs</span></span>
-                <span className="ln"><span>you can tap.</span></span>
-              </h1>
-              <p className="hero-lead">
-                Banking, food delivery and flight booking, each drawn for iOS and Android. Open any of them and tap
-                through every screen before you ask about it.
-              </p>
-              <div className="hero-actions">
-                <a className="b b-ink" href="#apps">
-                  See the app designs
-                </a>
-                <a className="b b-line" href="#templates">
-                  Website templates
-                </a>
-              </div>
-            </div>
-            <div className="hero-art" aria-hidden="true">
-              <RibbonU />
-              <div className="hero-phone">
-                <iframe src="/apps/flight/index.html?embed=1" title="" tabIndex={-1} loading="eager" />
-              </div>
-            </div>
-          </div>
-        </section>
+        <WorkbenchHero />
 
         <section className="apps" id="apps" aria-label="App designs">
           <div className="apps-bg" aria-hidden="true" />
-          <PhoneStage prices={{ bank: appProducts.bank.priceId, food: appProducts.food.priceId, flight: appProducts.flight.priceId }} />
+          <PhoneStage prices={Object.fromEntries(Object.entries(appProducts).map(([k, v]) => [k, v.priceId]))} />
         </section>
 
         <section className="tpls" id="templates" aria-labelledby="tpl-title">
@@ -153,48 +104,6 @@ export default function Home() {
           </div>
         </section>
 
-        <HowItWorks />
-
-        <Pricing
-          groups={[
-            {
-              id: "apps",
-              label: "App designs",
-              tag: "3rd free",
-              tiers: appOffers.map((o) => ({
-                ...o,
-                flag: o.featured ? "Buy 2, get the 3rd free" : undefined,
-                action: o.id === "app-single" ? ("apps" as const) : ("buy" as const),
-              })),
-            },
-            {
-              id: "templates",
-              label: "Website templates",
-              tiers: [
-                {
-                  id: "single",
-                  name: "Single template",
-                  summary: "One finished website. Download the ZIP and host it anywhere.",
-                  includes: ["Complete source code as a ZIP", "No monthly platform fee", "Light and dark themes", "Setup guide included"],
-                  price: Math.min(...templates.map((t) => t.price)),
-                  prefix: "From ",
-                  action: "templates" as const,
-                },
-                ...bundles.map((b) => ({
-                  id: b.id,
-                  name: b.name,
-                  summary: b.summary,
-                  includes: b.includes,
-                  price: b.price,
-                  priceId: b.priceId,
-                  featured: b.featured,
-                  action: "buy" as const,
-                })),
-              ],
-            },
-          ]}
-        />
-
         <section className="faq-s" id="faq" aria-labelledby="faq-title">
           <div className="wrap faq-in">
             <h2 id="faq-title">Questions</h2>
@@ -210,55 +119,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="foot">
-        <div className="foot-sky" aria-hidden="true" />
-        <p className="foot-word" aria-hidden="true">uniDev</p>
-        <div className="foot-fog" aria-hidden="true" />
-        <div className="wrap foot-in">
-          <div className="foot-brand">
-            <a className="mark" href="#top" aria-label="uniDev home">
-              <Image src="/unidev-logo.png" alt="uniDev" width={640} height={189} />
-            </a>
-            <h2>Apps and websites, finished</h2>
-            <p>Mobile app designs you can tap through, and website templates you can buy, download and put online today.</p>
-            <a className="b b-ink b-sm" href="#apps">
-              See the app designs
-            </a>
-            <ul className="ud-chips" aria-label="uniDev at a glance">
-              <li className="ud-chip"><span className="ud-dot" aria-hidden="true" />3 apps live</li>
-              <li className="ud-chip">Pay once</li>
-              <li className="ud-chip">Checkout by {MERCHANT.name}</li>
-            </ul>
-          </div>
-          <nav className="foot-col" aria-label="Shop">
-            <h3>Shop</h3>
-            <ul>
-              <li><a href="#apps">App designs</a></li>
-              <li><a href="#templates">Website templates</a></li>
-              <li><a href="#pricing">Pricing</a></li>
-              <li><a href="#faq">Questions</a></li>
-            </ul>
-          </nav>
-          <nav className="foot-col" aria-label="Demos">
-            <h3>Demos</h3>
-            <ul>
-              <li><a href="/apps/bank/index.html" target="_blank" rel="noopener">Fennec</a></li>
-              <li><a href="/apps/food/index.html" target="_blank" rel="noopener">M Snack</a></li>
-              <li><a href="/apps/flight/index.html" target="_blank" rel="noopener">Wayfare</a></li>
-            </ul>
-          </nav>
-          <nav className="foot-col" aria-label="Help">
-            <h3>Help</h3>
-            <ul>
-              <li><a href={`mailto:${LEGAL.email}`}>Contact</a></li>
-              <li><a href="/refunds">Refunds</a></li>
-              <li><a href="/terms">Terms</a></li>
-              <li><a href="/privacy">Privacy</a></li>
-            </ul>
-          </nav>
-          <p className="foot-copy">© 2026 uniDev. Payments processed by {MERCHANT.legal}, our merchant of record.</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

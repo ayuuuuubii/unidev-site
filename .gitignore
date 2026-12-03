@@ -48,3 +48,6 @@ next-env.d.ts
 
 # built template ZIPs (the products themselves; delivered by email, never served publicly)
 /release
+
+# design checker output
+.taste-skill/

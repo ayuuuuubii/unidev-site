@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en" data-os="ios">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kora · AI assistant app design by uniDev</title>
+<meta name="description" content="Kora, an AI assistant app design for iOS and Android: chat with streaming answers, a voice mode, image generation and a prompt library. Live demo by uniDev.">
+<meta name="theme-color" content="#14121a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kit/phone.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="stage"><div class="device"><div class="screen"><div class="app">
+
+  <!-- ───────── NEW CHAT ───────── -->
+  <section class="scr has-tabs on" data-screen="home" data-sbar="light">
+    <header class="top">
+      <button class="model tap" data-sheet-open="model" aria-label="Choose model"><span class="spark"></span><b data-model-name>Kora Swift</b><i data-i="chevron-down" data-s="16"></i></button>
+      <button class="iconbtn tap" data-sheet-open="plus" aria-label="Kora Plus"><i data-i="crown" data-s="20"></i></button>
+    </header>
+
+    <div class="hero">
+      <div class="orb sm" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h1>Good evening, Lina.<br><span>What should we work on?</span></h1>
+    </div>
+
+    <div class="ideas" data-ideas>
+      <button class="idea tap" data-ask="plan"><span class="i-ic" style="--c:#ff8a65"><i data-i="calendar" data-s="18"></i></span><b>Plan a 3-day trip</b><small>to Lisbon on a student budget</small></button>
+      <button class="idea tap" data-ask="code"><span class="i-ic" style="--c:#7cc4ff"><i data-i="code" data-s="18"></i></span><b>Fix my code</b><small>a JavaScript debounce that fires twice</small></button>
+      <button class="idea tap" data-ask="mail"><span class="i-ic" style="--c:#c8a6ff"><i data-i="mail" data-s="18"></i></span><b>Write an email</b><small>asking my landlord to fix the heating</small></button>
+      <button class="idea tap" data-go="image"><span class="i-ic" style="--c:#7ee0b5"><i data-i="image" data-s="18"></i></span><b>Make an image</b><small>a poster for a rooftop film night</small></button>
+    </div>
+
+    <div class="composer" data-composer="home">
+      <button class="iconbtn tap" data-sheet-open="attach" aria-label="Add a file"><i data-i="plus"></i></button>
+      <input type="text" placeholder="Ask Kora anything" data-input aria-label="Message Kora">
+      <button class="iconbtn tap mic" data-go="voice" data-modal aria-label="Talk to Kora"><i data-i="audio-lines"></i></button>
+      <button class="send tap" data-send aria-label="Send"><i data-i="arrow-up" data-s="20"></i></button>
+    </div>
+  </section>
+
+  <!-- ───────── CHAT THREAD ───────── -->
+  <section class="scr" data-screen="chat" data-sbar="light">
+    <div class="bar">
+      <button class="iconbtn back tap" data-back aria-label="Back"><i data-i="chevron-left" class="ic-ios"></i><i data-i="arrow-left" class="ic-android"></i></button>
+      <span class="title" data-chat-title>New chat</span>
+      <button class="iconbtn tap" data-sheet-open="share" aria-label="Share chat"><i data-i="share" data-s="20"></i></button>
+    </div>
+    <div class="thread" data-thread></div>
+    <div class="composer docked" data-composer="chat">
+      <button class="iconbtn tap" data-sheet-open="attach" aria-label="Add a file"><i data-i="plus"></i></button>
+      <input type="text" placeholder="Reply to Kora" data-input aria-label="Reply to Kora">
+      <button class="iconbtn tap mic" data-go="voice" data-modal aria-label="Talk to Kora"><i data-i="audio-lines"></i></button>
+      <button class="send tap" data-send aria-label="Send"><i data-i="arrow-up" data-s="20"></i></button>
+    </div>
+  </section>
+
+  <!-- ───────── VOICE ───────── -->
+  <section class="scr voice" data-screen="voice" data-sbar="light">
+    <div class="bar"><span></span><span class="title">Voice</span><button class="iconbtn tap" data-sheet-open="voices" aria-label="Choose voice"><i data-i="volume-2" data-s="20"></i></button></div>
+    <div class="voice-in">
+      <p class="v-state" data-v-state>Listening…</p>
+      <div class="orb big" data-orb aria-hidden="true"><i></i><i></i><i></i></div>
+      <p class="v-text" data-v-text></p>
+    </div>
+    <div class="v-ctl">
+      <button class="vbtn tap" data-mute aria-label="Mute microphone" aria-pressed="false"><i data-i="mic"></i></button>
+      <button class="vbtn end tap" data-back aria-label="End voice chat"><i data-i="x"></i></button>
+      <button class="vbtn tap" data-v-caption aria-label="Show captions" aria-pressed="true"><i data-i="languages"></i></button>
+    </div>
+  </section>
+
+  <!-- ───────── IMAGE ───────── -->
+  <section class="scr" data-screen="image" data-sbar="light">
+    <div class="bar">
+      <button class="iconbtn back tap" data-back aria-label="Back"><i data-i="chevron-left" class="ic-ios"></i><i data-i="arrow-left" class="ic-android"></i></button>
+      <span class="title">Create an image</span><span></span>
+    </div>
+    <div class="img-wrap">
+      <label class="prompt">
+        <textarea data-img-prompt rows="3" aria-label="Describe the image">A poster for a rooftop film night, warm dusk light, city skyline, film projector beam</textarea>
+      </label>
+      <div class="chips" role="group" aria-label="Style">
+        <button class="chip tap" aria-pressed="true" data-style="dusk">Dusk</button>
+        <button class="chip tap" aria-pressed="false" data-style="neon">Neon</button>
+        <button class="chip tap" aria-pressed="false" data-style="paper">Paper cut</button>
+        <button class="chip tap" aria-pressed="false" data-style="mono">Mono</button>
+      </div>
+      <div class="ratio" role="group" aria-label="Shape">
+        <button class="tap" aria-pressed="true" data-ratio="1">Square</button>
+        <button class="tap" aria-pressed="false" data-ratio="1.33">Portrait</button>
+        <button class="tap" aria-pressed="false" data-ratio=".66">Wide</button>
+      </div>
+      <button class="btn grad tap" data-generate><i data-i="wand-sparkles" data-s="18"></i> Generate 4 images</button>
+      <div class="gallery" data-gallery></div>
+    </div>
+  </section>
+
+  <!-- ───────── EXPLORE ───────── -->
+  <section class="scr has-tabs" data-screen="explore" data-sbar="light">
+    <div class="bar"><span></span><h1>Explore</h1><span></span></div>
+    <label class="search"><i data-i="search" data-s="18"></i><input type="search" placeholder="Search prompts" data-pq aria-label="Search prompts"></label>
+    <div class="chips pad" role="group" aria-label="Category" data-cats>
+      <button class="chip tap" aria-pressed="true" data-cat="all">All</button>
+      <button class="chip tap" aria-pressed="false" data-cat="work">Work</button>
+      <button class="chip tap" aria-pressed="false" data-cat="study">Study</button>
+      <button class="chip tap" aria-pressed="false" data-cat="write">Writing</button>
+      <button class="chip tap" aria-pressed="false" data-cat="life">Life</button>
+    </div>
+    <div class="feature tap" data-go="voice" data-modal>
+      <div class="orb xs" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div><b>Practise a job interview</b><small>Kora asks, you answer out loud, then you get notes.</small></div>
+      <i data-i="chevron-right" data-s="18"></i>
+    </div>
+    <ul class="prompts" data-prompts></ul>
+  </section>
+
+  <!-- ───────── HISTORY ───────── -->
+  <section class="scr has-tabs" data-screen="history" data-sbar="light">
+    <div class="bar"><span></span><h1>History</h1><button class="iconbtn tap" data-new-chat aria-label="New chat"><i data-i="square-pen" data-s="20"></i></button></div>
+    <label class="search"><i data-i="search" data-s="18"></i><input type="search" placeholder="Search chats" data-hq aria-label="Search chats"></label>
+    <div data-hist></div>
+  </section>
+
+  <!-- ───────── PROFILE ───────── -->
+  <section class="scr has-tabs" data-screen="profile" data-sbar="light">
+    <div class="bar"><span></span><h1>You</h1><span></span></div>
+    <div class="me">
+      <span class="avatar xl">LH</span>
+      <b>Lina Haddad</b>
+      <span class="muted">lina@kora.example · Free plan</span>
+    </div>
+    <button class="upsell tap" data-sheet-open="plus">
+      <span class="up-ic"><i data-i="crown" data-s="20"></i></span>
+      <span><b>Try Kora Plus</b><small>Deep model, unlimited images and voice</small></span>
+      <i data-i="chevron-right" data-s="18"></i>
+    </button>
+    <section class="panel">
+      <div class="usage"><span>Messages today</span><b data-usage>18 of 40</b></div>
+      <div class="meter"><i style="--p:.45"></i></div>
+    </section>
+    <section class="panel list">
+      <button class="nav-row tap" data-sheet-open="model"><span><i data-i="sparkles" data-s="18"></i>Default model</span><em data-model-row>Kora Swift</em></button>
+      <button class="nav-row tap" data-sheet-open="voices"><span><i data-i="volume-2" data-s="18"></i>Voice</span><em data-voice-row>Sol</em></button>
+      <label class="switch-row"><span><i data-i="history" data-s="18"></i>Save chat history</span><input type="checkbox" checked role="switch"></label>
+      <label class="switch-row"><span><i data-i="lightbulb" data-s="18"></i>Remember things about me</span><input type="checkbox" checked role="switch"></label>
+      <button class="nav-row tap" data-sheet-open="clear"><span><i data-i="trash-2" data-s="18"></i>Clear all chats</span><i data-i="chevron-right" data-s="18"></i></button>
+    </section>
+  </section>
+
+  <!-- Tab bar -->
+  <nav class="tabs" aria-label="Main">
+    <button class="tab tap" data-tab="home" aria-current="true"><span class="pill"><i data-i="sparkles"></i></span><em>Kora</em></button>
+    <button class="tab tap" data-tab="explore" aria-current="false"><span class="pill"><i data-i="layout-grid"></i></span><em>Explore</em></button>
+    <button class="tab tap" data-tab="history" aria-current="false"><span class="pill"><i data-i="history"></i></span><em>History</em></button>
+    <button class="tab tap" data-tab="profile" aria-current="false"><span class="pill"><i data-i="user"></i></span><em>You</em></button>
+  </nav>
+
+  <!-- ───────── SHEETS ───────── -->
+  <div class="sheet" data-sheet="model">
+    <h2>Model</h2>
+    <p class="sub">Swift answers in a blink. Deep thinks longer on hard problems.</p>
+    <button class="opt tap" data-model="Kora Swift" aria-pressed="true"><span class="o-ic"><i data-i="zap" data-s="18"></i></span><span><b>Kora Swift</b><small>Fast, for everyday questions</small></span><i data-i="check" data-s="18" class="tick"></i></button>
+    <button class="opt tap" data-model="Kora Deep" aria-pressed="false"><span class="o-ic"><i data-i="lightbulb" data-s="18"></i></span><span><b>Kora Deep <em class="badge">Plus</em></b><small>Reasons step by step, for code and maths</small></span><i data-i="check" data-s="18" class="tick"></i></button>
+    <button class="opt tap" data-model="Kora Vision" aria-pressed="false"><span class="o-ic"><i data-i="image" data-s="18"></i></span><span><b>Kora Vision</b><small>Reads photos, receipts and charts</small></span><i data-i="check" data-s="18" class="tick"></i></button>
+  </div>
+
+  <div class="sheet" data-sheet="voices">
+    <h2>Voice</h2>
+    <p class="sub">Tap a voice to hear it.</p>
+    <div class="voices" data-voices>
+      <button class="vc tap" data-voice="Sol" aria-pressed="true"><span class="vc-orb" style="--a:#ff8a65;--b:#c8a6ff"></span><b>Sol</b><small>Warm</small></button>
+      <button class="vc tap" data-voice="Rio" aria-pressed="false"><span class="vc-orb" style="--a:#7cc4ff;--b:#7ee0b5"></span><b>Rio</b><small>Bright</small></button>
+      <button class="vc tap" data-voice="Ash" aria-pressed="false"><span class="vc-orb" style="--a:#b9b4c7;--b:#5b5768"></span><b>Ash</b><small>Calm</small></button>
+    </div>
+  </div>
+
+  <div class="sheet" data-sheet="attach">
+    <h2>Add to your message</h2>
+    <div class="attach">
+      <button class="tap" data-attach="photo"><span><i data-i="image" data-s="22"></i></span>Photo</button>
+      <button class="tap" data-attach="file"><span><i data-i="paperclip" data-s="22"></i></span>File</button>
+      <button class="tap" data-attach="camera"><span><i data-i="scan-line" data-s="22"></i></span>Scan</button>
+    </div>
+  </div>
+
+  <div class="sheet plus" data-sheet="plus">
+    <div class="orb md" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h2>Kora Plus</h2>
+    <p class="sub">Everything in Free, and:</p>
+    <ul class="perks">
+      <li><i data-i="check" data-s="16"></i>Kora Deep for code, maths and long documents</li>
+      <li><i data-i="check" data-s="16"></i>Unlimited image generation</li>
+      <li><i data-i="check" data-s="16"></i>Voice chats with no time limit</li>
+      <li><i data-i="check" data-s="16"></i>Early access to new features</li>
+    </ul>
+    <div class="plans" role="radiogroup" aria-label="Plan">
+      <button class="plan tap" role="radio" aria-checked="false" data-plan="m"><b>Monthly</b><span>$12.99 / month</span></button>
+      <button class="plan tap" role="radio" aria-checked="true" data-plan="y"><em class="badge">Save 40%</em><b>Yearly</b><span>$7.99 / month</span></button>
+    </div>
+    <button class="btn grad tap" data-subscribe>Start 7-day free trial</button>
+    <p class="fine">Cancel any time in Settings. You won’t be charged before day 7.</p>
+  </div>
+
+  <div class="sheet" data-sheet="share">
+    <h2>Share this chat</h2>
+    <p class="sub">Anyone with the link can read it. They can’t reply.</p>
+    <div class="share-link"><span>kora.example/c/x7Lp2</span><button class="chip tap" data-copy-link>Copy</button></div>
+    <button class="btn light tap" data-close>Done</button>
+  </div>
+
+  <div class="sheet" data-sheet="clear">
+    <h2>Clear all chats?</h2>
+    <p class="sub">This removes 24 chats from this phone and your account. You can’t undo it.</p>
+    <button class="btn danger tap" data-clear>Clear 24 chats</button>
+    <button class="btn light tap" data-close>Keep them</button>
+  </div>
+
+</div></div></div></div>
+<script src="../kit/gsap.min.js"></script>
+<script src="../kit/icons.js"></script>
+<script src="../kit/phone.js" data-name="Kora"></script>
+<script src="app.js"></script>
+</body>
+</html>

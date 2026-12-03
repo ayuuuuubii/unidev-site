@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en" data-os="ios">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vela · fashion shop app design by uniDev</title>
+<meta name="description" content="Vela, a fashion shopping app design for iOS and Android: an editorial home feed, search with filters, product pages where the colour changes the picture, bag, checkout and order tracking. Live demo by uniDev.">
+<meta name="theme-color" content="#f6f6f4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kit/phone.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="stage"><div class="device"><div class="screen"><div class="app">
+
+  <!-- ───────── HOME ───────── -->
+  <section class="scr has-tabs on" data-screen="home">
+    <header class="top">
+      <button class="iconbtn tap" data-sheet-open="menu" aria-label="Menu"><i data-i="menu"></i></button>
+      <b class="word">VELA</b>
+      <button class="iconbtn bagbtn tap" data-tab="bag" aria-label="Bag"><i data-i="shopping-bag"></i><span class="count" data-count hidden>0</span></button>
+    </header>
+
+    <button class="order-note tap" data-go="track" data-order-note hidden>
+      <span><i data-i="truck" data-s="18"></i></span><span><b>Order VL-20481 is on its way</b><small>Arriving Thursday</small></span><i data-i="chevron-right" data-s="18"></i>
+    </button>
+
+    <button class="hero tap" data-open="arlo" style="--t:#d9cfc2">
+      <span class="h-copy"><small>The winter edit</small><b>Coats that<br>outlast the cold</b><em>Shop coats</em></span>
+      <span class="h-art" data-art="arlo"></span>
+    </button>
+
+    <div class="cats" role="list">
+      <button class="tap" data-cat-go="coats" role="listitem"><span style="--t:#e6dfd6" data-mini="coat:#3b3c40"></span>Coats</button>
+      <button class="tap" data-cat-go="knit" role="listitem"><span style="--t:#e3e6de" data-mini="knit:#9fb29a"></span>Knitwear</button>
+      <button class="tap" data-cat-go="trousers" role="listitem"><span style="--t:#e4e4e6" data-mini="trousers:#27324d"></span>Trousers</button>
+      <button class="tap" data-cat-go="dresses" role="listitem"><span style="--t:#ecdfe0" data-mini="dress:#6e1f2a"></span>Dresses</button>
+      <button class="tap" data-cat-go="shoes" role="listitem"><span style="--t:#e9e6e1" data-mini="shoe:#c27a58"></span>Shoes</button>
+      <button class="tap" data-cat-go="bags" role="listitem"><span style="--t:#e8e2d8" data-mini="bag:#b07a4f"></span>Bags</button>
+    </div>
+
+    <div class="row-head"><h2>New this week</h2><button class="link tap" data-cat-go="all">See all</button></div>
+    <div class="rail" data-rail="new"></div>
+
+    <section class="band">
+      <small>Members get</small>
+      <b>Free returns for 60 days</b>
+      <span>And early access to the January sale.</span>
+    </section>
+
+    <div class="row-head"><h2>Most saved</h2></div>
+    <div class="grid" data-grid="trend"></div>
+  </section>
+
+  <!-- ───────── SHOP ───────── -->
+  <section class="scr has-tabs" data-screen="shop">
+    <div class="bar"><span></span><h1>Shop</h1><button class="iconbtn bagbtn tap" data-tab="bag" aria-label="Bag"><i data-i="shopping-bag"></i><span class="count" data-count hidden>0</span></button></div>
+    <div class="search-row">
+      <label class="search"><i data-i="search" data-s="18"></i><input type="search" placeholder="Search coats, knits, shoes…" data-q aria-label="Search the shop"></label>
+      <button class="filter tap" data-sheet-open="filter" aria-label="Filters"><i data-i="sliders-horizontal" data-s="20"></i><span class="dot" data-fdot hidden></span></button>
+    </div>
+    <div class="chips" role="group" aria-label="Category" data-chips>
+      <button class="chip tap" aria-pressed="true" data-cat="all">All</button>
+      <button class="chip tap" aria-pressed="false" data-cat="coats">Coats</button>
+      <button class="chip tap" aria-pressed="false" data-cat="knit">Knitwear</button>
+      <button class="chip tap" aria-pressed="false" data-cat="trousers">Trousers</button>
+      <button class="chip tap" aria-pressed="false" data-cat="dresses">Dresses</button>
+      <button class="chip tap" aria-pressed="false" data-cat="shoes">Shoes</button>
+      <button class="chip tap" aria-pressed="false" data-cat="bags">Bags</button>
+    </div>
+    <p class="count-line" data-found>10 pieces</p>
+    <div class="grid" data-grid="shop"></div>
+  </section>
+
+  <!-- ───────── PRODUCT ───────── -->
+  <section class="scr product" data-screen="product">
+    <div class="pd-media" data-pd-media>
+      <div class="bar">
+        <button class="iconbtn back tap" data-back aria-label="Back"><i data-i="chevron-left" class="ic-ios"></i><i data-i="arrow-left" class="ic-android"></i></button>
+        <span></span>
+        <button class="iconbtn bagbtn tap" data-tab="bag" aria-label="Bag"><i data-i="shopping-bag"></i><span class="count" data-count hidden>0</span></button>
+      </div>
+      <div class="pd-art" data-pd-art></div>
+      <button class="pd-like tap" data-pd-like aria-label="Save" aria-pressed="false"><i data-i="heart" data-s="22"></i></button>
+    </div>
+    <div class="pd-body">
+      <div class="pd-head">
+        <div><small data-pd-cat>Coats</small><h1 data-pd-name>Arlo wool coat</h1></div>
+        <b class="price" data-pd-price>€189</b>
+      </div>
+      <p class="tagline" data-pd-tag>Brushed wool with a soft drop shoulder. Long enough to cover a blazer.</p>
+
+      <div class="opt-head"><span>Colour: <b data-pd-colour>Camel</b></span></div>
+      <div class="swatches" role="radiogroup" aria-label="Colour" data-swatches></div>
+
+      <div class="opt-head"><span>Size: <b data-pd-size>Pick one</b></span><button class="link tap" data-sheet-open="sizes">Size guide</button></div>
+      <div class="sizes" role="radiogroup" aria-label="Size" data-sizes></div>
+
+      <details class="acc" open><summary>Details</summary><p data-pd-details>80% wool, 20% recycled polyamide. Fully lined. Two welt pockets, horn-look buttons. Dry clean.</p></details>
+      <details class="acc"><summary>Delivery and returns</summary><p>Free delivery over €80. Returns are free for 60 days. Drop it at any post office, no printer needed.</p></details>
+
+      <div class="row-head"><h2>Wear it with</h2></div>
+      <div class="rail" data-rail="with"></div>
+    </div>
+    <div class="dock"><button class="btn dark tap" data-add><i data-i="shopping-bag" data-s="18"></i><span data-add-label>Add to bag · €189</span></button></div>
+  </section>
+
+  <!-- ───────── SAVED ───────── -->
+  <section class="scr has-tabs" data-screen="saved">
+    <div class="bar"><span></span><h1>Saved</h1><span></span></div>
+    <p class="count-line" data-saved-count>2 pieces</p>
+    <div class="grid" data-grid="saved"></div>
+  </section>
+
+  <!-- ───────── BAG ───────── -->
+  <section class="scr has-tabs" data-screen="bag">
+    <div class="bar"><span></span><h1>Bag</h1><span></span></div>
+    <ul class="lines" data-lines></ul>
+    <div class="bag-foot" data-bag-foot>
+      <form class="promo" data-promo>
+        <i data-i="ticket-percent" data-s="18"></i>
+        <input type="text" placeholder="Promo code" aria-label="Promo code" data-code autocomplete="off">
+        <button class="tap" type="submit">Apply</button>
+      </form>
+      <dl class="sum">
+        <div><dt>Subtotal</dt><dd data-sub>€0</dd></div>
+        <div data-disc-row hidden><dt>VELA10</dt><dd data-disc>−€0</dd></div>
+        <div><dt>Delivery</dt><dd data-ship>Free</dd></div>
+        <div class="total"><dt>Total</dt><dd data-total>€0</dd></div>
+      </dl>
+      <button class="btn dark tap" data-go="checkout">Checkout</button>
+    </div>
+  </section>
+
+  <!-- ───────── CHECKOUT ───────── -->
+  <section class="scr" data-screen="checkout">
+    <div class="bar">
+      <button class="iconbtn back tap" data-back aria-label="Back"><i data-i="chevron-left" class="ic-ios"></i><i data-i="arrow-left" class="ic-android"></i></button>
+      <span class="title">Checkout</span><span></span>
+    </div>
+    <section class="block">
+      <h2>Deliver to</h2>
+      <button class="card-row tap" data-addr>
+        <span class="cr-ic"><i data-i="map-pin" data-s="18"></i></span>
+        <span><b>Léa Martin</b><small>Rue des Martyrs, Paris 9e</small></span>
+        <em>Change</em>
+      </button>
+    </section>
+    <section class="block">
+      <h2>Delivery</h2>
+      <div class="ship" role="radiogroup" aria-label="Delivery speed">
+        <button class="ship-opt tap" role="radio" aria-checked="true" data-ship-opt="0"><span><b>Standard</b><small>Thursday to Friday</small></span><em>Free</em></button>
+        <button class="ship-opt tap" role="radio" aria-checked="false" data-ship-opt="9"><span><b>Express</b><small>Tomorrow before 1 pm</small></span><em>€9</em></button>
+      </div>
+    </section>
+    <section class="block">
+      <h2>Payment</h2>
+      <div class="ship" role="radiogroup" aria-label="Payment method">
+        <button class="ship-opt tap" role="radio" aria-checked="true" data-pay><span class="wallet"><i data-i="smartphone" data-s="18"></i><b data-wallet>Apple Pay</b></span><em></em></button>
+        <button class="ship-opt tap" role="radio" aria-checked="false" data-pay><span class="wallet"><i data-i="credit-card" data-s="18"></i><b>Visa ending 2048</b></span><em></em></button>
+      </div>
+    </section>
+    <dl class="sum pad">
+      <div><dt>Items</dt><dd data-co-items>€0</dd></div>
+      <div><dt>Delivery</dt><dd data-co-ship>Free</dd></div>
+      <div class="total"><dt>Total</dt><dd data-co-total>€0</dd></div>
+    </dl>
+    <div class="dock"><button class="btn dark tap" data-place>Place order · <span data-co-btn>€0</span></button></div>
+  </section>
+
+  <!-- ───────── TRACKING ───────── -->
+  <section class="scr" data-screen="track">
+    <div class="bar">
+      <button class="iconbtn back tap" data-track-close aria-label="Close"><i data-i="x"></i></button>
+      <span class="title">Order VL-20481</span><span></span>
+    </div>
+    <div class="t-hero">
+      <div class="t-check" data-t-check aria-hidden="true"><i data-i="check" data-s="30"></i></div>
+      <h1 data-t-title>Thanks, Léa.<br>It’s on its way.</h1>
+      <p data-t-sub>Arriving Thursday. We’ll message you when it’s out for delivery.</p>
+    </div>
+    <div class="route" aria-hidden="true">
+      <div class="r-line"><i data-r-fill></i></div>
+      <span class="r-truck" data-r-truck><i data-i="truck" data-s="20"></i></span>
+    </div>
+    <ol class="steps" data-steps>
+      <li><span class="s-dot"></span><div><b>Order placed</b><small>Today, 09:41</small></div></li>
+      <li><span class="s-dot"></span><div><b>Packed</b><small>Our Lyon warehouse</small></div></li>
+      <li><span class="s-dot"></span><div><b>Shipped</b><small>With Colis Express</small></div></li>
+      <li><span class="s-dot"></span><div><b>Out for delivery</b><small>Thursday morning</small></div></li>
+      <li><span class="s-dot"></span><div><b>Delivered</b><small>To your door</small></div></li>
+    </ol>
+    <div class="t-items" data-t-items></div>
+    <div class="dock"><button class="btn dark tap" data-track-close>Keep shopping</button></div>
+  </section>
+
+  <!-- Tab bar -->
+  <nav class="tabs" aria-label="Main">
+    <button class="tab tap" data-tab="home" aria-current="true"><span class="pill"><i data-i="house"></i></span><em>Home</em></button>
+    <button class="tab tap" data-tab="shop" aria-current="false"><span class="pill"><i data-i="search"></i></span><em>Shop</em></button>
+    <button class="tab tap" data-tab="saved" aria-current="false"><span class="pill"><i data-i="heart"></i><span class="count" data-saved-badge hidden>0</span></span><em>Saved</em></button>
+    <button class="tab tap" data-tab="bag" aria-current="false"><span class="pill"><i data-i="shopping-bag"></i><span class="count" data-count hidden>0</span></span><em>Bag</em></button>
+  </nav>
+
+  <!-- ───────── SHEETS ───────── -->
+  <div class="sheet" data-sheet="filter">
+    <h2>Filters</h2>
+    <p class="sub">Narrow it down. Results update when you apply.</p>
+    <h3>Sort by</h3>
+    <div class="seg" role="radiogroup" aria-label="Sort">
+      <button class="tap" role="radio" aria-checked="true" data-sort="new">Newest</button>
+      <button class="tap" role="radio" aria-checked="false" data-sort="low">Price ↑</button>
+      <button class="tap" role="radio" aria-checked="false" data-sort="high">Price ↓</button>
+    </div>
+    <h3>Price up to <b data-max-label>€200</b></h3>
+    <input class="range no-drag" type="range" min="50" max="200" step="10" value="200" data-max aria-label="Highest price">
+    <h3>Colour</h3>
+    <div class="f-colours" data-f-colours>
+      <button class="tap" aria-pressed="false" data-fc="dark" style="--s:#232323" aria-label="Dark"></button>
+      <button class="tap" aria-pressed="false" data-fc="neutral" style="--s:#d6cbb8" aria-label="Neutral"></button>
+      <button class="tap" aria-pressed="false" data-fc="warm" style="--s:#b5552f" aria-label="Warm"></button>
+      <button class="tap" aria-pressed="false" data-fc="cool" style="--s:#3d5a80" aria-label="Cool"></button>
+      <button class="tap" aria-pressed="false" data-fc="green" style="--s:#7f9a74" aria-label="Green"></button>
+    </div>
+    <div class="f-actions">
+      <button class="btn light tap" data-f-reset>Reset</button>
+      <button class="btn dark tap" data-f-apply>Show results</button>
+    </div>
+  </div>
+
+  <div class="sheet" data-sheet="sizes">
+    <h2>Size guide</h2>
+    <p class="sub">Body measurements in centimetres. Between sizes? Take the larger one for coats.</p>
+    <table class="size-table">
+      <thead><tr><th>Size</th><th>Chest</th><th>Waist</th><th>Hips</th></tr></thead>
+      <tbody>
+        <tr><td>XS</td><td>80–84</td><td>62–66</td><td>86–90</td></tr>
+        <tr><td>S</td><td>84–88</td><td>66–70</td><td>90–94</td></tr>
+        <tr><td>M</td><td>88–94</td><td>70–76</td><td>94–100</td></tr>
+        <tr><td>L</td><td>94–100</td><td>76–82</td><td>100–106</td></tr>
+        <tr><td>XL</td><td>100–106</td><td>82–88</td><td>106–112</td></tr>
+      </tbody>
+    </table>
+    <button class="btn light tap" data-close>Got it</button>
+  </div>
+
+  <div class="sheet" data-sheet="menu">
+    <h2>Hello, Léa</h2>
+    <p class="sub">Member since 2024</p>
+    <button class="nav-row tap" data-menu-orders><span><i data-i="package" data-s="18"></i>My orders</span><i data-i="chevron-right" data-s="18"></i></button>
+    <button class="nav-row tap" data-menu-toast="Returns start from the order page"><span><i data-i="undo-2" data-s="18"></i>Returns</span><i data-i="chevron-right" data-s="18"></i></button>
+    <button class="nav-row tap" data-menu-toast="Gift cards from €25, delivered by email"><span><i data-i="gift" data-s="18"></i>Gift cards</span><i data-i="chevron-right" data-s="18"></i></button>
+    <label class="switch-row"><span><i data-i="bell" data-s="18"></i>Restock alerts</span><input type="checkbox" checked role="switch"></label>
+  </div>
+
+</div></div></div></div>
+<script src="../kit/gsap.min.js"></script>
+<script src="../kit/icons.js"></script>
+<script src="../kit/phone.js" data-name="Vela"></script>
+<script src="app.js"></script>
+</body>
+</html>

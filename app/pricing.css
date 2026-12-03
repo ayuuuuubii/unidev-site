@@ -109,6 +109,18 @@
   align-items: end;
   gap: 24px;
 }
+.pc-grid-4 {
+  max-width: 1240px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+@media (min-width: 900px) and (max-width: 1179px) {
+  .pc-grid-4 {
+    max-width: 760px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 48px;
+  }
+}
 .pc-wrap {
   display: flex;
   opacity: 0;

@@ -30,6 +30,7 @@ const ICONS: Record<string, typeof LayoutTemplate> = {
   "bundle-client": FolderArchive,
   "app-single": Smartphone,
   "app-3for2": Gift,
+  "app-all6": Gift,
   "app-everything": Layers,
 };
 
@@ -86,7 +87,10 @@ function TierCard({ tier, index, armed }: { tier: PricingTier; index: number; ar
 
   const onBuy = useCallback(() => {
     if (tier.action !== "buy") {
-      document.getElementById(tier.action)?.scrollIntoView({ behavior: "smooth" });
+      // On the homepage the list is below; on /pricing it lives on the homepage.
+      const list = document.getElementById(tier.action);
+      if (list) list.scrollIntoView({ behavior: "smooth" });
+      else window.location.href = `/#${tier.action}`;
       return;
     }
     if (!tier.priceId) {
@@ -231,7 +235,7 @@ export function Pricing({ groups }: { groups: PricingGroup[] }) {
           </div>
         )}
 
-        <ul className="pc-grid" role="list" key={groups[active].id}>
+        <ul className={`pc-grid${ordered.length === 4 ? " pc-grid-4" : ""}`} role="list" key={groups[active].id}>
           {ordered.map((t, i) => (
             <TierCard key={t.id} tier={t} index={i} armed={armed} />
           ))}

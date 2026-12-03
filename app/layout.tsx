@@ -25,7 +25,7 @@ const archivo = Archivo({
 export const metadata: Metadata = {
   title: "uniDev: mobile app designs and website templates",
   description:
-    "Try three finished mobile app designs for iOS and Android right in your browser, and buy ready-made website templates as ZIP files with secure checkout.",
+    "Try six finished mobile app designs for iOS and Android right in your browser, and buy ready-made website templates as ZIP files with secure checkout.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

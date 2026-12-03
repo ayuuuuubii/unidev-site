@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en" data-os="ios">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stride · fitness app design by uniDev</title>
+<meta name="description" content="Stride, a fitness app design for iOS and Android: daily activity rings, training plans, a guided workout player with timer and rep counter, and progress charts. Live demo by uniDev.">
+<meta name="theme-color" content="#edeff2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kit/phone.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="stage"><div class="device"><div class="screen"><div class="app">
+
+  <!-- ───────── TODAY ───────── -->
+  <section class="scr has-tabs on" data-screen="today">
+    <header class="top">
+      <div class="hello"><span>Tuesday, 3 December</span><b>Morning, Sam</b></div>
+      <button class="avatar tap" data-tab="profile" aria-label="Your profile">SR</button>
+    </header>
+
+    <section class="rings-card">
+      <svg class="rings" viewBox="0 0 200 200" aria-hidden="true">
+        <g transform="rotate(-90 100 100)">
+          <circle class="track" cx="100" cy="100" r="84" style="--c:var(--move)"/>
+          <circle class="arc" data-ring="move" cx="100" cy="100" r="84" style="--c:var(--move)"/>
+          <circle class="track" cx="100" cy="100" r="62" style="--c:var(--train)"/>
+          <circle class="arc" data-ring="train" cx="100" cy="100" r="62" style="--c:var(--train)"/>
+          <circle class="track" cx="100" cy="100" r="40" style="--c:var(--steps)"/>
+          <circle class="arc" data-ring="steps" cx="100" cy="100" r="40" style="--c:var(--steps)"/>
+        </g>
+      </svg>
+      <ul class="ring-stats">
+        <li style="--c:var(--move)"><small>Move</small><b><span data-count="486">0</span><em>/<span data-goal>620</span> kcal</em></b></li>
+        <li style="--c:var(--train)"><small>Train</small><b><span data-count="34">0</span><em>/45 min</em></b></li>
+        <li style="--c:var(--steps)"><small>Steps</small><b><span data-count="7842" data-sep>0</span><em>/10k</em></b></li>
+      </ul>
+      <button class="edit tap" data-sheet-open="goal" aria-label="Change move goal"><i data-i="sliders-horizontal" data-s="18"></i></button>
+    </section>
+
+    <div class="row-head"><h2>Today’s workout</h2><button class="link tap" data-tab="plans">All plans</button></div>
+    <article class="wcard tap" data-open-plan="upper">
+      <div class="w-art"><svg class="fig mini" viewBox="0 0 240 200" data-fig="today" aria-hidden="true"></svg></div>
+      <div class="w-body">
+        <small>Week 3 · Day 2</small>
+        <b>Upper body power</b>
+        <span><i data-i="timer" data-s="15"></i>32 min<i data-i="dumbbell" data-s="15"></i>6 moves</span>
+      </div>
+      <button class="start tap" data-start="upper" aria-label="Start workout"><i data-i="play" data-s="20"></i></button>
+    </article>
+
+    <section class="panel streak">
+      <div class="st-head"><span class="st-ic"><i data-i="flame" data-s="20"></i></span><div><b>12-day streak</b><small>Train today to make it 13</small></div></div>
+      <ol class="week">
+        <li class="done"><i></i>M</li><li class="done"><i></i>T</li><li class="done"><i></i>W</li><li class="done"><i></i>T</li>
+        <li class="done"><i></i>F</li><li class="done"><i></i>S</li><li class="today"><i></i>S</li>
+      </ol>
+    </section>
+
+    <div class="minis">
+      <section class="mini">
+        <span class="m-head"><i data-i="heart-pulse" data-s="16"></i>Heart</span>
+        <b>62 <em>bpm</em></b>
+        <svg class="spark" viewBox="0 0 120 36" aria-hidden="true"><path d="M0 24 L14 22 L24 26 L34 12 L42 30 L52 18 L64 20 L74 8 L84 24 L96 16 L108 20 L120 14"/></svg>
+      </section>
+      <section class="mini">
+        <span class="m-head"><i data-i="moon" data-s="16"></i>Sleep</span>
+        <b>7h 20<em>m</em></b>
+        <div class="sleep"><i style="--w:.18"></i><i style="--w:.34"></i><i style="--w:.22"></i><i style="--w:.26"></i></div>
+      </section>
+      <section class="mini water">
+        <span class="m-head"><i data-i="droplet" data-s="16"></i>Water</span>
+        <b><span data-water>5</span><em>/8 glasses</em></b>
+        <div class="glasses" data-glasses></div>
+        <button class="add tap" data-water-add aria-label="Add a glass of water"><i data-i="plus" data-s="18"></i></button>
+      </section>
+    </div>
+  </section>
+
+  <!-- ───────── PLANS ───────── -->
+  <section class="scr has-tabs" data-screen="plans">
+    <div class="bar"><span></span><h1>Plans</h1><span></span></div>
+    <div class="chips" role="group" aria-label="Type of training">
+      <button class="chip tap" aria-pressed="true" data-kind="all">All</button>
+      <button class="chip tap" aria-pressed="false" data-kind="strength">Strength</button>
+      <button class="chip tap" aria-pressed="false" data-kind="cardio">Cardio</button>
+      <button class="chip tap" aria-pressed="false" data-kind="mobility">Mobility</button>
+    </div>
+    <div class="plan-list" data-plans></div>
+  </section>
+
+  <!-- ───────── PLAN DETAIL ───────── -->
+  <section class="scr plan" data-screen="plan">
+    <div class="p-hero" data-p-hero>
+      <div class="bar"><button class="iconbtn back tap" data-back aria-label="Back"><i data-i="chevron-left" class="ic-ios"></i><i data-i="arrow-left" class="ic-android"></i></button><span></span><button class="iconbtn tap" data-save-plan aria-label="Save plan" aria-pressed="false"><i data-i="heart" data-s="20"></i></button></div>
+      <svg class="fig" viewBox="0 0 240 200" data-fig="plan" aria-hidden="true"></svg>
+    </div>
+    <div class="p-body">
+      <small data-p-kind>Strength</small>
+      <h1 data-p-name>Upper body power</h1>
+      <p class="p-sub" data-p-sub>Push, press and hold. Builds shoulders, chest and a core that keeps up.</p>
+      <ul class="p-stats">
+        <li><b data-p-mins>32</b><small>minutes</small></li>
+        <li><b data-p-moves>6</b><small>moves</small></li>
+        <li><b data-p-kcal>280</b><small>kcal</small></li>
+      </ul>
+      <h2>Moves</h2>
+      <ol class="moves" data-p-list></ol>
+    </div>
+    <div class="dock"><button class="btn dark tap" data-p-start><i data-i="play" data-s="18"></i>Start workout</button></div>
+  </section>
+
+  <!-- ───────── PLAYER ───────── -->
+  <section class="scr player" data-screen="player" data-sbar="light">
+    <div class="bar">
+      <button class="iconbtn tap" data-quit aria-label="End workout"><i data-i="x"></i></button>
+      <span class="title" data-pl-title>Upper body power</span>
+      <button class="iconbtn tap" data-sound aria-label="Sound on" aria-pressed="true"><i data-i="volume-2" data-s="20"></i></button>
+    </div>
+    <div class="segs" data-segs></div>
+    <div class="pl-stage">
+      <svg class="fig big" viewBox="0 0 240 200" data-fig="player" aria-hidden="true"></svg>
+      <span class="phase" data-phase>Work</span>
+    </div>
+    <div class="pl-info">
+      <small data-set>Move 1 of 6</small>
+      <h1 data-move>Push-ups</h1>
+    </div>
+    <div class="pl-meters">
+      <div class="timer">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t-track" cx="60" cy="60" r="52"/><circle class="t-arc" data-t-arc cx="60" cy="60" r="52"/></svg>
+        <b data-secs>40</b><small>seconds</small>
+      </div>
+      <div class="reps">
+        <button class="rbtn tap" data-rep="-1" aria-label="One less rep"><i data-i="minus" data-s="18"></i></button>
+        <div><b data-reps>0</b><small>reps</small></div>
+        <button class="rbtn tap" data-rep="1" aria-label="One more rep"><i data-i="plus" data-s="18"></i></button>
+      </div>
+    </div>
+    <div class="pl-ctl">
+      <button class="cbtn tap" data-prev aria-label="Previous move"><i data-i="skip-back"></i></button>
+      <button class="cbtn play tap" data-toggle aria-label="Pause"><i data-i="pause" data-s="28"></i></button>
+      <button class="cbtn tap" data-next aria-label="Next move"><i data-i="skip-forward"></i></button>
+    </div>
+    <p class="up-next" data-up-next>Next: Shoulder press</p>
+  </section>
+
+  <!-- ───────── DONE ───────── -->
+  <section class="scr done" data-screen="done" data-sbar="light">
+    <div class="done-in">
+      <div class="medal" aria-hidden="true"><i data-i="trophy" data-s="54"></i></div>
+      <h1>Workout done</h1>
+      <p>That’s day 13 of your streak, Sam.</p>
+      <ul class="d-stats">
+        <li><b data-d-min>32</b><small>minutes</small></li>
+        <li><b data-d-kcal>284</b><small>kcal</small></li>
+        <li><b data-d-reps>96</b><small>reps</small></li>
+      </ul>
+      <div class="feel" role="group" aria-label="How did it feel">
+        <span>How did it feel?</span>
+        <div><button class="chip tap" data-feel aria-pressed="false">Easy</button><button class="chip tap" data-feel aria-pressed="true">Just right</button><button class="chip tap" data-feel aria-pressed="false">Hard</button></div>
+      </div>
+    </div>
+    <div class="done-cta">
+      <button class="btn lime tap" data-finish>Back to today</button>
+      <button class="btn ghost tap" data-sheet-open="share"><i data-i="share" data-s="18"></i>Share your workout</button>
+    </div>
+  </section>
+
+  <!-- ───────── PROGRESS ───────── -->
+  <section class="scr has-tabs" data-screen="progress">
+    <div class="bar"><span></span><h1>Progress</h1><span></span></div>
+    <div class="seg" role="tablist" aria-label="Range">
+      <button role="tab" class="tap" aria-selected="true" data-range="week">Week</button>
+      <button role="tab" class="tap" aria-selected="false" data-range="month">Month</button>
+    </div>
+    <section class="panel">
+      <div class="p-head"><small data-range-label>Minutes trained this week</small><b><span data-total>211</span> min</b><em class="up" data-delta>+18% on last week</em></div>
+      <div class="chart" data-bars></div>
+    </section>
+    <section class="panel">
+      <div class="p-head"><small>Body weight</small><b><span data-weight>74.2</span> kg</b><em class="up">−1.6 kg since October</em></div>
+      <svg class="line" viewBox="0 0 300 110" aria-hidden="true" data-line>
+        <defs><linearGradient id="fillG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb8ff" stop-opacity=".28"/><stop offset="1" stop-color="#3fb8ff" stop-opacity="0"/></linearGradient></defs>
+        <path class="area" data-area/>
+        <path class="stroke" data-stroke/>
+        <circle class="dot" data-dot r="5"/>
+      </svg>
+    </section>
+    <div class="row-head"><h2>Personal records</h2></div>
+    <ul class="prs">
+      <li><span class="pr-ic" style="--c:var(--move)"><i data-i="footprints" data-s="18"></i></span><span><b>Fastest 5 km</b><small>Saturday, Parc de la Villette</small></span><strong>24:18</strong></li>
+      <li><span class="pr-ic" style="--c:var(--train)"><i data-i="dumbbell" data-s="18"></i></span><span><b>Most push-ups in 40 s</b><small>Last Tuesday</small></span><strong>31</strong></li>
+      <li><span class="pr-ic" style="--c:var(--steps)"><i data-i="timer" data-s="18"></i></span><span><b>Longest plank</b><small>2 weeks ago</small></span><strong>2:45</strong></li>
+    </ul>
+  </section>
+
+  <!-- ───────── PROFILE ───────── -->
+  <section class="scr has-tabs" data-screen="profile">
+    <div class="bar"><span></span><h1>Profile</h1><span></span></div>
+    <div class="me">
+      <span class="avatar xl">SR</span>
+      <b>Sam Rivera</b>
+      <span class="muted">Training since March · 148 workouts</span>
+    </div>
+    <ul class="awards">
+      <li style="--c:var(--move)"><span><i data-i="flame" data-s="22"></i></span>12-day streak</li>
+      <li style="--c:var(--train)"><span><i data-i="trophy" data-s="22"></i></span>First 10 km</li>
+      <li style="--c:var(--steps)"><span><i data-i="award" data-s="22"></i></span>100 workouts</li>
+      <li style="--c:#b18cff"><span><i data-i="zap" data-s="22"></i></span>Early bird</li>
+    </ul>
+    <section class="panel list">
+      <button class="nav-row tap" data-sheet-open="goal"><span><i data-i="target" data-s="18"></i>Daily move goal</span><em><span data-goal>620</span> kcal</em></button>
+      <label class="switch-row"><span><i data-i="bell" data-s="18"></i>Workout reminders</span><input type="checkbox" checked role="switch"></label>
+      <label class="switch-row"><span><i data-i="weight" data-s="18"></i>Use kilograms</span><input type="checkbox" checked role="switch"></label>
+      <button class="nav-row tap" data-connect><span><i data-i="heart-pulse" data-s="18"></i>Health app</span><em data-connect-state>Connect</em></button>
+    </section>
+  </section>
+
+  <!-- Tab bar -->
+  <nav class="tabs" aria-label="Main">
+    <button class="tab tap" data-tab="today" aria-current="true"><span class="pill"><i data-i="activity"></i></span><em>Today</em></button>
+    <button class="tab tap" data-tab="plans" aria-current="false"><span class="pill"><i data-i="dumbbell"></i></span><em>Plans</em></button>
+    <button class="tab tap" data-tab="progress" aria-current="false"><span class="pill"><i data-i="chart-line"></i></span><em>Progress</em></button>
+    <button class="tab tap" data-tab="profile" aria-current="false"><span class="pill"><i data-i="user"></i></span><em>Profile</em></button>
+  </nav>
+
+  <!-- ───────── SHEETS ───────── -->
+  <div class="sheet" data-sheet="goal">
+    <h2>Daily move goal</h2>
+    <p class="sub">Active calories you aim to burn each day.</p>
+    <div class="goal-val"><strong data-goal-val>620</strong> kcal</div>
+    <input class="range no-drag" type="range" min="300" max="1200" step="10" value="620" data-goal-range aria-label="Move goal in kcal">
+    <div class="goal-hint"><span>Light</span><span>Very active</span></div>
+    <button class="btn dark tap" data-goal-save>Set goal</button>
+  </div>
+
+  <div class="sheet" data-sheet="quit">
+    <h2>End this workout?</h2>
+    <p class="sub">You’ve done <span data-quit-done>2</span> of 6 moves. We’ll save what you finished.</p>
+    <button class="btn danger tap" data-quit-yes>End workout</button>
+    <button class="btn light tap" data-close>Keep going</button>
+  </div>
+
+  <div class="sheet" data-sheet="share">
+    <h2>Share your workout</h2>
+    <div class="share-card">
+      <b>Upper body power</b>
+      <span>32 min · 284 kcal · day 13</span>
+      <svg class="rings sm" viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(-90 100 100)"><circle class="track" cx="100" cy="100" r="84" style="--c:var(--move)"/><circle class="arc full" cx="100" cy="100" r="84" style="--c:var(--move)"/><circle class="track" cx="100" cy="100" r="62" style="--c:var(--train)"/><circle class="arc full" cx="100" cy="100" r="62" style="--c:var(--train)"/><circle class="track" cx="100" cy="100" r="40" style="--c:var(--steps)"/><circle class="arc" style="--c:var(--steps);stroke-dashoffset:60" cx="100" cy="100" r="40"/></g></svg>
+    </div>
+    <div class="share-to">
+      <button class="tap" data-share-to="Stories"><span><i data-i="circle-play" data-s="22"></i></span>Stories</button>
+      <button class="tap" data-share-to="Messages"><span><i data-i="send" data-s="22"></i></span>Messages</button>
+      <button class="tap" data-share-to="Copy link"><span><i data-i="copy" data-s="22"></i></span>Copy link</button>
+    </div>
+  </div>
+
+</div></div></div></div>
+<script src="../kit/gsap.min.js"></script>
+<script src="../kit/icons.js"></script>
+<script src="../kit/phone.js" data-name="Stride"></script>
+<script src="app.js"></script>
+</body>
+</html>

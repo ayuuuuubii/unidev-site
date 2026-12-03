@@ -96,7 +96,7 @@ body:has(.studio) { background: #f3f2ef; }
 .foot-col ul { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 14px; font: 500 15px/1.2 var(--font-inter), system-ui, sans-serif; }
 .foot .foot-col a { color: var(--ink); transition: opacity 0.2s; }
 .foot .foot-col a:hover { opacity: 0.55; }
-.foot .foot-copy { grid-column: 1 / -1; margin-top: 8px; color: #8a8a86; font-size: 13px; }
+.foot .foot-copy { grid-column: 1 / -1; margin-top: 8px; color: #66665f; font-size: 13px; }
 
 @media (max-width: 1120px) {
   .hero-art { --k: 400; }
@@ -166,3 +166,4 @@ body:has(.studio) { background: #f3f2ef; }
   .studio .pc-cta { background: #fff; border-color: rgba(12, 12, 12, 0.14); color: var(--ink); }
   .studio .pc-cta-main, .studio .pc-cta-main:hover { background: var(--iris); color: #fff; }
 }
+.foot .foot-copy a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }

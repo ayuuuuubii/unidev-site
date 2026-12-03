@@ -277,7 +277,7 @@
 
   // ── Splash and sign in ──
   App.on("splash", function () {
-    gsap.timeline({ onComplete: function () { App.home("login"); } })
+    gsap.timeline({ onComplete: function () { App.home(new URLSearchParams(location.search).get("start") === "home" ? "home" : "login"); } })
       .from(".s-logo", { y: -30, opacity: 0, duration: 0.7 * D, ease: "expo.out" })
       .from(".s-burger", { y: -340, rotation: -20, duration: 0.9 * D, ease: "bounce.out" }, 0.25)
       .from(".s-line", { y: 14, opacity: 0, duration: 0.5 * D, ease: "power3.out" }, 0.9)

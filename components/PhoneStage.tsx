@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { appDesigns } from "@/lib/apps";
+import { appDesigns, type AppId } from "@/lib/apps";
 import { useCheckout } from "@/components/Checkout";
 import { APP_PRICE } from "@/lib/catalog";
 
 type OS = "ios" | "android";
 
-/** Three live app demos on one stage. One switch changes the platform of every phone at once. */
-export function PhoneStage({ prices }: { prices: Partial<Record<"bank" | "food" | "flight", string>> }) {
+/** The live app demos on one stage. One switch changes the platform of every phone at once. */
+export function PhoneStage({ prices }: { prices: Partial<Record<AppId, string>> }) {
   const [os, setOs] = useState<OS>("ios");
   const { buy } = useCheckout();
   const frames = useRef<(HTMLIFrameElement | null)[]>([]);
@@ -59,6 +59,7 @@ export function PhoneStage({ prices }: { prices: Partial<Record<"bank" | "food" 
                     frames.current[i] = el;
                   }}
                   src={`/apps/${a.id}/index.html?embed=1`}
+                  loading={i < 3 ? "eager" : "lazy"}
                   title={`${a.name}, ${a.kind.toLowerCase()} demo`}
                   onLoad={(e) => send(os, e.currentTarget)}
                 />

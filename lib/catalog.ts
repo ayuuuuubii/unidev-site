@@ -1,3 +1,5 @@
+import type { AppId } from "@/lib/apps";
+
 // Product catalog for uniDev: ready-made website templates sold as downloadable ZIP files.
 // Each product reads its checkout (Polar checkout link or Paddle price ID) from an env var, so sandbox and live
 // IDs can be swapped without touching code (see .env.example).
@@ -21,7 +23,10 @@ export type ZipName =
   | "saas-template.zip"
   | "fennec-app.zip"
   | "msnack-app.zip"
-  | "wayfare-app.zip";
+  | "wayfare-app.zip"
+  | "kora-app.zip"
+  | "stride-app.zip"
+  | "vela-app.zip";
 
 const env = (key: string) => process.env[key] || undefined;
 /**
@@ -89,18 +94,22 @@ export const bundles: Bundle[] = [
 ];
 
 /* ───────── Mobile app designs ─────────
-   Each app is sold on its own, all three come as "buy 2, get the 3rd free", and everything as one pack.
+   Each app is sold on its own, the first three come as "buy 2, get the 3rd free", and everything as one pack.
    The ZIPs are built by scripts/build-app-zips.mjs. */
 export const APP_PRICE = 79;
 
 const APP_ZIPS: ZipName[] = ["fennec-app.zip", "msnack-app.zip", "wayfare-app.zip"];
+const ALL_APP_ZIPS: ZipName[] = [...APP_ZIPS, "kora-app.zip", "stride-app.zip", "vela-app.zip"];
 const TPL_ZIPS: ZipName[] = ["portfolio-template.zip", "agency-template.zip", "saas-template.zip"];
 
 /** One product per app design, keyed by the app id in lib/apps.ts. */
-export const appProducts: Record<"bank" | "food" | "flight", { name: string; priceId?: string; files: ZipName[] }> = {
+export const appProducts: Record<AppId, { name: string; priceId?: string; files: ZipName[] }> = {
   bank: { name: "Fennec app design", priceId: checkout("APP_BANK"), files: ["fennec-app.zip"] },
   food: { name: "M Snack app design", priceId: checkout("APP_FOOD"), files: ["msnack-app.zip"] },
   flight: { name: "Wayfare app design", priceId: checkout("APP_FLIGHT"), files: ["wayfare-app.zip"] },
+  kora: { name: "Kora app design", priceId: checkout("APP_AI"), files: ["kora-app.zip"] },
+  stride: { name: "Stride app design", priceId: checkout("APP_FIT"), files: ["stride-app.zip"] },
+  vela: { name: "Vela app design", priceId: checkout("APP_SHOP"), files: ["vela-app.zip"] },
 };
 
 export type AppOffer = {
@@ -120,7 +129,7 @@ export const appOffers: AppOffer[] = [
   {
     id: "app-single",
     name: "One app design",
-    summary: "One finished mobile app design for iOS and Android: banking, food delivery or flight booking.",
+    summary: "One finished mobile app design for iOS and Android: banking, food, flights, AI chat, fitness or fashion.",
     price: APP_PRICE,
     includes: ["Every screen and sheet, iOS and Android", "The code of every screen (HTML, CSS, JS)", "Use it to build your own app", "Pay once, no subscription"],
     files: [],
@@ -131,17 +140,27 @@ export const appOffers: AppOffer[] = [
     summary: "All three app designs for the price of two: Fennec, M Snack and Wayfare.",
     price: APP_PRICE * 2,
     was: APP_PRICE * 3,
-    featured: true,
     includes: ["All 3 app designs, iOS and Android", "The code of every screen (HTML, CSS, JS)", "Use them to build your own apps", "Pay once, no subscription"],
     priceId: checkout("APPS_3FOR2"),
     files: APP_ZIPS,
   },
   {
+    id: "app-all6",
+    name: "All 6 app designs",
+    summary: "Every app design for half price: Fennec, M Snack, Wayfare, Kora, Stride and Vela.",
+    price: APP_PRICE * 3,
+    was: APP_PRICE * 6,
+    featured: true,
+    includes: ["All 6 app designs, iOS and Android", "The code of every screen (HTML, CSS, JS)", "Use them to build your own apps", "Pay once, no subscription"],
+    priceId: checkout("APPS_ALL6"),
+    files: ALL_APP_ZIPS,
+  },
+  {
     id: "app-everything",
     name: "Apps and templates",
-    summary: "Everything uniDev makes: the three app designs and all the website templates.",
+    summary: "Fennec, M Snack and Wayfare plus all the website templates, in one pack.",
     price: 279,
-    includes: ["All 3 app designs", "All website templates as ZIP files", "New templates released for 1 year", "Use in your own projects"],
+    includes: ["Fennec, M Snack and Wayfare app designs", "All website templates as ZIP files", "New templates released for 1 year", "Use in your own projects"],
     priceId: checkout("EVERYTHING"),
     files: [...APP_ZIPS, ...TPL_ZIPS],
   },

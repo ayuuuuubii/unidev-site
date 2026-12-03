@@ -17,6 +17,9 @@ const APPS = [
   { dir: "bank", zip: "fennec-app.zip", name: "Fennec", kind: "banking app", about: "home, cards you can flip and freeze, send money with a slide to confirm, PIN reveal and spending by week and category" },
   { dir: "food", zip: "msnack-app.zip", name: "M Snack", kind: "food delivery app", about: "phone sign-in with a code, a menu with sizes and search, cart, checkout and a rider tracked on the map" },
   { dir: "flight", zip: "wayfare-app.zip", name: "Wayfare", kind: "flight booking app", about: "airport search, a date range calendar, results with sort and filter, a seat map and a boarding pass" },
+  { dir: "kora", zip: "kora-app.zip", name: "Kora", kind: "AI assistant app", about: "a chat with streaming answers, a voice mode, an image studio, a prompt library, history and profile" },
+  { dir: "stride", zip: "stride-app.zip", name: "Stride", kind: "fitness app", about: "activity rings, training plans, a guided workout player with timer and rest, progress charts and profile" },
+  { dir: "vela", zip: "vela-app.zip", name: "Vela", kind: "fashion shop app", about: "a home edit, a shop with filters, product pages with colour swatches and sizes, a bag, checkout and order tracking" },
 ];
 
 const readme = (a) => `# ${a.name}: ${a.kind} design by uniDev

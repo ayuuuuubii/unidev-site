@@ -9,6 +9,9 @@ export const ZIP_FILES = [
   "fennec-app.zip",
   "msnack-app.zip",
   "wayfare-app.zip",
+  "kora-app.zip",
+  "stride-app.zip",
+  "vela-app.zip",
 ] as const satisfies readonly ZipName[];
 export type ZipFile = (typeof ZIP_FILES)[number];
 
@@ -51,4 +54,7 @@ export const FILE_LABEL: Record<ZipFile, string> = {
   "fennec-app.zip": "Fennec banking app design",
   "msnack-app.zip": "M Snack food delivery app design",
   "wayfare-app.zip": "Wayfare flight booking app design",
+  "kora-app.zip": "Kora AI assistant app design",
+  "stride-app.zip": "Stride fitness app design",
+  "vela-app.zip": "Vela fashion shop app design",
 };
