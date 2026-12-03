@@ -804,3 +804,17 @@ span.mk-phone, span.mk-phone-screen { display: block; }
 .mk-formats { display: flex; flex-wrap: wrap; gap: 6px; }
 .mk-formats span { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border: 1.5px solid var(--mk-ink); border-radius: 999px; font-size: 13px; background: #fff; }
 .mk-formats svg { width: 13px; height: 13px; }
+
+/* Product gallery in 3D: live phones for mobile products, a tilting preview for web products */
+.mk-gallery-3d { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; }
+.mk-gallery-3d .mk-stage3d-canvas { position: absolute; inset: 0; cursor: grab; }
+.mk-gallery-main.is-3d .mk-gallery-3d { opacity: 1; }
+.mk-gallery-main.is-3d .mk-gallery-phones { opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+.mk-tilt { position: absolute; inset: 0; display: grid; place-items: center; perspective: 1400px; }
+.mk-tilt-card {
+  width: 86%; border-radius: 12px; overflow: hidden; box-shadow: var(--mk-shadow-3), 0 40px 80px -30px rgba(20, 16, 40, .45);
+  transform: rotateX(var(--rx, 6deg)) rotateY(var(--ry, -8deg)); transform-style: preserve-3d;
+  transition: transform .5s cubic-bezier(.2, .8, .2, 1);
+}
+.mk-gallery-main.is-web .mk-tilt-card img { position: static; inset: auto; width: 100%; height: auto; border-radius: 0; box-shadow: none; display: block; }
+@media (prefers-reduced-motion: reduce) { .mk-tilt-card { transition: none; } }

@@ -131,19 +131,23 @@ function useScreens(urls: string[]) {
   return textures;
 }
 
-function Rig({ apps, progress, still }: { apps: StageApp[]; progress: RefObject<number>; still: boolean }) {
+function Rig({ apps, progress, still, pick, fill }: { apps: StageApp[]; progress: RefObject<number>; still: boolean; pick?: RefObject<number>; fill?: boolean }) {
   const group = useRef<THREE.Group>(null);
   const left = useScreens(apps[0].screens);
   const mid = useScreens(apps[1].screens);
   const right = useScreens(apps[2].screens);
   const idx = [useRef(0), useRef(0), useRef(0)];
   const clock = useRef(0);
+  const picked = useRef(-1);
   const { viewport } = useThree();
-  const scale = Math.min(1, viewport.width / 3.6);
+  // Home band: sized to the width. Product gallery (fill): as large as the box allows, by width and height.
+  const scale = fill ? Math.min(viewport.width / 2.9, viewport.height / 1.95) : Math.min(1, viewport.width / 3.6);
 
   useFrame((state, dt) => {
     const g = group.current;
     if (!g) return;
+    // A chosen screen (a thumbnail on the product page) jumps all three phones to it, then they carry on cycling.
+    if (pick && pick.current !== picked.current) { picked.current = pick.current; clock.current = pick.current * 3.6; }
     clock.current += dt;
     // Each phone steps to its next screen, staggered, every few seconds.
     idx.forEach((r, n) => { r.current = Math.floor((clock.current + n * 1.3) / 3.6); });
@@ -173,7 +177,7 @@ function Ready({ onReady }: { onReady: () => void }) {
   return null;
 }
 
-export default function StageCanvas({ apps, progress, onReady }: { apps: StageApp[]; progress: RefObject<number>; onReady: () => void }) {
+export default function StageCanvas({ apps, progress, onReady, pick, fill }: { apps: StageApp[]; progress: RefObject<number>; onReady: () => void; pick?: RefObject<number>; fill?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
   const [still, setStill] = useState(false);
@@ -199,7 +203,7 @@ export default function StageCanvas({ apps, progress, onReady }: { apps: StageAp
           <Lightformer form="ring" intensity={1.2} position={[0, 0, -4]} scale={3} />
         </Environment>
         <Suspense fallback={null}>
-          <Rig apps={apps} progress={progress} still={still} />
+          <Rig apps={apps} progress={progress} still={still} pick={pick} fill={fill} />
           <Ready onReady={onReady} />
         </Suspense>
       </Canvas>
