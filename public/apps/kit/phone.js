@@ -52,12 +52,15 @@
   setClock();
 
   // Desktop controls
+  // "Get this design" goes straight to this design's product page, where it is bought.
+  var slug = me && me.dataset.product;
+  var buyHref = slug ? "/product/" + encodeURIComponent(slug) : "/#apps";
   var ctl = document.createElement("div");
   ctl.className = "ctl";
   ctl.innerHTML =
     '<a href="/">uniDev</a><div class="seg" role="group" aria-label="Platform">' +
     '<button type="button" data-os="ios">iOS</button><button type="button" data-os="android">Android</button></div>' +
-    '<a class="buy" href="/#apps">Get this design</a>';
+    '<a class="buy" target="_top" href="' + buyHref + '">Get this design</a>';
   document.body.appendChild(ctl);
   function paintSeg() {
     ctl.querySelectorAll("[data-os]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.os === os)); });
