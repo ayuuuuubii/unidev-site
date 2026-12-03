@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Puck, type Config, type Data } from "@puckeditor/core";
 import "@puckeditor/core/puck.css";
 import { blocks, type BlockMeta } from "@/lib/blocks";
 import { saveBlocks } from "@/app/admin/pages/actions";
+import { MarketProviders } from "@/components/market/Providers";
 
 /**
  * The drag-and-drop page editor. Blocks on the left, the page in the middle (a live preview with the site's styles),
@@ -13,6 +14,9 @@ import { saveBlocks } from "@/app/admin/pages/actions";
  */
 export function PageEditor({ slug, title, data, meta, fontClass, liveHref }: { slug: string; title: string; data: Data; meta: BlockMeta; fontClass: string; liveHref: string }) {
   const [note, setNote] = useState("");
+  // The editor only runs in the browser (it makes random ids and reads the window), so mount it after hydration.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const config = useMemo<Config>(() => ({
     ...(blocks as unknown as Config),
     root: {
@@ -29,8 +33,11 @@ export function PageEditor({ slug, title, data, meta, fontClass, liveHref }: { s
     setNote(r.message);
   };
 
+  if (!ready) return <div className="ad-editor" aria-busy="true" />;
   return (
     <div className="ad-editor">
+      {/* Product cards inside blocks use the cart and wishlist context, as on the site. */}
+      <MarketProviders>
       <Puck
         config={config}
         data={data}
@@ -49,6 +56,7 @@ export function PageEditor({ slug, title, data, meta, fontClass, liveHref }: { s
           ),
         }}
       />
+      </MarketProviders>
     </div>
   );
 }
