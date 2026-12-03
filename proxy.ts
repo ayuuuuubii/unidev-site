@@ -18,7 +18,7 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  if (!data.user && (path.startsWith("/account") || path.startsWith("/checkout"))) {
+  if (!data.user && (path.startsWith("/account") || path.startsWith("/checkout") || path.startsWith("/oauth") || path.startsWith("/admin"))) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = `?next=${encodeURIComponent(request.nextUrl.pathname + request.nextUrl.search)}`;
@@ -28,5 +28,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/account/:path*", "/login", "/register", "/forgot-password", "/reset-password", "/checkout/:path*", "/cart", "/auth/:path*"],
+  matcher: ["/account/:path*", "/admin/:path*", "/admin", "/oauth/:path*", "/login", "/register", "/forgot-password", "/reset-password", "/checkout/:path*", "/cart", "/auth/:path*"],
 };

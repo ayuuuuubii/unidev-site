@@ -51,3 +51,7 @@ next-env.d.ts
 
 # design checker output
 .taste-skill/
+
+# agent skills (local tooling, not part of the site)
+/.agents/
+skills-lock.json

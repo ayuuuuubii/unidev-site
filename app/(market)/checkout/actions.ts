@@ -3,6 +3,8 @@
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import type { models } from "@polar-sh/sdk/2026-10";
 import { polar, polarConfigured, siteUrl } from "@/lib/polar";
+import { sendPurchaseEmail } from "@/lib/orders";
+import { hasAdmin } from "@/lib/supabase/admin";
 
 export type CheckoutResult = { ok: true; redirect: string } | { ok: false; error: string };
 
@@ -47,7 +49,11 @@ export async function startCheckout(_: CheckoutResult | null, form: FormData): P
     return { ok: false, error: "We could not create your order. Please try again." };
   }
 
-  if (order.status === "free") return { ok: true, redirect: `/checkout/success?order=${order.order_id}` };
+  if (order.status === "free") {
+    // Paid orders get their email from the Polar webhook; a free order is granted here, so send it here.
+    if (hasAdmin()) await sendPurchaseEmail(order.order_id).catch((e) => console.error("Free order email failed", e));
+    return { ok: true, redirect: `/checkout/success?order=${order.order_id}` };
+  }
 
   if (!polarConfigured()) {
     console.error("Checkout is not configured: POLAR_ACCESS_TOKEN or POLAR_ORDER_PRODUCT_ID is missing");

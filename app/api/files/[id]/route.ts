@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
-import { signFile } from "@/lib/files";
+import { zipLink } from "@/lib/files";
 
 // /api/files/<productId>            → the product ZIP (through a ten-minute signed link)
 // /api/files/<productId>?kind=figma → the product's Figma file
@@ -22,5 +22,5 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     return NextResponse.redirect(file.figma_url, 303);
   }
   if (!file.zip_storage_key) return new NextResponse("This file is being prepared. Please open a support ticket.", { status: 404 });
-  return NextResponse.redirect(new URL(signFile(file.zip_storage_key), req.nextUrl.origin), 303);
+  return NextResponse.redirect(new URL(await zipLink(file.zip_storage_key), req.nextUrl.origin), 303);
 }

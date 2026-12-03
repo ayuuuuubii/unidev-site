@@ -23,3 +23,21 @@ export function verifyFile(file: string, e: string | null, s: string | null) {
   const got = Buffer.from(s, "hex");
   return got.length === want.length && timingSafeEqual(got, want);
 }
+
+/*
+ * ZIPs uploaded from the admin live in the private "products" storage bucket; their key reads "storage:<path>".
+ * Older ZIPs ship with the site in ./private/zips and use their bare file name.
+ */
+export const STORAGE_PREFIX = "storage:";
+export const isStorageKey = (key: string) => key.startsWith(STORAGE_PREFIX) && /^storage:[a-z0-9/_.-]+\.zip$/i.test(key);
+
+/** A ten-minute download link for a product ZIP, whichever place it lives in. Relative for local files. */
+export async function zipLink(key: string) {
+  if (isStorageKey(key)) {
+    const { supabaseAdmin } = await import("@/lib/supabase/admin");
+    const { data, error } = await supabaseAdmin().storage.from("products").createSignedUrl(key.slice(STORAGE_PREFIX.length), 600, { download: true });
+    if (error || !data) throw new Error("Could not sign the download link");
+    return data.signedUrl;
+  }
+  return signFile(key);
+}

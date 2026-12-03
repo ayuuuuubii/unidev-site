@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { Download, FileText, Heart, LayoutGrid, LifeBuoy, LogOut, Package, Receipt, Settings } from "lucide-react";
+import { Download, FileText, Heart, LayoutGrid, LifeBuoy, LogOut, Package, Receipt, Settings, Sparkles } from "lucide-react";
 import { FigmaIcon } from "@/components/market/FigmaIcon";
 
 const LINKS = [
@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/account/purchases", label: "My Purchases", icon: Package },
   { href: "/account/downloads", label: "My Downloads", icon: Download },
   { href: "/account/figma", label: "Figma Resources", icon: FigmaIcon },
+  { href: "/account/claude", label: "Connect Claude", icon: Sparkles },
   { href: "/account/orders", label: "Order History", icon: Receipt },
   { href: "/account/invoices", label: "Invoices", icon: FileText },
   { href: "/account/wishlist", label: "Wishlist", icon: Heart },

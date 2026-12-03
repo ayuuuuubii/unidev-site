@@ -1,5 +1,5 @@
 // Captures the product preview images in public/previews/<slug>/ from the live demos in public/.
-// Mobile apps: four screens each at phone size (cover + 3 gallery shots). Web templates and dashboards: desktop and
+// Mobile apps: four screens each at phone size, 3x (1170px wide) so they stay sharp in the 3D stage and on Retina (cover + 3 gallery shots). Web templates and dashboards: desktop and
 // phone views. Run after changing a demo:  node scripts/capture-previews.mjs [slug ...]
 // Needs playwright-core (dev dependency) and a Chromium installed by Playwright.
 
@@ -52,20 +52,20 @@ const only = process.argv.slice(2);
 const want = (slug) => only.length === 0 || only.includes(slug);
 const save = async (png, slug, name, width) => {
   await mkdir(join(pub, "previews", slug), { recursive: true });
-  await sharp(png).resize({ width, withoutEnlargement: true }).webp({ quality: 82 }).toFile(join(pub, "previews", slug, `${name}.webp`));
+  await sharp(png).resize({ width, withoutEnlargement: true }).webp({ quality: 86 }).toFile(join(pub, "previews", slug, `${name}.webp`));
 };
 
 const browser = await chromium.launch();
 try {
   for (const [slug, app] of Object.entries(MOBILE)) {
     if (!want(slug)) continue;
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, reducedMotion: "reduce" });
     await page.goto(`${base}/apps/${app.dir}/index.html?embed=1&start=home`, { waitUntil: "networkidle" });
     await page.waitForTimeout(1500);
     for (const [i, screen] of app.screens.entries()) {
       await page.evaluate((s) => window.App && window.App.go(s, undefined, { replace: true }), screen);
       await page.waitForTimeout(1300);
-      await save(await page.screenshot(), slug, i === 0 ? "cover" : String(i), 780);
+      await save(await page.screenshot(), slug, i === 0 ? "cover" : String(i), 1170);
     }
     await page.close();
     console.log(`captured ${slug}`);
@@ -75,23 +75,23 @@ try {
     if (!want(slug)) continue;
     // ?shot=1 hides the live-demo banner. Dashboards are shot view by view, pages section by section.
     const { url, views } = typeof entry === "string" ? { url: entry, views: null } : entry;
-    const desk = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+    const desk = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
     const res = await desk.goto(base + url + "?shot=1" + (views ? views[0] : ""), { waitUntil: "networkidle" });
     if (!res || !res.ok()) { console.log(`skipped ${slug} (no demo yet)`); await desk.close(); continue; }
     await desk.waitForTimeout(1200);
-    await save(await desk.screenshot(), slug, "cover", 1440);
+    await save(await desk.screenshot(), slug, "cover", 2400);
     if (views) {
       for (const [i, v] of views.slice(1).entries()) {
         await desk.goto(base + url + "?shot=1" + v, { waitUntil: "networkidle" });
         await desk.waitForTimeout(1200);
-        await save(await desk.screenshot(), slug, String(i + 1), 1440);
+        await save(await desk.screenshot(), slug, String(i + 1), 2400);
       }
     } else {
       const h = await desk.evaluate(() => document.documentElement.scrollHeight);
       for (const [i, f] of [0.33, 0.62].entries()) {
         await desk.evaluate((y) => window.scrollTo(0, y), Math.max(0, Math.round(h * f) - 200));
         await desk.waitForTimeout(900);
-        await save(await desk.screenshot(), slug, String(i + 1), 1440);
+        await save(await desk.screenshot(), slug, String(i + 1), 2400);
       }
     }
     await desk.close();

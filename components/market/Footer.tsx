@@ -2,12 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { LEGAL } from "@/lib/legal";
 
-export function Footer({ categories }: { categories: { slug: string; name: string }[] }) {
+export function Footer({ categories, title, note }: { categories: { slug: string; name: string }[]; title: string; note: string }) {
   return (
     <footer className="mk-foot">
       <div className="mk-wrap">
         <div className="mk-foot-cta">
-          <h2>Start with something finished.</h2>
+          <h2>{title}</h2>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <Link className="mk-btn mk-btn-lime mk-btn-lg" href="/templates">Explore templates</Link>
             <Link className="mk-btn mk-btn-white mk-btn-lg" href="/freebies">Explore freebies</Link>
@@ -16,7 +16,7 @@ export function Footer({ categories }: { categories: { slug: string; name: strin
         <div className="mk-foot-grid">
           <div className="mk-foot-brand">
             <Image src="/unidev-logo-light.png" alt="unidev.online" width={640} height={189} />
-            <p>Website templates, dashboards and mobile app designs for creators, developers and businesses. Pay once, download any time from your account.</p>
+            <p>{note}</p>
           </div>
           <nav aria-label="Categories">
             <h3>Categories</h3>

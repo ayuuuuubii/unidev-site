@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/download": ["./private/zips/**/*"],
     "/api/files/zip": ["./private/zips/**/*"],
+    "/api/mcp": ["./private/zips/**/*"],
   },
   // Pages from the previous site that now live elsewhere.
   async redirects() {
