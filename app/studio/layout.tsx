@@ -81,7 +81,7 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
               <Link href="/refunds">Refunds</Link>
             </nav>
           </div>
-          <p className="st-foot-note">uniDev never bills for AI usage: you pay your AI provider directly.</p>
+          <p className="st-foot-note">App images are included in your plan. For app and code generations you pay your AI provider directly.</p>
         </footer>
       </StudioMotion>
     </div>
