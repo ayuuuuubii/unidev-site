@@ -1,11 +1,10 @@
 // Rebuilds the template ZIPs and refreshes the "unidev" folder next to the site folder:
 //   ../unidev/zips/            the ZIP files customers receive
-//   ../unidev/appeal-text.md   the Paddle appeal text (from docs/appeal.md)
 //   ../unidev/README.md        an index of what is inside, generated here
 //   ./private/zips/            the copy the website serves through signed download links (commit it)
 // Run it after adding or changing a template or an app design:  npm run sync   (or: node scripts/sync-unidev.mjs)
 
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,7 +28,6 @@ for (const f of readdirSync(join(target, "zips"))) rmSync(join(target, "zips", f
 const zips = readdirSync(priv).filter((f) => f.endsWith(".zip")).sort();
 for (const z of zips) cpSync(join(priv, z), join(target, "zips", z));
 
-if (existsSync(join(root, "docs", "appeal.md"))) cpSync(join(root, "docs", "appeal.md"), join(target, "appeal-text.md"));
 
 const size = (f) => `${(statSync(join(target, "zips", f)).size / 1024).toFixed(1)} KB`;
 const readme = `# uniDev folder
@@ -43,12 +41,8 @@ ${zips.map((z) => `- ${z} (${size(z)})`).join("\n")}
 
 Checkout runs on Polar: each product there carries its ZIP as a file download, which the buyer gets right after
 paying and in the receipt email. If you change a template or an app design, upload the new ZIP from here to that
-product in Polar (Products, then the product's file download). The site keeps its own copy in private/zips for the
-Paddle fallback; commit and push after a sync so that copy stays current.
-
-## appeal-text.md
-
-The text for the Paddle appeal form.
+product in Polar (Products, then the product's file download). The site keeps its own copy in private/zips for signed
+download links; commit and push after a sync so that copy stays current.
 
 ## Where things live
 

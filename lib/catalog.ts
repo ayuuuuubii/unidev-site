@@ -1,8 +1,8 @@
 import type { AppId } from "@/lib/apps";
 
 // Product catalog for uniDev: ready-made website templates sold as downloadable ZIP files.
-// Each product reads its checkout (Polar checkout link or Paddle price ID) from an env var, so sandbox and live
-// IDs can be swapped without touching code (see .env.example).
+// Each product reads its Polar checkout link from an env var, so links can be swapped without touching code
+// (see .env.example).
 
 export type Product = {
   id: string;
@@ -29,12 +29,8 @@ export type ZipName =
   | "vela-app.zip";
 
 const env = (key: string) => process.env[key] || undefined;
-/**
- * What a Buy button opens: the product's Polar checkout link (NEXT_PUBLIC_POLAR_URL_<KEY>) when the site runs on
- * Polar, otherwise its Paddle price ID (NEXT_PUBLIC_PADDLE_PRICE_<KEY>). Components pass it to useCheckout().buy.
- */
-const checkout = (key: string) =>
-  (process.env.NEXT_PUBLIC_POLAR === "1" ? env(`NEXT_PUBLIC_POLAR_URL_${key}`) : undefined) ?? env(`NEXT_PUBLIC_PADDLE_PRICE_${key}`);
+/** What a Buy button opens: the product's Polar checkout link (NEXT_PUBLIC_POLAR_URL_<KEY>). */
+const checkout = (key: string) => env(`NEXT_PUBLIC_POLAR_URL_${key}`);
 
 export const templates: Product[] = [
   {

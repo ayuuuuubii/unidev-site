@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { appOffers, appProducts, bundles, templates, type ZipName } from "@/lib/catalog";
+import type { ZipName } from "@/lib/catalog";
 
 /** Files a customer can download. The ZIPs live in ./private/zips (never in /public). */
 export const ZIP_FILES = [
@@ -33,18 +33,6 @@ export function verifyDownload(file: string, expires: string | null, signature: 
   const expected = Buffer.from(sign(file, Number(expires), secret), "hex");
   const given = Buffer.from(signature, "hex");
   return given.length === expected.length && timingSafeEqual(given, expected);
-}
-
-/** Which ZIP files a set of purchased Paddle price IDs entitles the buyer to. */
-export function filesForPrices(priceIds: string[]): { files: ZipFile[]; unmatched: string[] } {
-  const files = new Set<ZipFile>();
-  const unmatched: string[] = [];
-  for (const id of priceIds) {
-    const product = [...templates, ...bundles, ...appOffers, ...Object.values(appProducts)].find((p) => p.priceId === id);
-    if (product) product.files.forEach((f) => files.add(f));
-    else unmatched.push(id);
-  }
-  return { files: [...files], unmatched };
 }
 
 export const FILE_LABEL: Record<ZipFile, string> = {
