@@ -14,7 +14,7 @@ export function Footer({ categories, title, note }: { categories: { slug: string
         </div>
         <div className="mk-foot-grid">
           <div className="mk-foot-brand">
-            <Image src="/unidev-logo-light.png" alt="unidev.online" width={640} height={189} />
+            <span><Image src="/home/logo.png" alt="" width={56} height={56} />uniDev Studio</span>
             <p>{note}</p>
           </div>
           <nav aria-label="uniDev">

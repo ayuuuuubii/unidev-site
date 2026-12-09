@@ -4,6 +4,7 @@ import { MarketProviders } from "@/components/market/Providers";
 import { getCategories, getProducts } from "@/lib/market";
 import { getSettings, themeCss } from "@/lib/site";
 import "../market.css";
+import "@/components/market/theme.css";
 
 export default async function MarketLayout({ children }: { children: React.ReactNode }) {
   const [categories, products, { theme, texts }] = await Promise.all([getCategories(), getProducts(), getSettings()]);

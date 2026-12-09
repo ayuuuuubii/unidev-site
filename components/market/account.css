@@ -1,15 +1,4 @@
-/* The customer account in the home page's palette (deep green, mint, tangerine). Scoped to the account pages: the
-   palette variables are remapped inside .mk-acct, so every account page and component follows without edits. */
-.mk:has(.mk-acct) { background: linear-gradient(170deg, #e3f4ec 0%, #f0f9f4 40%, #fbf3ea 100%); }
-
-.mk-acct {
-  --mk-violet: #0e7c61; --mk-violet-soft: #e3f4ec;
-  --mk-soft: #eef7f2; --mk-line: #dcebe3; --mk-line-2: #cfe4d9;
-  --mk-ink: #0F2A22; --mk-ink-2: #2C4A3F; --mk-ink-3: #5f7a6d;
-  --mk-lime: #5DC8A0; --mk-lime-2: #4fb892; --mk-lime-ink: #05301f;
-  color: var(--mk-ink);
-}
-
+/* The customer account: side menu, cards, tables. The palette and buttons come from theme.css. */
 /* Side menu: a white card; the current page is deep green. */
 .mk-acct .mk-acct-nav { background: rgba(255, 255, 255, 0.85); border: 1px solid var(--mk-line); border-radius: 24px; padding: 12px; box-shadow: 0 24px 50px -38px rgba(6, 40, 30, 0.45); }
 .mk-acct .mk-acct-user { border-bottom-color: var(--mk-line); }
@@ -33,26 +22,4 @@
 .mk-acct .mk-empty { border-radius: 24px; border-color: var(--mk-line-2); background: rgba(255, 255, 255, 0.6); }
 .mk-acct .mk-alert { border-radius: 14px; }
 .mk-acct .mk-claude-cta { background: var(--mk-violet-soft); }
-.mk-acct .mk-input, .mk-acct .mk-select, .mk-acct .mk-textarea { border-radius: 14px; border-color: var(--mk-line-2); }
-.mk-acct .mk-input:focus, .mk-acct .mk-select:focus, .mk-acct .mk-textarea:focus { border-color: #0e7c61; box-shadow: 0 0 0 4px rgba(14, 124, 97, 0.14); }
-.mk-acct .mk-link { color: #0e7c61; }
 
-/* Buttons: plain pills instead of the store's ring, offset shadow, sweep and skew. */
-.mk-acct .mk-btn.mk-btn {
-  --b-off: 0px; --b-bg: #0F2A22; --b-fg: #fff; --b-line: #0F2A22; --b-ring: #0F2A22; --b-press-bg: #0F2A22; --b-press-fg: #fff;
-  margin: 0; outline: 0; box-shadow: none; border: 1.5px solid var(--b-ring); border-radius: 999px;
-  font: 700 15px/1 var(--mk-text); letter-spacing: 0; text-transform: none; font-variation-settings: normal;
-}
-.mk-acct .mk-btn.mk-btn::before { display: none; }
-.mk-acct .mk-btn.mk-btn:hover { transform: translateY(-1px); box-shadow: 0 14px 24px -16px rgba(6, 40, 30, 0.6); }
-.mk-acct .mk-btn.mk-btn:active { transform: scale(0.98); box-shadow: none; }
-.mk-acct .mk-btn.mk-btn:hover .mk-btn-text, .mk-acct .mk-btn.mk-btn:hover > svg { transform: none; }
-.mk-acct .mk-btn.mk-btn:focus-visible { outline: 2px solid #0e7c61; outline-offset: 3px; }
-.mk-acct .mk-btn.mk-btn-ink:hover { --b-bg: #17402f; --b-ring: #17402f; }
-.mk-acct .mk-btn.mk-btn-line, .mk-acct .mk-btn.mk-btn-white { --b-bg: #fff; --b-fg: #0F2A22; --b-ring: var(--mk-line-2); --b-press-bg: #fff; --b-press-fg: #0F2A22; }
-.mk-acct .mk-btn.mk-btn-line:hover, .mk-acct .mk-btn.mk-btn-white:hover { --b-ring: #0F2A22; }
-.mk-acct .mk-btn.mk-btn-lime { --b-bg: #FF7A1A; --b-fg: #2B1400; --b-ring: #FF7A1A; --b-press-bg: #FF7A1A; --b-press-fg: #2B1400; }
-.mk-acct .mk-btn.mk-btn-lime:hover { --b-bg: #FF8F3D; --b-ring: #FF8F3D; }
-.mk-acct .mk-btn.mk-btn-ghost { border: 0; background: none; color: var(--mk-ink-2); }
-.mk-acct .mk-btn.mk-btn-ghost:hover { box-shadow: none; transform: none; color: var(--mk-ink); }
-.mk-acct .mk-btn-block { width: 100%; }

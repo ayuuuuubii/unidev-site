@@ -72,8 +72,9 @@ function HeaderView({ categories, path }: { categories: Cat[]; path: string | nu
   return (
     <header className={`mk-head${scrolled ? " is-scrolled" : ""}`}>
       <div className="mk-wrap mk-head-in">
-        <Link className="mk-logo" href="/" aria-label="unidev.online home">
-          <Image src="/unidev-logo.png" alt="unidev.online" width={640} height={189} priority />
+        <Link className="mk-logo" href="/" aria-label="uniDev Studio home">
+          <Image src="/home/logo.png" alt="" width={52} height={52} priority />
+          uniDev Studio
         </Link>
 
         <nav className="mk-nav" aria-label="Primary">
@@ -100,7 +101,8 @@ function HeaderView({ categories, path }: { categories: Cat[]; path: string | nu
           <div className="mk-sheet-panel">
             <div className="mk-sheet-top">
               <Link className="mk-logo" href="/">
-                <Image src="/unidev-logo.png" alt="unidev.online" width={640} height={189} />
+                <Image src="/home/logo.png" alt="" width={52} height={52} />
+                uniDev Studio
               </Link>
               <button type="button" className="mk-icon-btn" aria-label="Close menu" onClick={() => setSheet(false)}>
                 <X aria-hidden="true" />
