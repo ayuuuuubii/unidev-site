@@ -51,6 +51,12 @@ export const HERO = {
     "Design “Second Row”, an app to buy and sell pre-owned designer clothing in Morocco and France",
     "Design a booking app for a dental clinic, accessible to WCAG AA",
   ],
+  /** The model picker inside the prompt box. ids are used by PromptHero. */
+  models: [
+    { id: "claude", label: "Claude", note: "Anthropic API key" },
+    { id: "claude-code", label: "Claude Code", note: "Your subscription" },
+    { id: "codex", label: "Codex", note: "OpenAI account" },
+  ],
   /** Chips under the prompt box. icon: phone | landing | dashboard | motion | three */
   kinds: [
     { label: "Mobile app", live: true, icon: "phone" },
@@ -87,12 +93,14 @@ export const GALLERY = {
   title: "Made in uniStudio",
   lead: "Real results from the studio’s first tests. One line in, a full app design out.",
   items: [
-    { title: "Plant care", kind: "Mobile app", brief: "Design a mobile app for people who keep killing their houseplants.", src: "/studio/made/plants-today.webp", alt: "Plant care app, Today screen: three plants to check, each with a Check button" },
-    { title: "Habit tracker", kind: "Mobile app + React Native", brief: "Design a habit tracker app and give me the React Native code.", src: "/studio/made/habit-today.webp", alt: "Habit tracker, Today screen: a week strip and four habits with stitch rings" },
-    { title: "Second Row", kind: "Mobile app", brief: "Design “Second Row”, pre-owned designer clothing in Morocco and France.", src: "/studio/made/resale-welcome.webp", alt: "Second Row resale app, welcome screen in deep green and cream with a price tag" },
-    { title: "Habit tracker", kind: "Progress screen", brief: "Design a habit tracker app and give me the React Native code.", src: "/studio/made/habit-progress.webp", alt: "Habit tracker, Progress screen: a month of crosses and circles per habit" },
-    { title: "Plant care", kind: "Welcome screen", brief: "Design a mobile app for people who keep killing their houseplants.", src: "/studio/made/plants-welcome.webp", alt: "Plant care app, first screen with three potted plants and a soil line" },
-    { title: "Plant care", kind: "Android version", brief: "The same Today screen, opened with the Android switch.", src: "/studio/made/plants-today-android.webp", alt: "Plant care app, Today screen on Android" },
+    { title: "Mizan", kind: "Household finance app", brief: "Help a household in Morocco track expenses and save for a trip.", src: "/studio/made/mizan.webp", alt: "Mizan household budget with the available balance in dirhams", href: "/studio/mizan/index.html" },
+    { title: "Second Row", kind: "Luxury resale marketplace", brief: "Find a pre-owned designer piece from a wardrobe in Morocco or France.", src: "/studio/made/second-row.webp", alt: "Second Row winter collection with an olive trench coat", href: "/studio/second-row/index.html" },
+    { title: "Fennec", kind: "Banking app", brief: "Design a calm banking app where I can flip, freeze and set limits on my cards.", src: "/previews/fennec-banking-app/cover.webp", alt: "Fennec banking app, home screen: total balance, a blue debit card and December spending" },
+    { title: "Kora", kind: "AI assistant app", brief: "Design an AI assistant app with streaming answers, voice mode and an image studio.", src: "/previews/kora-ai-assistant-app/cover.webp", alt: "Kora AI assistant app on a dark screen: greeting and four prompt cards" },
+    { title: "Vela", kind: "Fashion shop app", brief: "Design a fashion shop app with colour swatches, a bag and live order tracking.", src: "/previews/vela-fashion-shop-app/cover.webp", alt: "Vela fashion shop app, home screen: a winter coats edit and clothing categories" },
+    { title: "Stride", kind: "Fitness app", brief: "Design a fitness app with activity rings, training plans and a guided workout player.", src: "/previews/stride-fitness-app/cover.webp", alt: "Stride fitness app, today screen: activity rings, an upper body workout and a 12-day streak" },
+    { title: "M Snack", kind: "Food delivery app", brief: "Design a food delivery app for a Casablanca snack shop, with tacos, pizzas and burgers priced in dirhams.", src: "/previews/m-snack-food-delivery-app/cover.webp", alt: "M Snack food delivery app, home screen: delivery address, search and a large tacos offer" },
+    { title: "Wayfare", kind: "Flight booking app", brief: "Design a flight booking app with a seat map, filters and a boarding pass.", src: "/previews/wayfare-flight-booking-app/cover.webp", alt: "Wayfare flight booking app, search screen: Casablanca to Lisbon, round trip in December" },
   ],
 };
 
@@ -115,15 +123,15 @@ export const PHONES = {
 /** Prices in US dollars. yearly = the full year's price; the page shows yearly / 12 per month. */
 export const PRICING = {
   title: "Simple pricing",
-  lead: "Start free. Pro gives you 120 generations a month, Max has no limit.",
+  lead: "Start free. Pro gives you 120 generations and 300 images a month. Max has no generation limit and 1,000 images.",
   yearlyBadge: "-17%",
-  fine: "You always pay your AI provider directly. uniDev never bills for AI usage.",
+  fine: "Images are included in your plan and reset each month. For app and code generations you pay your AI provider directly.",
   free: {
     name: "Free",
     for: "Try the studio on a real app idea.",
     cta: "Start free",
     href: "#prompt",
-    features: ["2 generations to try the studio", "Phone preview on iOS and Android", "Landing page for your app", "Design spec and React Native code"],
+    features: ["2 generations to try the studio", "6 app images to try","Phone preview on iOS and Android", "Landing page for your app", "Design spec and React Native code"],
   },
   plans: [
     {
@@ -134,7 +142,7 @@ export const PRICING = {
       recommended: true,
       cta: "Get Pro",
       href: "/login",
-      features: ["120 generations a month", "Saved projects you can reopen and edit by chat", "Download a project that runs on localhost (Next.js + Expo)", "Export to Figma", "Everything in Free"],
+      features: ["120 generations a month", "300 app images a month","Saved projects you can reopen and edit by chat", "Download a project that runs on localhost (Next.js + Expo)", "Export to Figma", "Everything in Free"],
     },
     {
       name: "Max",
@@ -144,7 +152,7 @@ export const PRICING = {
       recommended: false,
       cta: "Get Max",
       href: "/login",
-      features: ["Unlimited generations", "Everything in Pro"],
+      features: ["Unlimited generations", "1,000 app images a month", "Everything in Pro"],
     },
   ],
 };
@@ -165,3 +173,20 @@ export const CLOSING = {
   title: "Your next app starts with one line.",
   cta: "Describe your app",
 };
+
+/** The layers section: one real screen taken apart into its Figma layers, which come back together on scroll. */
+export const LAYERS = {
+  title: "Every screen arrives in layers.",
+  lead: "Open it in Figma and every part is editable: auto layout, components, real text. The same file ships as React Native code.",
+  screen: { src: "/previews/m-snack-food-delivery-app/cover.webp", alt: "M Snack food delivery app, home screen", app: "M Snack", w: 390, h: 844 },
+  // Boxes in screen points (390 × 844), in the order they are placed.
+  items: [
+    { name: "Status bar", kind: "frame", x: 0, y: 0, w: 390, h: 50 },
+    { name: "Delivery address", kind: "auto", x: 14, y: 54, w: 362, h: 58 },
+    { name: "Search field", kind: "component", x: 16, y: 112, w: 358, h: 60 },
+    { name: "Offer card", kind: "component", x: 16, y: 178, w: 358, h: 180 },
+    { name: "Categories", kind: "auto", x: 0, y: 372, w: 390, h: 162 },
+    { name: "Ready in 20 minutes", kind: "auto", x: 0, y: 544, w: 390, h: 200 },
+    { name: "Tab bar", kind: "component", x: 14, y: 742, w: 362, h: 78 },
+  ],
+} as const;

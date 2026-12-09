@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { siAndroid, siApple } from "simple-icons";
 import { PromptHero } from "@/components/studio/PromptHero";
+import { Assemble } from "@/components/studio/Assemble";
 import { Magnetic } from "@/components/studio/Magnetic";
 import { StudioReveals } from "@/components/studio/StudioReveals";
 import { StudioPricing } from "@/components/studio/StudioPricing";
@@ -22,6 +23,8 @@ export default function StudioHome() {
     <>
       <PromptHero />
 
+      <Assemble />
+
       <section className="st-made st-sheet" id="gallery" aria-labelledby="made-title">
         <div className="st-section-head" data-reveal>
           <h2 id="made-title">{GALLERY.title}</h2>
@@ -39,6 +42,7 @@ export default function StudioHome() {
                 <h3>{m.title}</h3>
                 <p className="st-card-kind">{m.kind}</p>
                 <p className="st-card-brief">“{m.brief}”</p>
+                {m.href && <a className="st-demo-link" href={m.href} aria-label={`Open ${m.title} demo`}>Open demo <span aria-hidden="true">↗</span></a>}
               </div>
             </li>
           ))}

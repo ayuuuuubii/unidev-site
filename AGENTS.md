@@ -14,15 +14,22 @@ This section is for any coding agent (opencode, Codex, Claude Code) changing the
 
 ### Run it and see changes live
 
-1. `npm run dev`, then open `http://localhost:3000/studio`. Saved files update the page without a reload.
-2. In dev, a **Live edit** button sits at the bottom right. It changes the gradient (colours, density, strength, speed, brightness, camera) and the page look (accent, text, muted, card colour, sheet opacity, corner radius, floating icons) in the browser, with contrast checks.
-3. To keep panel changes: click **Copy for site-config.ts** and paste over `GRADIENT` and `THEME` in `components/studio/site-config.ts`. Panel values live only in that browser until then. Production never shows the panel.
+1. `npm run dev`, then open `http://localhost:3000` (any page; the studio is `/studio`). Saved files update the page without a reload.
+2. **Edit page** (bottom left, every page, dev only): pick any element, then
+   - **Text**: change the words. The panel finds the text in `app/`, `components/` or `lib/` and rewrites that file. Text that comes from the database (products, prices) or is written in several places cannot be changed here: use Ask AI.
+   - **Style**: colour, background, font size and weight, line height, spacing, radius, border, shadow, size, opacity, hide. Apply to all similar elements or only this one, for all screens or phones only. Saved as overrides in `app/live-edit.css` and `app/live-edit-phone.css`.
+   - **Image**: pick a picture and choose a new file. It is saved in `public/uploads/` and the code points to it.
+   - **Ask AI**: describe the change; copies a prompt with the page, the element's selector and the likely files, for opencode, Codex or Claude Code.
+   - **Undo** (arrow at the top) puts the last changed file back. Every save is a real file change: review the diff and commit.
+3. **Live edit** (bottom right, `/studio` only): the shader gradient and the studio theme with contrast checks. To keep its values, click **Copy for site-config.ts** and paste over `GRADIENT` and `THEME` in `components/studio/site-config.ts`.
+4. Production never shows either panel, and `app/api/dev-edit` answers 404 outside `next dev` on localhost.
 
 ### Where to change what
 
 | To change | Edit |
 |---|---|
 | Any words, prices, plans, FAQ, gallery images, steps, hero examples, chips, floating icons, gradient, colours, radius | `components/studio/site-config.ts` (start here; most edits need nothing else) |
+| Small style overrides made with Edit page | `app/live-edit.css`, `app/live-edit-phone.css` (when one grows, move its rules into the page's own CSS) |
 | Layout and styles | `app/studio/studio.css` (theme values arrive as CSS variables: `--accent`, `--text`, `--muted`, `--surface`, `--sheet-a`, `--r-sheet`, `--r-lg`, `--r-md`, `--r-sm`) |
 | Page section order and markup | `app/studio/page.tsx` |
 | Header and footer | `app/studio/layout.tsx` |

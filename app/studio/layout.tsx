@@ -6,8 +6,10 @@ import { UniMini } from "@/components/studio/Uni";
 import { StudioMotion } from "@/components/studio/StudioMotion";
 import { PageBackground } from "@/components/studio/PageBackground";
 import { StudioTweaks } from "@/components/studio/StudioTweaks";
+import { SelectionCursor } from "@/components/studio/SelectionCursor";
 import { THEME } from "@/components/studio/site-config";
 import { themeVars } from "@/components/studio/tweaks";
+import "./tw.css";
 import "./studio.css";
 
 const grotesk = Schibsted_Grotesk({ variable: "--font-studio", subsets: ["latin"], weight: ["400", "500", "700"], display: "swap" });
@@ -23,6 +25,7 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
     <div className={`st ${grotesk.variable} ${pixel.variable}`} style={themeVars(THEME)} data-floats={THEME.floatingIcons ? "on" : "off"}>
       {/* The customer's shader gradient behind the whole page. Outside the smooth-scroll wrapper, so it stays fixed. */}
       <PageBackground />
+      <SelectionCursor />
       {process.env.NODE_ENV === "development" && <StudioTweaks />}
       <a className="st-skip" href="#main">
         Skip to content
@@ -81,7 +84,7 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
               <Link href="/refunds">Refunds</Link>
             </nav>
           </div>
-          <p className="st-foot-note">uniDev never bills for AI usage: you pay your AI provider directly.</p>
+          <p className="st-foot-note">App images are included in your plan. For app and code generations you pay your AI provider directly.</p>
         </footer>
       </StudioMotion>
     </div>

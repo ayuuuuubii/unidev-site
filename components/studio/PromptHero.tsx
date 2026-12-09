@@ -3,7 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { ArrowUp, Box, LayoutDashboard, PanelsTopLeft, Smartphone, Waves } from "lucide-react";
+import {
+  ArrowUp,
+  Box,
+  Check,
+  ChevronDown,
+  Code2,
+  LayoutDashboard,
+  PanelsTopLeft,
+  Smartphone,
+  Sparkles,
+  Terminal,
+  Waves,
+  type LucideIcon,
+} from "lucide-react";
 import { Uni } from "./Uni";
 import { FloatingIcons } from "./FloatingIcons";
 import { HERO } from "./site-config";
@@ -11,17 +24,21 @@ import type { UniAction } from "./uni-draw";
 
 gsap.registerPlugin(useGSAP);
 
-// Words, examples and chips live in site-config.ts (HERO).
+// Words, examples, models and chips live in site-config.ts (HERO).
 const EXAMPLES = HERO.examples;
 const KIND_ICONS = { phone: Smartphone, landing: PanelsTopLeft, dashboard: LayoutDashboard, motion: Waves, three: Box };
 const KINDS = HERO.kinds.map((k) => ({ ...k, Icon: KIND_ICONS[k.icon] }));
 const HEADLINE = HERO.headline;
 
-/** The hero: one prompt box with Uni sitting on its edge, typed example briefs, and the kind chips. */
+type ModelId = (typeof HERO.models)[number]["id"];
+const MODEL_ICONS: Record<ModelId, LucideIcon> = { claude: Sparkles, "claude-code": Terminal, codex: Code2 };
+
+/** The hero: one prompt box with a model picker, Uni sitting on its edge, typed example briefs, and the kind chips. */
 export function PromptHero() {
   const [value, setValue] = useState("");
   const [typed, setTyped] = useState("");
   const [touched, setTouched] = useState(false);
+  const [model, setModel] = useState<ModelId>(HERO.models[0].id);
   const [uni, setUni] = useState<{ action: UniAction; loops?: number }>({ action: "Hello", loops: 2 });
   const [notice, setNotice] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -94,9 +111,10 @@ export function PromptHero() {
         .set(arrow.current, { y: 22 })
         .to(arrow.current, { y: 0, autoAlpha: 1, duration: 0.45, ease: "back.out(2)" });
     }
-    // No AI is connected in this preview: ask the visitor to connect one first, keeping their prompt.
+    // No AI is connected in this preview: ask the visitor to connect one first, keeping their prompt and model.
     try {
       sessionStorage.setItem("studio-prompt", value);
+      sessionStorage.setItem("studio-model", model);
     } catch {}
     setNotice(true);
     setUni({ action: "Asking", loops: 3 });
@@ -146,13 +164,19 @@ export function PromptHero() {
           }}
         />
         <div className="st-prompt-row">
-          <span className="st-prompt-kind">
-            <Smartphone aria-hidden="true" size={15} />
-            Mobile app · iOS and Android
-          </span>
-          <button type="submit" className="st-send" aria-label="Create">
-            <ArrowUp ref={arrow} aria-hidden="true" size={20} strokeWidth={2.4} />
-          </button>
+          <div className="st-prompt-tools">
+            <ModelSelect value={model} onChange={setModel} />
+            <span className="st-prompt-kind">
+              <Smartphone aria-hidden="true" size={14} />
+              Mobile app<span className="st-kind-more"> · iOS and Android</span>
+            </span>
+          </div>
+          <div className="st-prompt-actions">
+            <span className="st-prompt-hint">Enter to send</span>
+            <button type="submit" className="st-send" aria-label="Create">
+              <ArrowUp ref={arrow} aria-hidden="true" size={20} strokeWidth={2.4} />
+            </button>
+          </div>
         </div>
       </form>
 
@@ -173,5 +197,119 @@ export function PromptHero() {
       </ul>
       <p className="st-hero-note">{HERO.note}</p>
     </section>
+  );
+}
+
+/** The model picker in the prompt toolbar: a button that opens an accessible listbox of the supported agents. */
+function ModelSelect({ value, onChange }: { value: ModelId; onChange: (id: ModelId) => void }) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const current = HERO.models.find((m) => m.id === value) ?? HERO.models[0];
+  const CurrentIcon = MODEL_ICONS[current.id];
+
+  // Move focus to the selected option when the menu opens.
+  useEffect(() => {
+    if (!open) return;
+    const options = list.current?.querySelectorAll<HTMLElement>('[role="option"]');
+    const index = HERO.models.findIndex((m) => m.id === value);
+    options?.[index]?.focus();
+  }, [open, value]);
+
+  // Close on a click outside or Escape.
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        button.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const choose = (id: ModelId) => {
+    onChange(id);
+    setOpen(false);
+    button.current?.focus();
+  };
+
+  const onListKeyDown = (e: React.KeyboardEvent<HTMLUListElement>) => {
+    const items = Array.from(list.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? []);
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      items[(at + step + items.length) % items.length]?.focus();
+    } else if (e.key === "Home" || e.key === "End") {
+      e.preventDefault();
+      items[e.key === "Home" ? 0 : items.length - 1]?.focus();
+    }
+  };
+
+  return (
+    <div className="st-model" ref={wrap}>
+      <button
+        type="button"
+        ref={button}
+        className="st-model-btn"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls="st-model-list"
+        aria-label={`AI model: ${current.label}`}
+        onClick={() => setOpen((o) => !o)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            setOpen(true);
+          }
+        }}
+      >
+        <CurrentIcon aria-hidden="true" size={15} strokeWidth={2.2} />
+        <span>{current.label}</span>
+        <ChevronDown aria-hidden="true" size={14} strokeWidth={2.4} className={open ? "st-chev up" : "st-chev"} />
+      </button>
+      {open && (
+        <ul className="st-model-menu" id="st-model-list" role="listbox" aria-label="AI model" ref={list} onKeyDown={onListKeyDown}>
+          {HERO.models.map((m) => {
+            const Icon = MODEL_ICONS[m.id];
+            const on = m.id === value;
+            return (
+              <li
+                key={m.id}
+                role="option"
+                aria-selected={on}
+                tabIndex={-1}
+                className={on ? "on" : undefined}
+                onClick={() => choose(m.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    choose(m.id);
+                  }
+                }}
+              >
+                <Icon aria-hidden="true" size={16} strokeWidth={2.2} />
+                <span className="st-model-text">
+                  <span className="st-model-name">{m.label}</span>
+                  <span className="st-model-note">{m.note}</span>
+                </span>
+                {on && <Check aria-hidden="true" size={16} strokeWidth={2.6} className="st-model-check" />}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
   );
 }

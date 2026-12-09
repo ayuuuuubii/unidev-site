@@ -1,0 +1,68 @@
+:root { --ink:#23352b; --paper:#f8f5ed; --surface:#fffdf7; --muted:#585c50; --line:#bcbcaf; --focus:#854321; --radius:2px }
+.brand,h1,h2,.product h3,.price { font-family:Georgia,"Times New Roman",serif }
+.brand { gap:.15em; font-weight:500; font-size:2rem }
+#bag-count { display:inline-grid; place-items:center; min-width:20px; margin-left:5px; border-radius:50%; background:var(--ink); color:var(--paper); font-size:.72rem }
+.page { padding-top:24px }
+.spread { display:grid; grid-template-columns:1fr 1.08fr; min-height:350px; border:1px solid #bbc1aa; background:radial-gradient(ellipse at 2% 110%,#bcba94 0,transparent 58%),radial-gradient(ellipse at 52% 0%,#d1dac6,transparent 65%),#ebe8d4 }
+.story { display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; padding:clamp(22px,3.8vw,48px) }
+.story h1 { font-weight:400; font-size:clamp(3.2rem,6.6vw,6.2rem); letter-spacing:-.07em; line-height:.92; margin:18px 0 }
+.story h1 em { font-weight:400 }
+.story .kicker { color:#344a37 }
+.hero-photo { min-height:320px; background:url(images/trench.webp) center 38% / cover }
+.shelf { margin:36px 0 16px }
+.shelf h2,.heading h1 { font-weight:400 }
+.searchbar { display:flex; align-items:end; flex-wrap:wrap; gap:10px; margin:0 0 18px }
+.searchbar label:first-child { flex:1 1 220px }
+.searchbar label { flex:0 1 175px; color:var(--muted); font-size:.82rem }
+.grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px }
+.product { position:relative; min-width:0 }
+.product > a { display:block; text-decoration:none }
+.product img,.detail img,.bag-item img { display:block; width:100%; object-fit:cover }
+.product img { height:auto; aspect-ratio:4/5; background:#e1dbca }
+.product h3 { font-weight:400; font-size:clamp(1.2rem,1.9vw,1.55rem); margin:5px 0 }
+.product .kicker { margin-top:12px; color:var(--muted) }
+.product .meta { font-size:.88rem; color:var(--muted); margin:5px 0 }
+.heart { display:grid; place-items:center; position:absolute; right:8px; top:8px; padding:0; width:48px; border:none; border-radius:50%; background:#fff9ef; color:#2f3d31; font:1.55rem/1 Georgia,serif }
+.heart[aria-pressed=true] { color:#813e34 }
+.back { min-height:48px; display:inline-flex; align-items:center; margin-bottom:8px }
+.detail { display:grid; grid-template-columns:1fr 1fr; gap:clamp(24px,5vw,70px); align-items:start }
+.detail img { aspect-ratio:1; position:sticky; top:10px }
+.detail-copy { padding-block:12px }
+.detail-copy h1 { font-weight:400; margin:12px 0 }
+.price { font-size:1.7rem; margin-bottom:15px }
+.facts { border-block:1px solid var(--line); margin:18px 0 }
+.facts div,.total-row { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:9px 0 }
+.facts div+div { border-top:1px solid #dedccf }
+.facts dt { color:var(--muted) }
+.facts dd { margin:0; text-align:right }
+.actions { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 }
+.order { max-width:760px; margin:auto }
+.order h1 { font-weight:400 }
+.order h2 { font-weight:400; margin:18px 0 }
+.bag-item { display:flex; align-items:center; gap:16px; border-bottom:1px solid var(--line); padding:16px 0 }
+.bag-item img { width:70px; aspect-ratio:4/5 }
+.bag-item a { font:1.25rem/1.2 Georgia,serif }
+.bag-item .remove { margin-left:auto; padding-inline:10px }
+.receipt { margin:18px 0; padding:18px 22px; background:#eaeadd; border-top:2px solid var(--ink) }
+.receipt .sum { border-top:1px solid var(--line); font-weight:700 }
+details { border-top:1px solid var(--line); margin:14px 0 }
+summary { cursor:pointer; padding:12px 0; min-height:48px; font-weight:600 }
+@media(max-width:850px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media(max-width:650px) {
+ .brand { font-size:1.5rem }
+ .page { padding-top:15px }
+ .spread { min-height:235px; grid-template-columns:1fr 1fr }
+ .story { padding:15px 11px }
+ .story .kicker { font-size:.64rem; letter-spacing:.09em }
+ .story h1 { font-size:clamp(2rem,8vw,3.3rem) }
+ .story .button { font-size:.82rem; padding:8px 10px }
+ .hero-photo { min-height:235px; background-position:48% center }
+ .shelf { margin:22px 0 16px }
+ .grid { gap:16px 10px }
+ .searchbar { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) }
+ .product .kicker { letter-spacing:.05em }
+ .detail { grid-template-columns:1fr; gap:8px }
+ .detail img { position:static; max-height:52vh }
+ .heart { top:5px; right:5px }
+}
+

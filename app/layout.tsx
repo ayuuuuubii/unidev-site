@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { fontVars } from "@/lib/fonts";
 import "./globals.css";
+import "./live-edit.css";
+import "./live-edit-phone.css";
+import { LiveEdit } from "@/components/dev/LiveEdit";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.unidev.online"),
@@ -14,7 +17,10 @@ export const viewport: Viewport = { themeColor: "#ffffff" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={fontVars}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {process.env.NODE_ENV === "development" && <LiveEdit />}
+      </body>
     </html>
   );
 }
