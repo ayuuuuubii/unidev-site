@@ -1,0 +1,96 @@
+/* Home page built from the Figma file "unidev exemple 1" (frame 30:6). Tailwind v4, loaded only by this route group. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+/* Utilities unlayered on purpose: app/globals.css styles h1-h3 unlayered, and only unlayered classes beat it. */
+@import "tailwindcss/utilities.css";
+@source ".";
+
+@theme {
+  --font-serif4: var(--font-home-serif), "Source Serif 4", Georgia, serif;
+}
+
+:where(.home) {
+  font-family: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: normal;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #1a1a1a;
+  -webkit-font-smoothing: antialiased;
+}
+/* Same weight as the global h1-h3 rule (it loads first), lighter than any utility class. */
+:where(.home) h1,
+:where(.home) h2,
+:where(.home) h3 {
+  font-weight: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  color: inherit;
+  text-wrap: balance;
+}
+/* The site-wide paper grain is not part of this design. */
+body:has(.home)::after {
+  display: none;
+}
+
+/* Hero entrance (Figma keyframes on 30:35, 30:36, 38:677): fade and rise 24px. */
+@keyframes h-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.h-rise {
+  animation: h-rise 0.75s cubic-bezier(0, 0, 0.58, 1) both;
+}
+
+/* Gallery cards float up and down by 8px (30:60 ... 30:222). */
+@keyframes h-float-down {
+  50% {
+    transform: translateY(8px);
+  }
+}
+@keyframes h-float-up {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.h-float-down {
+  animation: h-float-down 4s ease-in-out infinite;
+}
+.h-float-up {
+  animation: h-float-up 4s ease-in-out infinite;
+}
+
+/* Figma-style selection: the box fades in, the cursor slides to its corner. */
+@keyframes h-sel {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes h-cursor {
+  from {
+    transform: translate(70px, 46px);
+  }
+}
+.h-sel {
+  animation: h-sel 0.3s ease-out both;
+}
+.h-sel .h-cursor {
+  animation: h-cursor 0.8s ease-in-out both;
+  animation-delay: inherit;
+}
+
+/* Exploded layers keyframes are generated per layer in components/home/Layers.tsx (9.2s loop). */
+
+@media (prefers-reduced-motion: reduce) {
+  .h-rise,
+  .h-float-down,
+  .h-float-up,
+  .h-sel,
+  .h-sel .h-cursor,
+  .h-layer,
+  .h-tag {
+    animation: none !important;
+  }
+}

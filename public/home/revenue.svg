@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="154" height="46" viewBox="0 0 154 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Revenue chart curve" clip-path="url(#clip0_0_16)">
+<path id="Vector" d="M1 39C25 30 28 45 47 32C66 19 66 38 84 24C102 10 104 28 118 18C132 8 132 16 152 6" stroke-width="2.3" stroke="url(#paint0_linear_0_16)"/>
+<path id="Vector_2" d="M151 9.5C152.933 9.5 154.5 7.933 154.5 6C154.5 4.067 152.933 2.5 151 2.5C149.067 2.5 147.5 4.067 147.5 6C147.5 7.933 149.067 9.5 151 9.5Z" fill="#FF7026"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_16" x1="1" y1="6" x2="152" y2="6" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0034AD"/>
+<stop offset="0.5" stop-color="#6E5AF1"/>
+<stop offset="1" stop-color="#0000EA"/>
+</linearGradient>
+<clipPath id="clip0_0_16">
+<rect width="154" height="46" fill="white"/>
+</clipPath>
+</defs>
+</svg>
