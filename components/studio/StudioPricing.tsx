@@ -87,7 +87,7 @@ function PlanList({ label, items }: { label: string; items: string[] }) {
       {items.map((f) => (
         <li key={f}>
           <span className="st-tick" aria-hidden="true">
-            <Check size={12} strokeWidth={3} />
+            <Check size={10} strokeWidth={3.2} />
           </span>
           {f}
         </li>

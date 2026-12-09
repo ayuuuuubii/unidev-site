@@ -379,20 +379,23 @@ body:has(.st) {
 }
 .st-prompt {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   max-width: 720px;
   margin: 48px auto 0;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid rgba(255, 255, 255, 0.95);
-  border-radius: var(--r-lg);
-  padding: 20px 14px 14px 22px;
+  border-radius: 22px;
+  padding: 18px 16px 12px 18px;
   text-align: left;
   backdrop-filter: blur(20px) saturate(1.3);
   box-shadow: 0 30px 80px -30px rgba(10, 10, 90, 0.55), 0 2px 6px rgba(10, 10, 60, 0.08);
   transition: box-shadow 0.3s;
 }
 .st-prompt:focus-within {
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.55), 0 30px 80px -30px rgba(10, 10, 90, 0.7);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.85),
+    0 0 0 6px rgba(26, 26, 255, 0.28),
+    0 30px 80px -30px rgba(10, 10, 90, 0.7);
 }
 .st-prompt-uni {
   position: absolute;
@@ -409,7 +412,8 @@ body:has(.st) {
   font: 400 18px/1.5 var(--font-studio), sans-serif;
   color: var(--text);
   background: transparent;
-  min-height: 56px;
+  min-height: 58px;
+  padding: 2px 4px 0 0;
   outline: none;
 }
 .st-prompt textarea::placeholder {
@@ -420,17 +424,139 @@ body:has(.st) {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 8px;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.st-prompt-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.st-model {
+  position: relative;
+  flex: none;
+}
+.st-model-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 9px 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--text);
+  font: 500 13px/1 var(--font-studio), sans-serif;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.st-model-btn:hover {
+  background: var(--surface);
+}
+.st-model-btn > svg:first-child {
+  color: var(--accent);
+}
+.st-model-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.st-chev {
+  color: var(--muted);
+  transition: transform 0.2s var(--ease);
+}
+.st-chev.up {
+  transform: rotate(180deg);
+}
+.st-model-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 9px);
+  z-index: 5;
+  width: 264px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 60px -20px rgba(10, 10, 60, 0.35), 0 2px 6px rgba(10, 10, 60, 0.08);
+  animation: st-menu-in 0.16s var(--ease);
+}
+@keyframes st-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.st-model-menu li {
+  display: grid;
+  grid-template-columns: 18px 1fr 18px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.st-model-menu li + li {
+  margin-top: 2px;
+}
+.st-model-menu li:hover {
+  background: var(--surface);
+}
+.st-model-menu li.on {
+  background: var(--accent-soft);
+}
+.st-model-menu li:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.st-model-menu li > svg:first-child {
+  color: var(--muted);
+}
+.st-model-menu li.on > svg:first-child {
+  color: var(--accent);
+}
+.st-model-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.st-model-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.st-model-note {
+  font-size: 12px;
+  color: var(--muted);
+}
+.st-model-check {
+  color: var(--accent);
 }
 .st-prompt-kind {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 9px;
   font-size: 13px;
-  color: var(--muted);
-  padding: 7px 12px;
-  border-radius: 8px;
+  color: var(--text);
   background: var(--surface);
+  white-space: nowrap;
+}
+.st-prompt-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+.st-prompt-hint {
+  font-size: 12px;
+  color: var(--muted);
 }
 .st-send {
   width: 44px;
@@ -693,7 +819,7 @@ body:has(.st) {
   color: var(--muted);
 }
 
-/* Pricing: three cards, each with its own soft gradient, the popular one lifted */
+/* Pricing: three light cards with colour glows at the bottom (matches the Figma pricing design) */
 .st-price-wrap {
   display: flex;
   flex-direction: column;
@@ -750,13 +876,11 @@ body:has(.st) {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-radius: 18px;
-  background: #fff;
-  border: 1px solid rgba(17, 17, 20, 0.08);
-  box-shadow:
-    0 24px 60px -42px rgba(20, 10, 90, 0.42),
-    0 2px 8px -6px rgba(20, 10, 90, 0.18);
-  padding: 26px;
+  border-radius: 6px;
+  background: #f5f5f7;
+  border: 1px solid rgba(17, 17, 20, 0.07);
+  box-shadow: 0 30px 60px -48px rgba(20, 10, 90, 0.45);
+  padding: 26px 22px 22px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -766,6 +890,7 @@ body:has(.st) {
   position: relative;
   z-index: 1;
 }
+/* Soft colour glows rising from the bottom of each card, as in the Figma design */
 .st-plan::before {
   content: "";
   position: absolute;
@@ -775,23 +900,21 @@ body:has(.st) {
 }
 .st-plan-free::before {
   background:
-    radial-gradient(78% 62% at 112% -10%, #cfe2ff 0%, transparent 60%),
-    radial-gradient(96% 72% at -12% 100%, #f0c9ff 0%, transparent 62%),
-    radial-gradient(62% 52% at 55% 112%, #ffd6ea 0%, transparent 68%),
-    #fff;
-}
-.st-plan-max::before {
-  background:
-    radial-gradient(78% 62% at -12% -10%, #cfe2ff 0%, transparent 60%),
-    radial-gradient(96% 72% at 112% 100%, #b9f2dc 0%, transparent 62%),
-    radial-gradient(62% 52% at 45% 112%, #ccf9e8 0%, transparent 68%),
-    #fff;
+    radial-gradient(48% 30% at 6% 80%, rgba(199, 125, 255, 0.8) 0%, transparent 100%),
+    radial-gradient(42% 26% at 96% 52%, rgba(126, 232, 250, 0.75) 0%, transparent 100%),
+    radial-gradient(46% 22% at 40% 104%, rgba(241, 91, 181, 0.7) 0%, transparent 100%);
 }
 .st-plan-pro::before {
   background:
-    radial-gradient(70% 52% at 105% -6%, #8fb0fa 0%, transparent 58%),
-    radial-gradient(92% 62% at -8% 108%, #a273f7 0%, transparent 62%),
-    linear-gradient(168deg, #6f9bf5 0%, #7f86f4 46%, #9a73f3 100%);
+    radial-gradient(50% 30% at 8% 74%, rgba(77, 124, 255, 0.75) 0%, transparent 100%),
+    radial-gradient(48% 28% at 86% 92%, rgba(142, 125, 255, 0.85) 0%, transparent 100%),
+    radial-gradient(44% 22% at 40% 106%, rgba(90, 209, 255, 0.75) 0%, transparent 100%);
+}
+.st-plan-max::before {
+  background:
+    radial-gradient(48% 30% at 4% 84%, rgba(62, 224, 197, 0.8) 0%, transparent 100%),
+    radial-gradient(42% 26% at 98% 60%, rgba(126, 232, 250, 0.75) 0%, transparent 100%),
+    radial-gradient(46% 22% at 48% 106%, rgba(160, 240, 216, 0.85) 0%, transparent 100%);
 }
 .st-plan-frame {
   position: relative;
@@ -801,10 +924,8 @@ body:has(.st) {
 .st-plan-frame .st-plan {
   flex: 1;
   height: auto;
+  background: #f2f2f5;
   border-color: rgba(17, 17, 20, 0.12);
-  box-shadow:
-    0 34px 70px -40px rgba(20, 10, 90, 0.5),
-    0 2px 8px -6px rgba(20, 10, 90, 0.2);
 }
 .st-frame-tag {
   position: absolute;
@@ -812,48 +933,55 @@ body:has(.st) {
   left: 50%;
   transform: translateX(-50%);
   z-index: 3;
-  padding: 7px 16px;
+  padding: 6px 13px;
   border-radius: 999px;
   background: var(--text);
   color: #fff;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
 .st-plan h3 {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   font-size: 21px;
+  font-weight: 500;
   letter-spacing: -0.02em;
 }
 .st-plan-dot {
   flex: none;
-  width: 10px;
-  height: 10px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(17, 17, 20, 0.12);
+}
+.st-plan-dot::after {
+  content: "";
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: var(--text);
-  box-shadow: 0 0 0 3px rgba(17, 17, 20, 0.12);
-}
-.st-plan-frame .st-plan-dot {
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.4);
 }
 .st-price {
   display: flex;
   align-items: baseline;
-  gap: 4px;
+  gap: 6px;
   margin-top: 8px !important;
   overflow: hidden;
 }
 .st-amount {
   display: inline-block;
-  font-size: 48px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.045em;
+  font-size: 46px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
+  color: var(--text);
   animation: st-roll 0.5s var(--ease);
 }
 @keyframes st-roll {
@@ -863,43 +991,39 @@ body:has(.st) {
   }
 }
 .st-per {
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--muted);
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--text);
 }
 .st-billed {
   font-size: 13px;
-  color: var(--muted);
+  color: #55555f;
   min-height: 1.4em;
 }
 .st-plan-for {
-  color: var(--muted);
+  color: #55555f;
   font-size: 15px;
-  line-height: 1.45;
-  min-height: 2.9em;
-}
-.st-plan-pro .st-per,
-.st-plan-pro .st-billed,
-.st-plan-pro .st-plan-for {
-  color: var(--text);
+  line-height: 1.5;
+  min-height: 3em;
 }
 .st-plan .st-btn {
   align-self: stretch;
   height: 42px;
   margin-top: 8px;
+  border-radius: 4px;
+  font-weight: 500;
 }
 .st-btn-line {
-  background: transparent;
+  background: rgba(255, 255, 255, 0.6);
   color: var(--text) !important;
-  box-shadow: inset 0 0 0 1.5px rgba(17, 17, 20, 0.82);
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 20, 0.85);
 }
 .st-btn-line:hover {
-  background: var(--surface);
+  background: #fff;
 }
 .st-btn-ink {
   background: var(--text);
   color: #fff !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 20px -10px rgba(17, 17, 20, 0.5);
 }
 .st-btn-ink:hover {
   background: #2a2a31;
@@ -907,19 +1031,17 @@ body:has(.st) {
 .st-plan-list {
   list-style: none;
   margin: 16px 0 0;
-  padding: 16px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  background: rgba(255, 255, 255, 0.64);
-  backdrop-filter: blur(6px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  padding: 18px 16px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 2px 10px rgba(26, 26, 51, 0.06);
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 13px;
   font-size: 14px;
-}
-.st-plan-pro .st-plan-list {
-  background: rgba(255, 255, 255, 0.8);
+  color: #2a2a30;
 }
 .st-plan-list li {
   display: flex;
@@ -930,13 +1052,12 @@ body:has(.st) {
   flex: none;
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
-  margin-top: 1px;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
   border-radius: 50%;
   background: var(--text);
   color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 .st-fine {
   margin-top: 28px !important;
@@ -1072,6 +1193,9 @@ body:has(.st) {
   .st-prompt {
     margin-top: 150px;
   }
+  .st-prompt-hint {
+    display: none;
+  }
   .st-prompt-uni {
     left: 12px;
     bottom: auto;
@@ -1121,10 +1245,17 @@ body:has(.st) {
     filter: blur(14px);
   }
   .st-prompt {
-    padding: 16px 12px 12px 16px;
+    padding: 16px 12px 10px;
+    border-radius: 18px;
   }
   .st-prompt-kind {
     font-size: 12px;
+  }
+  .st-kind-more {
+    display: none;
+  }
+  .st-model-menu {
+    width: min(264px, calc(100vw - 56px));
   }
   .st-grid {
     grid-template-columns: 1fr;
@@ -1150,16 +1281,24 @@ body:has(.st) {
     font-size: 14px;
   }
 }
+@media (max-width: 360px) {
+  .st-prompt-kind {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .st-sky-live,
   .st-btn,
   .st-btn-icon,
   .st-card-media .st-phone,
-  .st-toggle button {
+  .st-toggle button,
+  .st-model-btn,
+  .st-chev {
     transition: none;
   }
   .st-amount,
-  .st-float-tile {
+  .st-float-tile,
+  .st-model-menu {
     animation: none;
   }
 }
@@ -1282,4 +1421,12 @@ body:has(.st) {
 .stw-actions button:first-child {
   background: #1a1aff;
   color: #fff;
+}
+.st-demo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 48px;
+  font-weight: 650;
+  text-underline-offset: .22em;
 }

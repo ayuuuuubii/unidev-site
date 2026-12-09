@@ -51,6 +51,12 @@ export const HERO = {
     "Design “Second Row”, an app to buy and sell pre-owned designer clothing in Morocco and France",
     "Design a booking app for a dental clinic, accessible to WCAG AA",
   ],
+  /** The model picker inside the prompt box. ids are used by PromptHero. */
+  models: [
+    { id: "claude", label: "Claude", note: "Anthropic API key" },
+    { id: "claude-code", label: "Claude Code", note: "Your subscription" },
+    { id: "codex", label: "Codex", note: "OpenAI account" },
+  ],
   /** Chips under the prompt box. icon: phone | landing | dashboard | motion | three */
   kinds: [
     { label: "Mobile app", live: true, icon: "phone" },
@@ -87,6 +93,8 @@ export const GALLERY = {
   title: "Made in uniStudio",
   lead: "Real results from the studio’s first tests. One line in, a full app design out.",
   items: [
+    { title: "Mizan", kind: "Household finance app", brief: "Help a household in Morocco track expenses and save for a trip.", src: "/studio/made/mizan.webp", alt: "Mizan household budget with the available balance in dirhams", href: "/studio/mizan/index.html" },
+    { title: "Second Row", kind: "Luxury resale marketplace", brief: "Find a pre-owned designer piece from a wardrobe in Morocco or France.", src: "/studio/made/second-row.webp", alt: "Second Row winter collection with an olive trench coat", href: "/studio/second-row/index.html" },
     { title: "Fennec", kind: "Banking app", brief: "Design a calm banking app where I can flip, freeze and set limits on my cards.", src: "/previews/fennec-banking-app/cover.webp", alt: "Fennec banking app, home screen: total balance, a blue debit card and December spending" },
     { title: "Kora", kind: "AI assistant app", brief: "Design an AI assistant app with streaming answers, voice mode and an image studio.", src: "/previews/kora-ai-assistant-app/cover.webp", alt: "Kora AI assistant app on a dark screen: greeting and four prompt cards" },
     { title: "Vela", kind: "Fashion shop app", brief: "Design a fashion shop app with colour swatches, a bag and live order tracking.", src: "/previews/vela-fashion-shop-app/cover.webp", alt: "Vela fashion shop app, home screen: a winter coats edit and clothing categories" },
@@ -165,3 +173,20 @@ export const CLOSING = {
   title: "Your next app starts with one line.",
   cta: "Describe your app",
 };
+
+/** The layers section: one real screen taken apart into its Figma layers, which come back together on scroll. */
+export const LAYERS = {
+  title: "Every screen arrives in layers.",
+  lead: "Open it in Figma and every part is editable: auto layout, components, real text. The same file ships as React Native code.",
+  screen: { src: "/previews/m-snack-food-delivery-app/cover.webp", alt: "M Snack food delivery app, home screen", app: "M Snack", w: 390, h: 844 },
+  // Boxes in screen points (390 × 844), in the order they are placed.
+  items: [
+    { name: "Status bar", kind: "frame", x: 0, y: 0, w: 390, h: 50 },
+    { name: "Delivery address", kind: "auto", x: 14, y: 54, w: 362, h: 58 },
+    { name: "Search field", kind: "component", x: 16, y: 112, w: 358, h: 60 },
+    { name: "Offer card", kind: "component", x: 16, y: 178, w: 358, h: 180 },
+    { name: "Categories", kind: "auto", x: 0, y: 372, w: 390, h: 162 },
+    { name: "Ready in 20 minutes", kind: "auto", x: 0, y: 544, w: 390, h: 200 },
+    { name: "Tab bar", kind: "component", x: 14, y: 742, w: 362, h: 78 },
+  ],
+} as const;
