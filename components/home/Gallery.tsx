@@ -1,192 +1,244 @@
+"use client";
+
+/**
+ * "Six apps, ready to be yours": the six real app designs we sell, fanned on a stage in iPhone frames. The front phone
+ * runs the real app (public/apps/<id>, embed mode) so visitors can try it right there; the others show its screen.
+ * A tab (or a side phone) brings an app to the front; under the tabs, its name, kind, two real flows and a link to
+ * open it full screen. On phones the stage becomes a swipe row and each phone opens the app full screen.
+ * People who ask for less motion get the switch without motion.
+ */
+import Image from "next/image";
 import Link from "next/link";
-import { BUTTON_GRADIENT, Gradient } from "./Gradient";
-import { Selection } from "./Selection";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { safeHref, type Section } from "./doc";
+import { ek, Img, T } from "./edit";
+import { refById, setReference } from "../studio-app/launch";
+import { useReference } from "../studio-app/useReference";
 
-/** "One platform, endless possibilities" (Figma 30:50): headline, two shader buttons, staggered floating prompt cards. */
-const BLUE = "linear-gradient(118.9deg, rgb(80,68,243) 3.68%, rgb(41,26,240) 27.2%, rgb(0,0,234) 50%, rgb(0,52,173) 77.2%)";
-const ACCENT = "linear-gradient(120.17deg, rgb(250,235,255) 3.68%, rgb(162,138,250) 24.27%, rgb(0,0,234) 52.21%, rgb(0,52,173) 77.21%)";
-
-function Bubble({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="shrink-0 rounded-[17px] rounded-br-[4px] border border-[#e1dedb] bg-white px-[11px] py-2">
-      <p className="whitespace-nowrap text-[10px] font-medium leading-[15px] text-[#1a1a1a]">{children}</p>
-    </div>
-  );
-}
-function Dots({ color }: { color: string }) {
-  return (
-    <div className="flex gap-1">
-      {[0, 1, 2].map((i) => (
-        <span key={i} className="size-[5px] rounded-[5px]" style={{ background: color }} />
-      ))}
-    </div>
-  );
-}
-function Bar({ w, h = 4, color }: { w: number; h?: number; color: string }) {
-  return <span className="block shrink-0 rounded-[3px]" style={{ width: w, height: h, background: color }} />;
-}
-function Phone({ dark, motif }: { dark: boolean; motif: React.ReactNode }) {
-  return (
-    <div
-      className={`flex w-full flex-col items-start gap-[9px] rounded-[22px] border px-2.5 py-[9px] ${dark ? "border-[#191919] bg-[#191919]" : "border-[#e6e3e0] bg-white"}`}
-    >
-      <div className="flex w-full justify-center">
-        <span className={`h-2 w-[37px] rounded-[7px] ${dark ? "bg-black" : "bg-[#222]"}`} />
-      </div>
-      <div className="flex w-full items-center gap-[7px]">
-        <span className="size-4 rounded-[20px]" style={{ backgroundImage: ACCENT }} />
-        <Bar w={52} h={5} color={dark ? "#fbf5e9" : "#cbcbcb"} />
-      </div>
-      <div className="flex h-[147px] w-full flex-col items-center justify-center gap-[9px] rounded-xl" style={{ backgroundImage: BLUE }}>
-        {motif}
-      </div>
-      <Dots color={dark ? "#505050" : "#e4e4e4"} />
-      <Bar w={89} h={5} color={dark ? "#606060" : "#d5d5d5"} />
-      <Bar w={67} color={dark ? "#474747" : "#efefef"} />
-      <div className="flex w-full justify-center pt-[7px]">
-        <span className={`h-[3px] w-[45px] rounded-[4px] ${dark ? "bg-[#f3f1eb]" : "bg-[#282828]"}`} />
-      </div>
-    </div>
-  );
-}
-
-const STREAK = [
-  "eeppbbbebddd".split(""),
-  "eeppebbbbbeb".split(""),
-  "eeppbbbebbbb".split(""),
-  "eeppebbbbbeb".split(""),
-  "eeppbbbebbbb".split(""),
+const APPS = [
+  { slug: "fennec-banking-app", app: "bank", tab: "Banking", name: "Fennec", kind: "Banking app", flows: ["Flip a card, or freeze it", "Send money with a slide"] },
+  { slug: "m-snack-food-delivery-app", app: "food", tab: "Food", name: "M Snack", kind: "Food delivery app", flows: ["Menu with sizes and search", "Rider tracked live on the map"] },
+  { slug: "wayfare-flight-booking-app", app: "flight", tab: "Flights", name: "Wayfare", kind: "Flight booking app", flows: ["Seat map with legroom rows", "A boarding pass that prints in"] },
+  { slug: "kora-ai-assistant-app", app: "kora", tab: "AI", name: "Kora", kind: "AI assistant app", flows: ["Answers stream word by word", "Voice mode that listens and speaks"] },
+  { slug: "stride-fitness-app", app: "stride", tab: "Fitness", name: "Stride", kind: "Fitness app", flows: ["Activity rings that fill in", "Guided workout player"] },
+  { slug: "vela-fashion-shop-app", app: "vela", tab: "Fashion", name: "Vela", kind: "Fashion shop app", flows: ["Swatches recolour the product", "Bag, checkout and order tracking"] },
 ];
-const STREAK_COLORS: Record<string, string> = { e: "#ececec", p: "#8274fa", b: "#b4a3fb", d: "#0034ad" };
-const streakColor = (row: number, col: number, c: string) => (col >= 8 && c === "b" ? (row === 0 ? "#0000ea" : "#0000ea") : STREAK_COLORS[c]);
+const N = APPS.length;
+const SPRING = "cubic-bezier(.22,1.2,.36,1)";
 
-export function Gallery() {
+const CSS = `
+.gl-ph{transition:transform .8s ${SPRING},opacity .6s ease,filter .6s ease}
+.gl-ph.side:hover{translate:0 -6px}
+.gl-pill{transition:transform .5s ${SPRING},width .5s ${SPRING}}
+.gl-tabs{scrollbar-width:none}.gl-tabs::-webkit-scrollbar{display:none}
+.gl-row{scrollbar-width:none}.gl-row::-webkit-scrollbar{display:none}
+.gl-tick{background:#dff3ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%230e7c61' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px}
+.gl-ref{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:11px 20px;font-size:14px;font-weight:700;color:#fff;background:#0F2A22;transition:background-color .2s,transform .2s}
+.gl-ref:hover{background:#17402f;transform:translateY(-1px)}
+.gl-ref[aria-pressed=true]{background:#e3f4ec;color:#0e7c61;box-shadow:inset 0 0 0 1.5px #5DC8A0}
+.gl-ref:focus-visible{outline:2px solid #0e7c61;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.gl *{transition:none!important}}
+`;
+
+/** Where each phone sits on the fan, by its distance from the front one. */
+function pose(j: number, cur: number) {
+  let d = j - cur;
+  if (d > N / 2) d -= N;
+  if (d < -N / 2) d += N;
+  const a = Math.abs(d);
+  return {
+    transform: `translateX(${d * 228}px) translateY(${a * a * 12 + a * 26}px) rotate(${d * 5}deg) scale(${1 - a * 0.14})`,
+    zIndex: 10 - a,
+    opacity: a > 2 ? 0 : 1 - a * 0.12,
+    filter: a ? `saturate(${1 - a * 0.15})` : "none",
+    side: a > 0,
+    hidden: a > 2,
+  };
+}
+
+function Screen({ slug, name, priority }: { slug: string; name: string; priority?: boolean }) {
   return (
-    <section aria-labelledby="gallery-title" className="relative flex flex-col items-center gap-[35px] overflow-hidden px-6 pb-[76px] pt-14">
-      <img src="/home/made-bg.webp" alt="" className="pointer-events-none absolute inset-0 size-full object-cover" />
-      <div className="relative flex flex-col items-center gap-[15px] text-center">
-        <p className="text-[11px] font-semibold leading-4 tracking-[0.25px] text-[#ded4ff]">Made with uniDev Studio</p>
-        <h2 id="gallery-title" className="text-[clamp(32px,3.6vw,42px)] font-bold leading-[1.14] tracking-[-0.046em] text-[#faebff]">
-          One platform
-          <br />
-          Endless possibilities
-        </h2>
-        <div className="flex gap-2">
-          <Link href="/templates" className="relative overflow-hidden rounded-full border border-white/30 px-[17px] py-2.5 text-[15px] font-medium leading-[19px] text-[#faebff]" style={{ backgroundImage: BLUE }}>
-            <Gradient params={BUTTON_GRADIENT} className="rounded-full" />
-            <span className="relative">View templates</span>
-          </Link>
-          <a href="#prompt" className="relative overflow-hidden rounded-full border border-[#0000ea] px-[17px] py-2.5 text-[15px] font-medium leading-[19px] text-white" style={{ backgroundImage: BLUE }}>
-            <Gradient params={BUTTON_GRADIENT} className="rounded-full" />
-            <span className="relative">Get started</span>
-          </a>
+    <Image
+      src={`/previews/${slug}/cover.webp`}
+      alt={`${name} app, home screen`}
+      width={1170}
+      height={2532}
+      sizes="280px"
+      priority={priority}
+      className="block size-full rounded-[36px] object-cover"
+    />
+  );
+}
+
+/** The real app, running at its own 390 x 844 size and scaled into the 258 px screen. */
+function Live({ app, name }: { app: string; name: string }) {
+  const [ready, setReady] = useState(false);
+  return (
+    <iframe
+      src={`/apps/${app}/index.html?embed=1&os=ios`}
+      title={`${name} app, live demo`}
+      onLoad={() => setReady(true)}
+      className="absolute left-0 top-0 h-[844px] w-[390px] origin-top-left rounded-[54px] border-0 bg-white transition-opacity duration-500"
+      style={{ transform: "scale(0.6615)", opacity: ready ? 1 : 0 }}
+    />
+  );
+}
+
+export function Gallery({ s }: { s: Section }) {
+  const [cur, setCur] = useState(0);
+  const [picked] = useReference();
+  // Pick an app as the reference for the customer's own app, then bring them to the prompt at the top.
+  const pickRef = (id: string) => {
+    setReference(refById(id));
+    const box = document.getElementById("hero-prompt");
+    box?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    setTimeout(() => box?.focus({ preventScroll: true }), 500);
+  };
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [pill, setPill] = useState({ x: 0, w: 0 });
+  const app = APPS[cur];
+  const stage = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+
+  // Start the live app only once the section comes near the screen.
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: "300px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const t = tabs.current[cur];
+      if (t) setPill({ x: t.offsetLeft, w: t.offsetWidth });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [cur]);
+
+  const onKey = (e: React.KeyboardEvent) => {
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = (cur + step + N) % N;
+    setCur(next);
+    tabs.current[next]?.focus();
+  };
+
+  return (
+    <section {...ek(s)} id={s.type === "gallery" ? "gallery" : undefined} aria-labelledby={`${s.id}-title`} className="gl relative scroll-mt-4 flex flex-col items-center overflow-hidden px-6 pb-20 pt-16 text-center">
+      <style>{CSS}</style>
+      <Img s={s} f="bg" className="pointer-events-none absolute inset-0 size-full object-cover" />
+      <div className="relative flex max-w-[620px] flex-col items-center">
+        <T s={s} f="eyebrow" as="p" className="text-[12px] font-semibold tracking-[0.2px] text-[#0e7c61]" />
+        <T s={s} f="title" as="h2" id={`${s.id}-title`} className="mt-3.5 whitespace-pre-line text-[clamp(34px,4vw,52px)] font-bold leading-[1.06] tracking-[-0.045em] text-[#0F2A22]" />
+        <T s={s} f="sub" as="p" className="mt-4 max-w-[520px] text-[17px] leading-[27px] text-[#2C4A3F]" />
+        <div className="mt-6 flex gap-2.5">
+          <T
+            s={s}
+            f="btn1"
+            as={Link}
+            href={safeHref(s.props.btn1Href)}
+            className="rounded-full border border-[rgba(15,42,34,0.12)] bg-white px-5 py-2.5 text-[15px] font-semibold text-[#0F2A22] transition-transform active:scale-[.97]"
+          />
+          <T
+            s={s}
+            f="btn2"
+            as="a"
+            href={safeHref(s.props.btn2Href)}
+            className="rounded-full bg-[#FF7A1A] px-5 py-2.5 text-[15px] font-semibold text-[#2B1400] transition-[transform,background-color] hover:bg-[#FF8F3D] active:scale-[.97]"
+          />
         </div>
       </div>
 
-      <div className="relative -mx-6 w-[calc(100%+48px)] overflow-x-auto pb-6 pt-8">
-        <div className="mx-auto flex w-max items-end justify-center gap-[18px] px-6">
-          <div className="h-float-down flex w-[150px] shrink-0 flex-col items-start gap-2">
-            <Bubble>Build a pricing page.</Bubble>
-            <div className="flex w-full flex-col items-start gap-3 rounded-[11px] px-[13px] py-4" style={{ backgroundImage: BLUE }}>
-              <Dots color="#f6e8ff" />
-              <p className="text-[22px] font-bold leading-7 tracking-[-0.5px] text-white">Plans</p>
-              <Bar w={84} color="#e0d6ff" />
-              <Bar w={108} color="#e0d6ff" />
-              <Bar w={62} color="#e0d6ff" />
-              <span className="h-[21px] w-[108px] rounded-[17px] bg-[#fff6eb]" />
-            </div>
-          </div>
-
-          <div className="h-float-up w-[148px] shrink-0" style={{ animationDelay: "0.35s" }}>
-            <Selection label="Mobile app" size="148 × 310" delay={1.8} className="w-full">
-              <div className="flex flex-col items-start gap-2">
-                <Bubble>Build a mobile app.</Bubble>
-                <Phone dark motif={<img src="/home/petal.svg" alt="" width={55} height={55} />} />
+      {/* Desktop: the fan */}
+      <div ref={stage} id={`${s.id}-stage`} className="relative mx-auto mt-11 hidden h-[650px] w-full max-w-[1200px] md:block">
+        {APPS.map((a, j) => {
+          const p = pose(j, cur);
+          return (
+            <div
+              key={a.slug}
+              aria-hidden={p.hidden || undefined}
+              className={`gl-ph ${p.side ? "side" : ""} absolute left-1/2 top-5 -ml-[138px] aspect-[1170/2532] w-[276px] rounded-[44px] bg-[#111] p-[9px] shadow-[0_50px_80px_-40px_rgba(6,40,30,.55)]`}
+              style={{ transform: p.transform, zIndex: p.zIndex, opacity: p.opacity, filter: p.filter }}
+            >
+              <div className="relative size-full overflow-hidden rounded-[36px]">
+                <Screen slug={a.slug} name={a.name} priority={j === 0} />
+                {j === cur && near && <Live key={a.app} app={a.app} name={a.name} />}
               </div>
-            </Selection>
-          </div>
+              {p.side && (
+                <button type="button" tabIndex={-1} onClick={() => setCur(j)} aria-label={`Show ${a.name}`} className="absolute inset-0 cursor-pointer rounded-[44px]" />
+              )}
+            </div>
+          );
+        })}
+      </div>
 
-          <div className="h-float-down flex w-[177px] shrink-0 flex-col items-start gap-2" style={{ animationDelay: "0.7s" }}>
-            <Bubble>Show this month’s revenue.</Bubble>
-            <div className="flex w-full flex-col items-start gap-1.5 rounded-xl border border-[#e6e3e0] bg-white px-[11px] py-2.5">
-              <Bar w={42} color="#d7d7d7" />
-              <p className="text-[23px] font-bold leading-[26px] tracking-[-1px] text-[#555]">$1M</p>
-              <img src="/home/revenue.svg" alt="" width={154} height={46} />
-            </div>
-            <Bubble>Add a dark-mode switch.</Bubble>
-            <div className="flex w-full items-center justify-between rounded-[10px] bg-[#191919] px-2.5 py-3">
-              <p className="text-[11px] font-semibold leading-[15px] text-white">Dark mode</p>
-              <span className="h-[15px] w-[33px] rounded-[10px]" style={{ backgroundImage: ACCENT }} />
-            </div>
+      {/* Phones: a swipe row */}
+      <div className="gl-row -mx-6 mt-8 flex w-[calc(100%+48px)] snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-6 pt-2 md:hidden">
+        {APPS.map((a) => (
+          <div key={a.slug} className="flex w-[220px] shrink-0 snap-center flex-col items-center gap-3">
+            <a
+              href={`/apps/${a.app}/index.html`}
+              aria-label={`Open ${a.name}, live demo`}
+              className="gl-ph relative aspect-[1170/2532] w-full rounded-[40px] bg-[#111] p-2 shadow-[0_30px_50px_-30px_rgba(6,40,30,.55)]"
+            >
+              <Screen slug={a.slug} name={a.name} />
+              <span className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#0F2A22]/90 px-3 py-1.5 text-[12px] font-semibold text-white">Tap to try it</span>
+            </a>
+            <button type="button" onClick={() => pickRef(a.app)} aria-pressed={picked?.id === a.app} className="gl-ref">
+              {picked?.id === a.app ? "Reference picked" : `Use ${a.name} as reference`}
+            </button>
           </div>
+        ))}
+      </div>
 
-          <div className="h-float-up flex w-[285px] shrink-0 flex-col items-end gap-2" style={{ animationDelay: "1.05s" }}>
-            <Bubble>Make a landing page for our summer launch.</Bubble>
-            <div className="flex w-full flex-col items-start gap-3.5 rounded-[11px] px-[13px] py-3" style={{ backgroundImage: BLUE }}>
-              <Dots color="#f6e8ff" />
-              <div className="flex w-full items-center justify-between">
-                <div className="flex flex-col items-start gap-[9px]">
-                  <p className="text-[24px] font-bold leading-6 tracking-[-0.8px] text-white">
-                    Launch
-                    <br />
-                    week
-                  </p>
-                  <Bar w={90} color="#ddcfff" />
-                  <span className="h-[18px] w-[63px] rounded-xl bg-[#fff4e9]" />
-                </div>
-                <img src="/home/petal-lg.svg" alt="" width={111} height={111} />
-              </div>
-            </div>
-          </div>
-
-          <div className="h-float-down flex w-[177px] shrink-0 flex-col items-start gap-2">
-            <Bubble>Let shoppers filter by size.</Bubble>
-            <div className="flex w-full gap-[5px] rounded-[10px] bg-[#191919] px-2 py-2.5">
-              {["S", "M", "L"].map((s, i) => (
-                <span key={s} className={`rounded-[10px] px-[13px] py-1 text-[10px] font-bold leading-[13px] text-white ${i === 0 ? "bg-[#0000ea]" : "bg-[#272727]"}`}>
-                  {s}
-                </span>
-              ))}
-            </div>
-            <Bubble>Build a habit tracker.</Bubble>
-            <div className="flex w-full flex-col items-start gap-1.5 rounded-[11px] border border-[#e6e3e0] bg-white p-[11px]">
-              <Bar w={51} h={5} color="#d6d6d6" />
-              {STREAK.map((row, r) => (
-                <div key={r} className="flex gap-[3px]">
-                  {row.map((c, col) => (
-                    <span key={col} className="size-[9px] rounded-[2px]" style={{ background: streakColor(r, col, c) }} />
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="h-float-up flex w-[148px] shrink-0 flex-col items-start gap-2" style={{ animationDelay: "0.35s" }}>
-            <Bubble>Design a story for socials.</Bubble>
-            <Phone
-              dark={false}
-              motif={
-                <>
-                  <img src="/home/story.svg" alt="" width={50} height={50} />
-                  <span className="h-3 w-[69px] rounded-xl bg-[#fbf5e9]" />
-                </>
-              }
-            />
-          </div>
-
-          <div className="h-float-down flex w-[150px] shrink-0 flex-col items-start gap-2" style={{ animationDelay: "0.7s" }}>
-            <Bubble>Make a team handbook.</Bubble>
-            <div className="flex w-full flex-col items-start gap-2.5 rounded-[11px] bg-[#191919] px-3 py-3.5">
-              <Dots color="#777" />
-              <p className="text-[22px] font-bold leading-[27px] tracking-[-0.5px] text-white">Q4 plan</p>
-              <Bar w={101} h={5} color="#737373" />
-              <Bar w={88} color="#595959" />
-              <div className="flex h-[60px] w-full items-center justify-center rounded-md" style={{ backgroundImage: BLUE }}>
-                <img src="/home/petal-sm.svg" alt="" width={33} height={33} />
-              </div>
-              <Bar w={86} color="#717171" />
-            </div>
-          </div>
+      {/* Tabs and the front app's details (desktop) */}
+      <div className="relative z-30 hidden flex-col items-center md:flex">
+        <div role="tablist" aria-label="App designs" onKeyDown={onKey} className="gl-tabs relative mt-2 inline-flex gap-1.5 rounded-full border border-white/90 bg-white/70 p-1.5">
+          <span aria-hidden="true" className="gl-pill absolute bottom-1.5 left-0 top-1.5 rounded-full bg-[#0F2A22]" style={{ width: pill.w, transform: `translateX(${pill.x}px)` }} />
+          {APPS.map((a, j) => (
+            <button
+              key={a.slug}
+              ref={(el) => { tabs.current[j] = el; }}
+              type="button"
+              role="tab"
+              aria-selected={j === cur}
+              aria-controls={`${s.id}-stage`}
+              tabIndex={j === cur ? 0 : -1}
+              onClick={() => setCur(j)}
+              className={`relative z-[1] rounded-full px-4 py-2 text-[14px] font-medium transition-colors duration-300 ${j === cur ? "text-white" : "text-[#2C4A3F] hover:text-[#0F2A22]"}`}
+            >
+              {a.tab}
+            </button>
+          ))}
+        </div>
+        <div key={app.slug} className="mt-6" aria-live="polite">
+          <p>
+            <b className="text-[20px] tracking-[-0.02em] text-[#0F2A22]">{app.name}</b>
+            <span className="ml-2 text-[14px] text-[#5b6f67]">{app.kind}</span>
+          </p>
+          <ul className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2">
+            {app.flows.map((f) => (
+              <li key={f} className="flex items-center gap-2 text-[13.5px] text-[#2C4A3F]">
+                <span aria-hidden="true" className="gl-tick size-4 shrink-0 rounded-full" />
+                {f}
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={() => pickRef(app.app)} aria-pressed={picked?.id === app.app} className="gl-ref mt-5">
+            {picked?.id === app.app ? `${app.name} is your reference` : `Use ${app.name} as reference`}
+          </button>
+          <p className="mt-3.5 text-[14px] text-[#2C4A3F]">
+            <span className="mr-1.5 inline-block size-2 animate-pulse rounded-full bg-[#22b07d] align-middle" aria-hidden="true" />
+            Live: tap and scroll the app above.{" "}
+            <a href={`/apps/${app.app}/index.html`} className="font-semibold text-[#0e7c61] hover:underline">
+              Open {app.name} full screen
+            </a>
+          </p>
         </div>
       </div>
     </section>

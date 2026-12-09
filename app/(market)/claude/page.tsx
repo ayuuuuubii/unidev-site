@@ -36,7 +36,7 @@ export default function ClaudePage() {
         <p style={{ color: "var(--mk-ink-2)" }}>Your account has the same guide, with your own designs as examples, and the ZIP and Figma buttons next to each purchase.</p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <Link className="mk-btn mk-btn-lime" href="/account/claude">Open my Claude guide</Link>
-          <Link className="mk-btn mk-btn-line" href="/templates">Browse designs</Link>
+          <Link className="mk-btn mk-btn-line" href="/#gallery">Browse designs</Link>
         </div>
       </section>
     </div>

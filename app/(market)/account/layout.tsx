@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AccountNav } from "@/components/market/AccountNav";
 import { requireUser } from "@/lib/account";
+import "@/components/market/account.css";
 
 export const metadata: Metadata = { title: { default: "My account", template: "%s · My account · unidev.online" }, robots: { index: false } };
 

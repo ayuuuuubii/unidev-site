@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { ClaudeIcon } from "@/components/market/ClaudeIcon";
-import { ChevronDown, Gift, LayoutDashboard, LayoutTemplate, Menu, ShoppingBag, ShoppingCart, Smartphone, User, X, Grid2x2 } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LayoutTemplate, Menu, ShoppingBag, Smartphone, User, X, Grid2x2 } from "lucide-react";
 import { useMarket } from "@/components/market/Providers";
 
 type Cat = { slug: string; name: string; summary: string; count: number };
@@ -17,7 +17,7 @@ const CAT_ICON: Record<string, React.ComponentType<{ "aria-hidden"?: boolean }>>
   "mobile-ui": Smartphone,
 };
 
-/** Desktop: logo, Templates, Categories, Freebies, My Account, cart. Phones: logo, account, cart and a menu sheet. */
+/** Desktop: logo, Studio, App designs, Pricing, Use with Claude, My Account. Phones: logo, account and a menu sheet. */
 // The path is only known at request time, so the static shell renders the header without it and the
 // path-aware copy streams in (Cache Components needs usePathname inside Suspense).
 export function Header({ categories }: { categories: Cat[] }) {
@@ -68,7 +68,6 @@ function HeaderView({ categories, path }: { categories: Cat[]; path: string | nu
   }, [sheet]);
 
   const current = (href: string) => (path === href ? "page" : undefined);
-  const count = cart.length;
 
   return (
     <header className={`mk-head${scrolled ? " is-scrolled" : ""}`}>
@@ -78,27 +77,9 @@ function HeaderView({ categories, path }: { categories: Cat[]; path: string | nu
         </Link>
 
         <nav className="mk-nav" aria-label="Primary">
-          <Link href="/templates" aria-current={current("/templates")}>Templates</Link>
-          <div className="mk-drop" ref={dropRef} data-open={drop}>
-            <button type="button" aria-expanded={drop} aria-controls="mk-cats-menu" onClick={() => setDrop((d) => !d)}>
-              Categories <ChevronDown aria-hidden="true" />
-            </button>
-            <div className="mk-drop-panel" id="mk-cats-menu">
-              {categories.map((c) => {
-                const Icon = CAT_ICON[c.slug] ?? Grid2x2;
-                return (
-                  <Link key={c.slug} href={`/category/${c.slug}`}>
-                    <span className="mk-drop-ic"><Icon aria-hidden /></span>
-                    <span>
-                      <strong>{c.name}</strong>
-                      <small>{c.count > 0 ? `${c.count} ${c.count === 1 ? "product" : "products"}` : "Coming soon"}</small>
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-          <Link href="/freebies" aria-current={current("/freebies")}>Freebies</Link>
+          <Link href="/#prompt">Studio</Link>
+          <Link href="/#gallery">App designs</Link>
+          <Link href="/#pricing">Pricing</Link>
           <Link href="/claude" aria-current={current("/claude")} className="mk-nav-claude"><ClaudeIcon /> Use with Claude</Link>
         </nav>
 
@@ -106,10 +87,6 @@ function HeaderView({ categories, path }: { categories: Cat[]; path: string | nu
           <Link className="mk-account-btn" href="/account" aria-label="My account">
             <User aria-hidden="true" />
             <span>My Account</span>
-          </Link>
-          <Link className="mk-icon-btn" href="/cart" aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}>
-            <ShoppingCart aria-hidden="true" />
-            {count > 0 && <span className="mk-count">{count}</span>}
           </Link>
           <button type="button" className="mk-icon-btn mk-menu-btn" aria-label="Open menu" aria-expanded={sheet} onClick={() => setSheet(true)}>
             <Menu aria-hidden="true" />
@@ -129,23 +106,9 @@ function HeaderView({ categories, path }: { categories: Cat[]; path: string | nu
                 <X aria-hidden="true" />
               </button>
             </div>
-            <Link href="/templates"><Grid2x2 aria-hidden="true" />All templates</Link>
-            <div className="mk-sheet-group">
-              <p>Categories</p>
-              {categories.map((c) => {
-                const Icon = CAT_ICON[c.slug] ?? Grid2x2;
-                return (
-                  <Link key={c.slug} href={`/category/${c.slug}`}>
-                    <Icon aria-hidden />
-                    {c.name}
-                  </Link>
-                );
-              })}
-            </div>
-            <Link href="/freebies"><Gift aria-hidden="true" />Freebies</Link>
+            <Link href="/#prompt"><Grid2x2 aria-hidden="true" />Studio</Link>
             <Link href="/claude"><ClaudeIcon />Use with Claude</Link>
             <Link href="/account"><User aria-hidden="true" />My Account</Link>
-            <Link href="/cart"><ShoppingCart aria-hidden="true" />Cart{count > 0 ? ` (${count})` : ""}</Link>
           </div>
         )}
       </div>

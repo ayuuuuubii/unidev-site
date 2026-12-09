@@ -1,76 +1,131 @@
 "use client";
 
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { Selection } from "./Selection";
+import { launchStudio } from "../studio-app/launch";
+import { RefChip } from "../studio-app/RefChip";
+import { useReference } from "../studio-app/useReference";
+import type { Section } from "./doc";
+import { ek, Img, T } from "./edit";
 
-/** Final call to action (Figma 30:609) and footer (30:625), on one shared gradient image. */
-export function Closing() {
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+/**
+ * Final call to action and footer. The call to action is a deep green panel: the question, one line on what happens
+ * next, the prompt box (it keeps the text and goes to sign-up, like the hero's), and on the right three of our real
+ * app screens in phone frames. As the panel scrolls into view the phones rise and fan out, tied to the scroll.
+ * People who ask for less motion get the phones already in place.
+ */
+const PHONES = [
+  { slug: "vela-fashion-shop-app", name: "Vela", end: { x: -150, y: 60, r: -9 } },
+  { slug: "fennec-banking-app", name: "Fennec", end: { x: 0, y: 0, r: 0 } },
+  { slug: "m-snack-food-delivery-app", name: "M Snack", end: { x: 150, y: 60, r: 9 } },
+];
+
+export function Closing({ s }: { s: Section }) {
   const [value, setValue] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  const router = useRouter();
+  const root = useRef<HTMLDivElement>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const [ref, clearRef] = useReference();
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!value.trim()) return input.current?.focus();
-    try {
-      sessionStorage.setItem("studio-prompt", value);
-    } catch {}
-    router.push("/register");
+    launchStudio(value.trim(), ref, form.current);
   };
 
+  useGSAP(
+    () => {
+      const phones = gsap.utils.toArray<HTMLElement>(".cl-phone");
+      const place = (i: number) => PHONES[i]!.end;
+      gsap.matchMedia().add(
+        { motion: "(prefers-reduced-motion: no-preference)", still: "(prefers-reduced-motion: reduce)" },
+        (ctx) => {
+          if (ctx.conditions?.still) {
+            phones.forEach((el, i) => gsap.set(el, { x: place(i).x, y: place(i).y, rotate: place(i).r }));
+            return;
+          }
+          gsap.from(".cl-copy > *", {
+            y: 30, autoAlpha: 0, duration: 0.7, stagger: 0.1, ease: "power3.out",
+            scrollTrigger: { trigger: ".cl-panel", start: "top 75%", once: true },
+          });
+          gsap.fromTo(
+            phones,
+            { x: 0, y: 260, rotate: 0 },
+            {
+              x: (i) => place(i).x,
+              y: (i) => place(i).y,
+              rotate: (i) => place(i).r,
+              ease: "none",
+              scrollTrigger: { trigger: ".cl-panel", start: "top 90%", end: "center 55%", scrub: 0.8 },
+            },
+          );
+        },
+      );
+    },
+    { scope: root },
+  );
+
   return (
-    <div className="relative overflow-hidden bg-[#191919]">
-      <img src="/home/closing-bg.webp" alt="" className="pointer-events-none absolute inset-0 size-full object-cover" />
-      <section aria-labelledby="cta-title" className="relative flex h-[472px] flex-col items-center justify-center gap-[37px] px-5">
-        <h2 id="cta-title" className="text-center text-[clamp(28px,2.6vw,36px)] font-bold leading-[1.25] tracking-[-1.35px] text-[#0d1330]">
-          Ready to bring your idea to life?
-        </h2>
-        <Selection label="Prompt box" size="472 × 88" delay={4.2} className="w-full max-w-[472px]">
-          <form onSubmit={submit} className="flex w-full flex-col gap-2.5 rounded-[27px] border border-[#e7e7e7] bg-white px-4 py-3">
-            <label htmlFor="cta-prompt" className="sr-only">
-              Describe what to build
-            </label>
-            <input
-              id="cta-prompt"
-              ref={input}
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-              placeholder="Ask uniDev Studio to build a blog…"
-              className="w-full bg-transparent text-[15px] leading-[21px] text-[#1a1a1a] outline-none placeholder:text-[#626262]"
-            />
-            <div className="flex w-full items-center justify-between">
-              <button type="button" aria-label="Attach a reference" className="flex size-[31px] items-center justify-center rounded-full border border-[#e2e2e2] bg-[#fafafa] hover:bg-white">
-                <img src="/home/add.svg" alt="" width={15} height={15} />
+    <div ref={root} {...ek(s)} className="relative">
+      <Img s={s} f="bg" className="pointer-events-none absolute inset-0 size-full object-cover" />
+      <section aria-labelledby={`${s.id}-title`} className="relative px-5 py-[90px] lg:px-[120px]">
+        <div className="cl-panel relative mx-auto grid max-w-[1114px] overflow-hidden rounded-[36px] bg-[#0F2A22] lg:grid-cols-[1.05fr_1fr]">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ backgroundImage: "radial-gradient(60% 70% at 100% 100%, rgba(93,200,160,.35), transparent 70%), radial-gradient(45% 50% at 85% 10%, rgba(255,122,26,.22), transparent 70%)" }} />
+          <div className="cl-copy relative flex flex-col items-start gap-5 px-7 pb-4 pt-12 sm:px-12 lg:py-16">
+            <T s={s} f="title" as="h2" id={`${s.id}-title`} className="text-[clamp(32px,3.4vw,48px)] font-bold leading-[1.08] tracking-[-0.045em] text-white" />
+            <T s={s} f="sub" as="p" className="max-w-[440px] text-[17px] leading-[26px] text-white/80" />
+            <form ref={form} onSubmit={submit} className="mt-2 flex w-full max-w-[480px] items-center gap-3 rounded-full bg-white py-2 pl-5 pr-2 shadow-[0_20px_40px_-20px_rgba(0,0,0,.5)]">
+              <label htmlFor={`${s.id}-prompt`} className="sr-only">
+                Describe the app you want
+              </label>
+              <input
+                id={`${s.id}-prompt`}
+                ref={input}
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                placeholder={s.props.placeholder}
+                className="min-w-0 flex-1 bg-transparent text-[15px] leading-[21px] text-[#0F2A22] outline-none placeholder:text-[#5f7a6d]"
+              />
+              <button type="submit" aria-label="Start my app" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#FF7A1A] transition-[background-color,transform] hover:scale-105 hover:bg-[#FF8F3D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF7A1A]">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B1400" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
               </button>
-              <div className="flex items-center gap-[22px]">
-                <span className="flex items-center gap-1.5 text-[13px] leading-[18px] text-[#626262]">
-                  Build
-                  <img src="/home/chevron.svg" alt="" width={12} height={12} />
-                </span>
-                <button type="submit" aria-label="Send" className="flex size-[17px] items-center justify-center">
-                  <img src="/home/mic.svg" alt="" width={17} height={17} />
-                </button>
+            </form>
+            {ref && <RefChip app={ref} onClear={clearRef} dark />}
+            <T s={s} f="note" as="p" className="text-[13px] text-white/65" />
+          </div>
+          <div aria-hidden="true" className="relative h-[340px] sm:h-[400px] lg:h-auto lg:min-h-[440px]">
+            {PHONES.map((p, i) => (
+              <div
+                key={p.slug}
+                className="cl-phone absolute left-1/2 top-10 -ml-[95px] w-[190px] rounded-[34px] bg-[#0a1c16] p-[7px] shadow-[0_40px_60px_-30px_rgba(0,0,0,.7)] will-change-transform lg:top-14"
+                style={{ zIndex: i === 1 ? 2 : 1 }}
+              >
+                <div className="relative aspect-[1170/2532] overflow-hidden rounded-[28px]">
+                  <Image src={`/previews/${p.slug}/cover.webp`} alt="" fill sizes="190px" className="object-cover" />
+                </div>
               </div>
-            </div>
-          </form>
-        </Selection>
+            ))}
+          </div>
+        </div>
       </section>
 
-      <footer className="relative px-5 py-[73px] lg:px-[163px]">
-        <div className="mx-auto flex max-w-[1114px] flex-col gap-[39px] text-[#0d1330]">
+      <footer className="relative px-5 pb-12 pt-4 lg:px-[120px]">
+        <div className="mx-auto flex max-w-[1114px] flex-col gap-[39px] text-[#0F2A22]">
           <div className="grid grid-cols-2 gap-6 md:grid-cols-5">
-            <Link href="/" className="col-span-2 flex items-center gap-2 self-start md:col-span-1">
-              <span
-                className="flex size-[23px] items-center justify-center rounded-[7px]"
-                style={{ backgroundImage: "linear-gradient(120.17deg, rgb(72,58,255) 3.68%, rgb(0,0,234) 44.85%, rgb(0,52,173) 77.21%)" }}
-              >
-                <img src="/home/sparkle.svg" alt="" width={16} height={16} />
-              </span>
-              <span className="text-[21px] font-bold leading-[25px] tracking-[-0.75px]">uniDev Studio</span>
-            </Link>
+            <div className="col-span-2 flex flex-col items-start gap-3 md:col-span-1">
+              <Link href="/" className="flex items-center gap-2">
+                <img src="/home/logo.png" alt="" width={26} height={26} className="size-[26px] object-contain" />
+                <T s={s} f="brand" className="text-[21px] font-bold leading-[25px] tracking-[-0.75px]" />
+              </Link>
+              <T s={s} f="tagline" as="p" className="max-w-[220px] text-[13px] leading-[20px] text-[#2C4A3F]" />
+            </div>
             {[
-              ["Product", [["Pricing", "#pricing"], ["How it works", "#how-title"], ["Mobile apps", "#mobile-title"]]],
+              ["Product", [["Pricing", "#pricing"], ["How it works", "#how"], ["Mobile apps", "#mobile"]]],
               ["Solutions", [["For work", "/templates"], ["Small businesses", "/templates"], ["Personal projects", "/freebies"]]],
               ["Resources", [["Learn", "/claude"], ["Templates", "/templates"], ["FAQ", "#faq"]]],
               ["Community", [["Contact", "/account/support"], ["Privacy", "/privacy"], ["Terms", "/terms"]]],
@@ -78,16 +133,16 @@ export function Closing() {
               <nav key={title as string} aria-label={title as string} className="flex flex-col items-start gap-3">
                 <p className="text-[15px] font-semibold leading-[21px]">{title as string}</p>
                 {(links as string[][]).map(([label, href]) => (
-                  <Link key={label} href={href} className="text-[13px] leading-[19px] hover:underline">
+                  <Link key={label} href={href} className="text-[14px] leading-[20px] text-[#2C4A3F] transition-colors hover:text-[#0e7c61]">
                     {label}
                   </Link>
                 ))}
               </nav>
             ))}
           </div>
-          <div className="flex justify-between border-t border-[rgba(13,19,48,0.24)] pt-5 text-[12px] leading-[18px]">
-            <p>© uniDev Studio</p>
-            <p>English</p>
+          <div className="flex justify-between border-t border-[#cfe4d9] pt-5 text-[12px] leading-[18px]">
+            <T s={s} f="copyright" as="p" />
+            <T s={s} f="lang" as="p" />
           </div>
         </div>
       </footer>

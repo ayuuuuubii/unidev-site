@@ -1,48 +1,48 @@
 import Link from "next/link";
-import { Gradient, NAV_GRADIENT } from "./Gradient";
+import { safeHref, type Section } from "./doc";
+import { ek, Img, T } from "./edit";
 
-/** Navigation (Figma 30:7): light shader gradient bar, serif labels, MCP pill, Sign in and Get started. */
-export function Nav() {
+/** Navigation (Figma 30:7): a floating glass pill that stays on top while scrolling; every link is its own outlined pill. */
+export function Nav({ s }: { s: Section }) {
+  const p = s.props;
+  const pill = "rounded-full border border-[rgba(15,42,34,0.14)] px-[15px] py-[7px] text-[13px] font-medium leading-[18px] text-[#0F2A22] transition-colors hover:bg-white/70";
   return (
-    <header className="relative z-20 flex flex-col items-center bg-[#ece8f8] px-5 py-[13px] lg:px-[163px]">
-      <Gradient params={NAV_GRADIENT} />
-      <div className="relative flex w-full max-w-[1114px] items-center justify-between font-serif4">
-        <Link href="/" className="flex items-center gap-2" aria-label="uniDev Studio home">
-          <img src="/home/logo.png" alt="" width={23} height={23} className="size-[23px] object-contain" />
-          <span className="text-[21px] font-bold leading-[25px] tracking-[-0.75px] text-[#151b3c]">uniDev Studio</span>
+    <header {...ek(s)} className="sticky top-0 z-30 -mb-[72px] flex h-[72px] flex-col items-center px-3 pt-3 sm:px-5 sm:pt-4">
+      <div className="flex w-full max-w-[1114px] items-center justify-between rounded-full border border-white/80 bg-white/55 p-[7px] font-serif4 shadow-[0_8px_30px_-12px_rgba(6,40,30,0.25)] backdrop-blur-xl backdrop-saturate-150">
+        <Link href="/" className={`flex items-center gap-2 py-[5px] pl-[10px] pr-[15px] ${pill}`} aria-label={`${p.brand} home`}>
+          <Img s={s} f="logo" width={23} height={23} className="size-[23px] object-contain" />
+          <T s={s} f="brand" className="text-[19px] font-bold leading-[23px] tracking-[-0.6px] text-[#0F2A22]" />
         </Link>
-        <nav aria-label="Main" className="hidden items-center gap-6 md:flex">
-          <Link href="/templates" className="flex items-center gap-1 text-[13px] font-medium leading-[18px] text-[#222745] hover:text-[#0000ea]">
-            Design
+        <nav aria-label="Main" className="hidden items-center gap-2 md:flex">
+          <Link href={safeHref(p.l1Href)} className={`flex items-center gap-1 ${pill}`}>
+            <T s={s} f="l1" />
             <img src="/home/nav-chevron.svg" alt="" width={11} height={11} className="size-[11px]" />
           </Link>
           <Link
-            href="/claude"
-            className="flex items-center gap-1.5 rounded-full border border-white/25 bg-[#15183c] py-[5px] pl-2.5 pr-3 text-[13px] font-bold leading-[18px] text-white transition-transform hover:-translate-y-px"
+            href={safeHref(p.mcpHref)}
+            className={`flex items-center gap-1.5 font-bold ${pill}`}
           >
             <img src="/home/mcp-symbol.png" alt="" width={16} height={16} className="size-4 object-contain" />
-            MCP Claude
+            <T s={s} f="mcp" />
           </Link>
-          <Link href="/freebies" className="text-[13px] font-medium leading-[18px] text-[#222745] hover:text-[#0000ea]">
-            Community
-          </Link>
-          <a href="#pricing" className="text-[13px] font-medium leading-[18px] text-[#222745] hover:text-[#0000ea]">
-            Pricing
-          </a>
+          <T s={s} f="l3" as={Link} href={safeHref(p.l3Href)} className={pill} />
+          <T s={s} f="l4" as={Link} href={safeHref(p.l4Href)} className={pill} />
         </nav>
-        <div className="flex items-center gap-[11px]">
-          <Link
-            href="/login"
-            className="hidden rounded-full border border-[rgba(0,52,173,0.33)] px-[15px] py-2 text-[13px] font-medium leading-[18px] text-[#0034ad] transition-colors hover:bg-white/60 sm:block"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-full border border-[#0000ea] bg-[#0000ea] px-[15px] py-2 text-[13px] font-bold leading-[18px] text-white transition-colors hover:bg-[#1a1aff]"
-          >
-            Get started
-          </Link>
+        <div className="flex items-center gap-2">
+          <T
+            s={s}
+            f="signIn"
+            as={Link}
+            href={safeHref(p.signInHref)}
+            className={`hidden sm:block ${pill}`}
+          />
+          <T
+            s={s}
+            f="cta"
+            as={Link}
+            href={safeHref(p.ctaHref)}
+            className="rounded-full border border-[#FF7A1A] bg-[#FF7A1A] px-[17px] py-[7px] text-[13px] font-bold leading-[18px] text-[#2B1400] transition-colors hover:bg-[#FF8F3D]"
+          />
         </div>
       </div>
     </header>

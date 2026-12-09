@@ -1,0 +1,16 @@
+{
+  "updatedAt": "2026-12-09T00:00:00.000Z",
+  "sections": [
+    { "id": "nav", "type": "nav", "props": {} },
+    { "id": "hero", "type": "hero", "props": {} },
+    { "id": "layers", "type": "layers", "props": {} },
+    { "id": "gallery", "type": "gallery", "props": {} },
+    { "id": "features", "type": "features", "props": {} },
+    { "id": "how", "type": "how", "props": {} },
+    { "id": "mobile", "type": "mobile", "props": {} },
+    { "id": "pricing", "type": "pricing", "props": {} },
+    { "id": "faq", "type": "faq", "props": {} },
+    { "id": "closing", "type": "closing", "props": {} }
+  ],
+  "styles": {}
+}

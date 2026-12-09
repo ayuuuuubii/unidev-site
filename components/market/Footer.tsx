@@ -9,8 +9,7 @@ export function Footer({ categories, title, note }: { categories: { slug: string
         <div className="mk-foot-cta">
           <h2>{title}</h2>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <Link className="mk-btn mk-btn-lime mk-btn-lg" href="/templates">Explore templates</Link>
-            <Link className="mk-btn mk-btn-white mk-btn-lg" href="/freebies">Explore freebies</Link>
+            <Link className="mk-btn mk-btn-lime mk-btn-lg" href="/#prompt">Start your app</Link>
           </div>
         </div>
         <div className="mk-foot-grid">
@@ -18,20 +17,12 @@ export function Footer({ categories, title, note }: { categories: { slug: string
             <Image src="/unidev-logo-light.png" alt="unidev.online" width={640} height={189} />
             <p>{note}</p>
           </div>
-          <nav aria-label="Categories">
-            <h3>Categories</h3>
+          <nav aria-label="uniDev">
+            <h3>uniDev</h3>
             <ul>
-              {categories.map((c) => (
-                <li key={c.slug}><Link href={`/category/${c.slug}`}>{c.name}</Link></li>
-              ))}
-            </ul>
-          </nav>
-          <nav aria-label="Shop">
-            <h3>Shop</h3>
-            <ul>
-              <li><Link href="/templates">All templates</Link></li>
-              <li><Link href="/freebies">Free templates</Link></li>
-              <li><Link href="/cart">Cart</Link></li>
+              <li><Link href="/#prompt">Studio</Link></li>
+              <li><Link href="/#gallery">App designs</Link></li>
+              <li><Link href="/#pricing">Pricing</Link></li>
               <li><Link href="/account">My account</Link></li>
             </ul>
           </nav>

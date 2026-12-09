@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Bot, Image as ImageIcon, MousePointerClick, Paintbrush, Pencil, Type, Undo2, X } from "lucide-react";
 import "./live-edit.css";
 
@@ -94,7 +95,14 @@ function imageSrc(img: HTMLImageElement): string {
   }
 }
 
+/** Not shown inside the live editor (/editor and its canvas), which has its own tools. */
 export function LiveEdit() {
+  const path = usePathname();
+  if (path?.startsWith("/editor")) return null;
+  return <LiveEditPanel />;
+}
+
+function LiveEditPanel() {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("text");
   const [picking, setPicking] = useState(false);

@@ -1,0 +1,50 @@
+/* Auth pages in the home page's palette (deep green, mint, tangerine). Scoped to .mk-auth so the rest of the store
+   is unchanged. Double class selectors win over the store's theme rules. */
+.mk-auth.mk-auth { background: linear-gradient(160deg, #dff3ea 0%, #eef8f3 45%, #fdf1e7 100%); }
+
+.mk-auth .mk-auth-side {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  margin: 16px; border-radius: 32px; padding: clamp(28px, 4vw, 52px);
+  background:
+    radial-gradient(60% 50% at 100% 100%, rgba(93, 200, 160, 0.32), transparent 70%),
+    radial-gradient(45% 40% at 90% 0%, rgba(255, 122, 26, 0.22), transparent 70%),
+    #0F2A22;
+}
+.mk-auth .mk-auth-brand { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.mk-auth .mk-auth-brand img { width: 56px; height: 56px; object-fit: contain; }
+.mk-auth .mk-auth-brand span { color: #fff; font-size: clamp(28px, 2.6vw, 38px); font-weight: 700; letter-spacing: -0.045em; }
+.mk-auth .mk-auth-side p { color: rgba(255, 255, 255, 0.72); max-width: 32ch; margin: 0; text-align: center; font-size: 16px; line-height: 1.5; }
+
+.mk-auth .mk-auth-card {
+  width: min(440px, 100%); padding: clamp(24px, 3vw, 40px); border-radius: 28px;
+  background: rgba(255, 255, 255, 0.88); border: 1px solid #dcebe3;
+  box-shadow: 0 30px 60px -40px rgba(6, 40, 30, 0.45);
+}
+.mk-auth .mk-auth-card h1 { color: #0F2A22; letter-spacing: -0.045em; }
+.mk-auth .mk-auth-card header p { color: #2C4A3F !important; }
+.mk-auth .mk-field label { color: #0F2A22; }
+.mk-auth .mk-input { border-radius: 14px; border-color: #cfe4d9; }
+.mk-auth .mk-input:focus { border-color: #0e7c61; box-shadow: 0 0 0 4px rgba(14, 124, 97, 0.14); }
+.mk-auth .mk-btn.mk-btn-ink {
+  --b-bg: #0F2A22; --b-line: #0F2A22; --b-fg: #fff;
+  text-transform: none; letter-spacing: 0; box-shadow: none; border-radius: 999px; font-weight: 700;
+}
+.mk-auth .mk-btn.mk-btn-ink:hover { --b-bg: #17402f; --b-line: #17402f; }
+.mk-auth .mk-btn.mk-btn-ink:focus-visible { outline: 2px solid #0e7c61; outline-offset: 3px; }
+.mk-auth .mk-btn.mk-btn-line { --b-line: #cfe4d9; --b-fg: #0F2A22; box-shadow: none; text-transform: none; }
+.mk-auth .mk-link { color: #0e7c61; }
+.mk-auth .mk-auth-foot { color: #2C4A3F; }
+
+@media (max-width: 960px) {
+  .mk-auth .mk-auth-side { display: none; }
+}
+
+/* Drop the store's brutalist button treatment (ring outline, offset shadow, sweep, skew) on these pages. */
+.mk-auth .mk-btn.mk-btn { outline: 0; box-shadow: none; width: 100%; min-height: 54px; font-size: 16px; }
+.mk-auth .mk-btn.mk-btn::before { display: none; }
+.mk-auth .mk-btn.mk-btn:hover { transform: translateY(-1px); box-shadow: 0 14px 24px -16px rgba(6, 40, 30, 0.6); }
+.mk-auth .mk-btn.mk-btn:active { transform: scale(0.98); box-shadow: none; background: var(--b-bg); color: var(--b-fg); }
+.mk-auth .mk-btn.mk-btn:hover .mk-btn-text, .mk-auth .mk-btn.mk-btn:hover > svg { transform: none; }
+.mk-auth .mk-btn.mk-btn:focus-visible { outline: 2px solid #0e7c61; outline-offset: 3px; }
+.mk-auth .mk-btn.mk-btn-ghost { width: auto; min-height: 0; }
+.mk-auth .mk-btn.mk-btn-ghost:hover { box-shadow: none; transform: none; }
