@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { LEGAL } from "@/lib/legal";
 
-export function Footer({ categories, title, note }: { categories: { slug: string; name: string }[]; title: string; note: string }) {
+export function Footer({ title, note }: { categories?: { slug: string; name: string }[]; title: string; note: string }) {
   return (
     <footer className="mk-foot">
       <div className="mk-wrap">
@@ -29,7 +29,7 @@ export function Footer({ categories, title, note }: { categories: { slug: string
           <nav aria-label="Help">
             <h3>Help</h3>
             <ul>
-              <li><Link href="/account/downloads">Download again</Link></li>
+              <li><Link href="/account/projects">My projects</Link></li>
               <li><Link href="/claude">Use with Claude</Link></li>
               <li><Link href="/account/support">Support center</Link></li>
               <li><a href={`mailto:${LEGAL.email}`}>Contact</a></li>
@@ -47,7 +47,7 @@ export function Footer({ categories, title, note }: { categories: { slug: string
         </div>
         <div className="mk-foot-base">
           <span>© 2026 unidev.online. All rights reserved.</span>
-          <span>Payments are processed securely by Polar, our merchant of record.</span>
+          <span>The AI runs on your own account; uniDev never stores your key.</span>
         </div>
       </div>
     </footer>

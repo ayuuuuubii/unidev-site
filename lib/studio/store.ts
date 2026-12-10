@@ -38,20 +38,36 @@ export async function freeLeft(userId: string) {
   return Math.max(0, FREE_GENERATIONS - (count ?? 0));
 }
 
-/** Saves a newly generated app: the project, its first version, and the generation that counts against the free ones. */
-export async function createProject(opts: { userId: string; idea: string; referenceApp: string | null; doc: Doc; provider: "anthropic" | "openai" | "connector"; model: string }) {
+/**
+ * Saves a newly generated app: the generation that counts against the free ones, the project and its first version.
+ * The generation is claimed first: the database refuses it past the free limit (trigger studio_generations_limit),
+ * so two generations finishing together can't both pass. If saving fails, the generation is given back.
+ */
+export async function createProject(opts: { userId: string; idea: string; referenceApp: string | null; doc: Doc; provider: "anthropic" | "openai" | "connector"; model: string }): Promise<{ id: string } | { error: "limit" | "save" }> {
   const db = supabaseAdmin();
+  const { data: gen, error: genError } = await db
+    .from("studio_generations")
+    .insert({ user_id: opts.userId, provider: opts.provider, model: opts.model.slice(0, 100), screens: opts.doc.screens.length })
+    .select("id")
+    .single();
+  if (genError || !gen) return { error: genError?.message.includes("studio_free_limit") ? "limit" : "save" };
+  const giveBack = () => db.from("studio_generations").delete().eq("id", gen.id);
+
   const { data: project, error } = await db
     .from("studio_projects")
     .insert({ user_id: opts.userId, title: opts.doc.plan.appName.slice(0, 120) || "Untitled app", idea: opts.idea.slice(0, 4000), reference_app: opts.referenceApp, platform: "both" })
     .select("id")
     .single();
-  if (error || !project) return null;
+  if (error || !project) {
+    await giveBack();
+    return { error: "save" };
+  }
   const saved = await saveVersion(project.id, 0, opts.doc, "ai", "First generation");
   if (!saved) {
     await db.from("studio_projects").delete().eq("id", project.id);
-    return null;
+    await giveBack();
+    return { error: "save" };
   }
-  await db.from("studio_generations").insert({ user_id: opts.userId, project_id: project.id, version_id: saved.id, provider: opts.provider, model: opts.model.slice(0, 100), screens: opts.doc.screens.length });
-  return project.id as string;
+  await db.from("studio_generations").update({ project_id: project.id, version_id: saved.id }).eq("id", gen.id);
+  return { id: project.id as string };
 }

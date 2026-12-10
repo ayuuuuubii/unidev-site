@@ -18,13 +18,13 @@ export type Texts = {
 export const DEFAULT_THEME: Theme = { bg: "#f6f4ef", ink: "#0e0e12", violet: "#6d4aff", violetSoft: "#e9e4ff", lime: "#c8f169", deep: "#0b0b10", radius: 1 };
 export const DEFAULT_TEXTS: Texts = {
   announcementTag: "New",
-  announcement: "Kora, Stride and Vela app designs are live",
-  heroTitle: "Design better.\nBuild faster.",
-  heroLead: "Discover premium website templates, UI kits and digital experiences designed for creators, developers and businesses.",
-  heroPrimary: "Explore Templates", heroPrimaryHref: "/templates",
-  heroSecondary: "Explore Freebies", heroSecondaryHref: "/freebies",
-  footerTitle: "Start with something finished.",
-  footerNote: "Website templates, dashboards and mobile app designs for creators, developers and businesses. Pay once, download any time from your account.",
+  announcement: "uniDev Studio: describe your app, your own AI designs it",
+  heroTitle: "Describe your app.\nSee it designed.",
+  heroLead: "uniDev Studio designs mobile apps for iPhone and Android from your idea, with your own AI. Two free generations, changes are free.",
+  heroPrimary: "Start your app", heroPrimaryHref: "/#prompt",
+  heroSecondary: "Use with Claude", heroSecondaryHref: "/claude",
+  footerTitle: "Your next app starts with one sentence.",
+  footerNote: "uniDev Studio designs mobile apps for iPhone and Android from your idea, with your own AI. Every app is saved in your account, with its versions.",
 };
 
 const anon = () =>

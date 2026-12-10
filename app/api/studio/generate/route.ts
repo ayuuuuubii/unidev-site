@@ -51,9 +51,12 @@ export async function POST(req: Request) {
         const out = await generateApp({ apiKey, idea, reference, model, emit: send });
         send({ type: "step", text: "Saving your project" });
         const doc = { plan: out.plan, screens: out.screens.map(({ id, title, html }) => ({ id, title, html })) };
-        const projectId = await createProject({ userId: user.id, idea, referenceApp: refApp?.id ?? null, doc, provider: "anthropic", model: out.model });
-        if (!projectId) throw new Error("save project");
-        send({ type: "done", projectId });
+        const saved = await createProject({ userId: user.id, idea, referenceApp: refApp?.id ?? null, doc, provider: "anthropic", model: out.model });
+        if ("error" in saved) {
+          send({ type: "error", message: saved.error === "limit" ? "You have used your 2 free generations. Plans are coming soon; editing stays free." : "Your app was designed but could not be saved. Try again." });
+          return;
+        }
+        send({ type: "done", projectId: saved.id });
       } catch (err) {
         const saving = err instanceof Error && err.message.startsWith("save ");
         send({ type: "error", message: saving ? "Your app was designed but could not be saved. Try again." : explain(err) });

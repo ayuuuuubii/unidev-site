@@ -126,9 +126,9 @@ export function Closing({ s }: { s: Section }) {
             </div>
             {[
               ["Product", [["Pricing", "#pricing"], ["How it works", "#how"], ["Mobile apps", "#mobile"]]],
-              ["Solutions", [["For work", "/templates"], ["Small businesses", "/templates"], ["Personal projects", "/freebies"]]],
-              ["Resources", [["Learn", "/claude"], ["Templates", "/templates"], ["FAQ", "#faq"]]],
-              ["Community", [["Contact", "/account/support"], ["Privacy", "/privacy"], ["Terms", "/terms"]]],
+              ["Studio", [["Start your app", "#prompt"], ["My projects", "/account/projects"], ["Use with Claude", "/claude"]]],
+              ["Resources", [["FAQ", "#faq"], ["License", "/license"], ["Support", "/account/support"]]],
+              ["Legal", [["Terms", "/terms"], ["Privacy", "/privacy"], ["Refunds", "/refunds"]]],
             ].map(([title, links]) => (
               <nav key={title as string} aria-label={title as string} className="flex flex-col items-start gap-3">
                 <p className="text-[15px] font-semibold leading-[21px]">{title as string}</p>

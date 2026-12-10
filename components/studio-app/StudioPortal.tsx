@@ -1,7 +1,7 @@
 "use client";
 
 import gsap from "gsap";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { LAUNCH_EVENT, type LaunchDetail } from "./launch";
 import { StudioShell } from "./StudioShell";
 
@@ -17,31 +17,7 @@ export function StudioPortal() {
   const from = useRef<LaunchDetail["from"]>(null);
   const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  useEffect(() => {
-    const onLaunch = (e: Event) => {
-      const d = (e as CustomEvent<LaunchDetail>).detail;
-      from.current = d.from;
-      setLaunch(d);
-      history.pushState({ studio: true }, "", "/studio/new");
-    };
-    const onPop = () => close(false);
-    window.addEventListener(LAUNCH_EVENT, onLaunch);
-    window.addEventListener("popstate", onPop);
-    return () => {
-      window.removeEventListener(LAUNCH_EVENT, onLaunch);
-      window.removeEventListener("popstate", onPop);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const clip = (p: number) => {
-    const f = from.current;
-    if (!f) return `inset(0 round 0px)`;
-    const W = innerWidth, H = innerHeight;
-    const t = f.y * (1 - p), l = f.x * (1 - p);
-    const b = (H - f.y - f.h) * (1 - p), r = (W - f.x - f.w) * (1 - p);
-    return `inset(${t}px ${r}px ${b}px ${l}px round ${f.r * (1 - p)}px)`;
-  };
+  const clip = (p: number) => clipAt(from.current, p);
 
   // Open: play the transition once the layer is in the page.
   useEffect(() => {
@@ -76,10 +52,37 @@ export function StudioPortal() {
     gsap.to(s, { p: 0, duration: 0.55, ease: "power3.inOut", onUpdate: () => { el.style.clipPath = clip(s.p); }, onComplete: done });
   };
 
+  // Back closes the studio. The listeners are added once; onPop always calls the latest close.
+  const onPop = useEffectEvent(() => close(false));
+  useEffect(() => {
+    const onLaunch = (e: Event) => {
+      const d = (e as CustomEvent<LaunchDetail>).detail;
+      from.current = d.from;
+      setLaunch(d);
+      history.pushState({ studio: true }, "", "/studio/new");
+    };
+    const pop = () => onPop();
+    window.addEventListener(LAUNCH_EVENT, onLaunch);
+    window.addEventListener("popstate", pop);
+    return () => {
+      window.removeEventListener(LAUNCH_EVENT, onLaunch);
+      window.removeEventListener("popstate", pop);
+    };
+  }, []);
+
   if (!launch) return null;
   return (
-    <div ref={layer} role="dialog" aria-modal="true" aria-label="uniDev Studio" className="fixed inset-0 z-[100]" style={{ clipPath: clip(0) }}>
+    <div ref={layer} role="dialog" aria-modal="true" aria-label="uniDev Studio" className="fixed inset-0 z-[100]" style={{ clipPath: clipAt(launch.from, 0) }}>
       <StudioShell prompt={launch.prompt} refApp={launch.ref} onClose={() => close(true)} />
     </div>
   );
+}
+
+/** The clip-path between the prompt box's rectangle (p = 0) and the whole window (p = 1). */
+function clipAt(f: LaunchDetail["from"], p: number) {
+  if (!f) return `inset(0 round 0px)`;
+  const W = innerWidth, H = innerHeight;
+  const t = f.y * (1 - p), l = f.x * (1 - p);
+  const b = (H - f.y - f.h) * (1 - p), r = (W - f.x - f.w) * (1 - p);
+  return `inset(${t}px ${r}px ${b}px ${l}px round ${f.r * (1 - p)}px)`;
 }

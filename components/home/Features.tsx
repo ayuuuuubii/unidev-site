@@ -8,6 +8,7 @@
  * the app is ready. People who ask for less motion see the film's last frame and the finished app.
  */
 import { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "@/lib/use-browser";
 import { safeHref, type Section } from "./doc";
 import { ek, T } from "./edit";
 import { Runway } from "./Runway";
@@ -27,29 +28,26 @@ const CSS = `
 
 /** Starts the film once the section is on screen and turns the phone on when the film says the app is ready. */
 function useFilm(root: React.RefObject<HTMLDivElement | null>, film: React.RefObject<HTMLVideoElement | null>) {
+  const reduced = useReducedMotion();
   const [live, setLive] = useState(false);
-  const [still, setStill] = useState(false);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     const el = root.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setStill(true);
-      setLive(true);
-      return;
-    }
+    if (!el || reduced) return;
     let timer = 0;
     const io = new IntersectionObserver(([e]) => {
       const v = film.current;
       if (!v) return;
       if (e?.isIntersecting) {
-        v.play().catch(() => setStill(true));
+        v.play().catch(() => setFailed(true));
         if (!timer) timer = window.setTimeout(() => setLive(true), READY);
       } else v.pause();
     }, { threshold: 0.25 });
     io.observe(el);
     return () => { io.disconnect(); clearTimeout(timer); };
-  }, [root, film]);
-  return { live, still };
+  }, [root, film, reduced]);
+  // Reduced motion: no film, the phone is on from the start.
+  return { live: live || reduced, still: failed || reduced };
 }
 
 export function Features({ s }: { s: Section }) {

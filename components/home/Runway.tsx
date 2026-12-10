@@ -10,6 +10,7 @@
  * small card from where it sits. Images are the demo brand's own (public/home/runway); the bag is local state only.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useReducedMotion } from "@/lib/use-browser";
 
 const IMG = "/home/runway";
 const W = 280; // phone screen width in px
@@ -138,7 +139,7 @@ export function Runway({ brand, active }: { brand: string; active: boolean }) {
   const [note, setNote] = useState("");
   const [sweep, setSweep] = useState(0);
   const [visible, setVisible] = useState(false);
-  const [reduced, setReduced] = useState(false);
+  const reduced = useReducedMotion();
   const [mark, setMark] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const bagRef = useRef<HTMLSpanElement>(null);
@@ -148,7 +149,6 @@ export function Runway({ brand, active }: { brand: string; active: boolean }) {
   const look = LOOKS[index];
 
   useEffect(() => {
-    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const el = root.current;
     if (!el) return;
     const io = new IntersectionObserver(([e]) => setVisible(!!e?.isIntersecting), { threshold: 0.3 });

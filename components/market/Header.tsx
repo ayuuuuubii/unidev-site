@@ -3,19 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { ClaudeIcon } from "@/components/market/ClaudeIcon";
-import { ChevronDown, LayoutDashboard, LayoutTemplate, Menu, ShoppingBag, Smartphone, User, X, Grid2x2 } from "lucide-react";
-import { useMarket } from "@/components/market/Providers";
+import { Grid2x2, Menu, User, X } from "lucide-react";
 
 type Cat = { slug: string; name: string; summary: string; count: number };
-
-const CAT_ICON: Record<string, React.ComponentType<{ "aria-hidden"?: boolean }>> = {
-  "e-commerce": ShoppingBag,
-  "landing-pages": LayoutTemplate,
-  dashboards: LayoutDashboard,
-  "mobile-ui": Smartphone,
-};
 
 /** Desktop: logo, Studio, App designs, Pricing, Use with Claude, My Account. Phones: logo, account and a menu sheet. */
 // The path is only known at request time, so the static shell renders the header without it and the
@@ -32,12 +24,10 @@ function HeaderWithPath({ categories }: { categories: Cat[] }) {
   return <HeaderView categories={categories} path={usePathname()} />;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- categories stay in the props for the layout; the menu no longer lists them
 function HeaderView({ categories, path }: { categories: Cat[]; path: string | null }) {
-  const { cart } = useMarket();
   const [scrolled, setScrolled] = useState(false);
-  const [drop, setDrop] = useState(false);
   const [sheet, setSheet] = useState(false);
-  const dropRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -46,22 +36,16 @@ function HeaderView({ categories, path }: { categories: Cat[]; path: string | nu
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close menus on navigation, outside clicks and Escape.
+  // Close the menu on navigation and Escape.
   const [lastPath, setLastPath] = useState(path);
   if (lastPath !== path) {
     setLastPath(path);
-    setDrop(false);
     setSheet(false);
   }
   useEffect(() => {
-    const onDown = (e: PointerEvent) => dropRef.current && !dropRef.current.contains(e.target as Node) && setDrop(false);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && (setDrop(false), setSheet(false));
-    document.addEventListener("pointerdown", onDown);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSheet(false);
     document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, []);
   useEffect(() => {
     document.documentElement.style.overflow = sheet ? "hidden" : "";

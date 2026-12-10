@@ -7,7 +7,10 @@ export const metadata: Metadata = { title: "Refund Policy" };
 
 export default function Refunds() {
   return (
-    <Legal title="Refund Policy" lead="Every product has a live demo you can open before buying, so you see exactly what you get. If something still goes wrong, here's how refunds work.">
+    <Legal title="Refund Policy" lead="uniDev Studio is free to try: 2 free generations, and changes are free. This policy covers designs bought from uniDev before the studio; paid plans will get their own terms before they launch.">
+      <h2>AI costs</h2>
+      <p>The AI that designs your apps runs on your own account with your AI provider (for example Anthropic). We don&apos;t charge for it and can&apos;t refund it; contact your provider about those charges.</p>
+
       <h2>When you can get a refund</h2>
       <ul>
         <li>The product doesn&apos;t work as shown in its live demo and we can&apos;t fix it within a reasonable time.</li>

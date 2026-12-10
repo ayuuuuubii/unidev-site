@@ -31,8 +31,10 @@ export function Mobile({ s }: { s: Section }) {
   const [ready, setReady] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
+  // The platform the current demo was loaded with; later switches are sent to the running demo by message.
+  const [srcOs, setSrcOs] = useState<OS>(os);
   const osRef = useRef<OS>(os);
-  osRef.current = os;
+  useEffect(() => { osRef.current = os; }, [os]);
 
   useEffect(() => {
     const el = box.current;
@@ -47,7 +49,7 @@ export function Mobile({ s }: { s: Section }) {
     frame.current?.contentWindow?.postMessage({ unidevOS: os }, location.origin);
   }, [os]);
 
-  const pick = (id: string) => { if (id !== app) { setReady(false); setApp(id); } };
+  const pick = (id: string) => { if (id !== app) { setReady(false); setSrcOs(os); setApp(id); } };
   const android = os === "android";
   const name = APPS.find((a) => a.id === app)?.name ?? "";
 
@@ -112,7 +114,7 @@ export function Mobile({ s }: { s: Section }) {
                 <iframe
                   key={app}
                   ref={frame}
-                  src={`/apps/${app}/index.html?embed=1&os=${osRef.current}`}
+                  src={`/apps/${app}/index.html?embed=1&os=${srcOs}`}
                   title={`${name} app, live demo`}
                   onLoad={() => { frame.current?.contentWindow?.postMessage({ unidevOS: osRef.current }, location.origin); setReady(true); }}
                   className="absolute left-0 top-0 h-[844px] w-[390px] origin-top-left border-0 transition-opacity duration-500"

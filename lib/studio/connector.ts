@@ -141,8 +141,9 @@ export async function callStudioTool(userId: string, name: string, args: Record<
       if (left === null) return fail("Could not check your free generations. Try again in a moment.");
       if (left <= 0) return fail("You have used your 2 free generations. Plans are coming soon.");
       const ref = args.reference ? refById(String(args.reference)) : null;
-      const projectId = await createProject({ userId, idea: idea.data, referenceApp: ref?.id ?? null, doc, provider: "connector", model: "customer-claude" });
-      if (!projectId) return fail("The app could not be saved right now. Try again in a moment.");
+      const saved = await createProject({ userId, idea: idea.data, referenceApp: ref?.id ?? null, doc, provider: "connector", model: "customer-claude" });
+      if ("error" in saved) return fail(saved.error === "limit" ? "You have used your 2 free generations. Plans are coming soon." : "The app could not be saved right now. Try again in a moment.");
+      const projectId = saved.id;
       return json({ saved: true, app: plan.data.appName, studio_url: `${siteUrl()}/studio/p/${projectId}`, free_generations_left: Math.max(0, left - 1), note: "Open the studio link to see the screens on iPhone and Android and ask for changes." });
     }
 

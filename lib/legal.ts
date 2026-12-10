@@ -5,7 +5,7 @@ export const LEGAL = {
   country: "Morocco",
   email: "unidev.contact.hello@gmail.com",
   site: "https://www.unidev.online",
-  updated: "December 3, 2026",
+  updated: "December 10, 2026",
 };
 
 /**

@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     "private/**",
     ".taste-skill/**",
     "scripts/**",
+    // Effect code exported as is by a design tool (see components/home/Gradient.tsx).
+    "lib/custom-effects/**",
   ]),
 ]);
 
