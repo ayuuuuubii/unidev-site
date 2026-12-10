@@ -50,6 +50,7 @@ export async function signUp(_: AuthState, f: FormData): Promise<AuthState> {
   if (error) {
     if (error.code === "weak_password") return { error: "Choose a stronger password: mix letters, numbers and symbols.", email };
     if (error.status === 429) return { error: "Too many sign-ups from here. Try again in a little while.", email };
+    if (error.code === "user_already_exists") return { error: "An account with this email already exists. Sign in instead, or reset your password if you forgot it.", email };
     console.error("signUp failed", error);
     return { error: "We could not create your account. Please try again.", email };
   }

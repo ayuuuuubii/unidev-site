@@ -15,7 +15,7 @@ export default function LoginPage({ searchParams }: { searchParams: Search }) {
     <AuthShell>
       <header>
         <h1>Sign in</h1>
-        <p style={{ color: "var(--mk-ink-2)" }}>Get to your downloads, invoices and support tickets.</p>
+        <p style={{ color: "var(--mk-ink-2)" }}>Get back to your apps, your projects and the studio.</p>
       </header>
       <Suspense fallback={<div style={{ minHeight: 320 }} />}>
         <Form searchParams={searchParams} />

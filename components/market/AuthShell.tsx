@@ -12,7 +12,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
           <img src="/home/logo.png" alt="" width={56} height={56} />
           <span>uniDev Studio</span>
         </div>
-        <p>Your app designs, files and invoices, in one place.</p>
+        <p>Describe your app. See it designed for iPhone and Android.</p>
       </aside>
       <div className="mk-auth-main">
         <div className="mk-auth-card">{children}</div>
