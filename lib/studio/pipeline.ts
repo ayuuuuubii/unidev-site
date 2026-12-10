@@ -53,6 +53,7 @@ export type Event =
   | { type: "step"; text: string }
   | { type: "plan"; plan: Plan }
   | { type: "screen"; screen: Screen }
+  | { type: "reply"; text: string }
   | { type: "usage"; usage: Usage };
 
 const DESIGNER = `You are the uniDev Mobile App Designer. You design original, usable mobile apps for iOS and Android.
@@ -233,4 +234,85 @@ export async function generateApp(opts: { apiKey: string; idea: string; referenc
   );
   opts.emit({ type: "usage", usage });
   return { plan, screens, usage, model };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Edits (generation-plan.md, step D): a chat instruction changes the saved app. One small call decides which screens
+// the instruction touches (and new tokens when it changes the whole look), then those screens are rewritten in
+// parallel and checked. The API route saves the result as a new version, so every edit can be undone.
+
+export type Doc = { plan: Plan; screens: { id: string; title: string; html: string }[] };
+
+const EditSchema = z.object({
+  reply: z.string().describe("One or two short sentences to the customer: what you will change. In their language."),
+  changes: z.array(z.object({ id: z.string().describe("A screen id from the list"), change: z.string().describe("Precise instruction for this screen") })),
+  tokens: PlanSchema.shape.tokens.nullable().describe("The full new token set when the instruction changes colours, fonts or radius for the whole app, otherwise null"),
+});
+
+async function reviseScreen(ai: Anthropic, model: string, plan: Plan, screen: Doc["screens"][number], change: string, usage: Usage) {
+  let html = screen.html;
+  let ask = `Apply this change to the screen "${screen.title}": ${change}\nKeep everything else as it is.`;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const stream = ai.beta.messages.stream({
+      model,
+      max_tokens: 32000,
+      betas: BETAS,
+      fallbacks: "default",
+      output_config: { effort: "medium" },
+      system: `${DESIGNER}\n\n${SCREEN_RULES}`,
+      messages: [{ role: "user", content: `The app plan:\n${JSON.stringify(plan)}\n\nThe current HTML of the screen "${screen.title}":\n\n${html}\n\n${ask}\nReturn the complete updated document.` }],
+    });
+    const msg = await stream.finalMessage();
+    addUsage(usage, msg.usage);
+    const refused = refusalMessage(msg.stop_reason);
+    if (refused) throw new StudioError(refused);
+    const out = msg.stop_reason === "max_tokens" ? { html: "", problems: ["The screen got cut off. Make it shorter."] } : cleanHtml(textOf(msg));
+    if (!out.problems.length) return out.html;
+    if (out.html) html = out.html;
+    ask = `Fix these issues and keep the requested change (${change}):\n- ${out.problems.join("\n- ")}`;
+  }
+  throw new StudioError(`The screen "${screen.title}" could not be changed. Try rephrasing your request.`);
+}
+
+/** Applies one chat instruction to a saved app. Returns the new document and the reply for the chat. */
+export async function editApp(opts: { apiKey: string; doc: Doc; instruction: string; model?: string; emit: (e: Event) => void }) {
+  const ai = client(opts.apiKey);
+  const model = opts.model ?? DEFAULT_MODEL;
+  const usage: Usage = { input: 0, output: 0 };
+  const { doc } = opts;
+  opts.emit({ type: "step", text: "Reading your request" });
+  const res = await ai.beta.messages.parse({
+    model,
+    max_tokens: 8000,
+    betas: BETAS,
+    fallbacks: "default",
+    output_config: { effort: "medium", format: betaZodOutputFormat(EditSchema) },
+    system: `${DESIGNER}\n\nThe customer is editing an app you designed. Decide which screens their request changes, and write a precise instruction for each. Only list screens that really change. If the request changes the whole look (colours, fonts, corner radius), return the full new token set and list every screen. Adding or removing screens is not possible yet: say so in the reply and change nothing.`,
+    messages: [{ role: "user", content: `The app plan:\n${JSON.stringify(doc.plan)}\n\nScreens: ${doc.screens.map((s) => `${s.id} (${s.title})`).join(", ")}\n\nThe customer's request:\n${opts.instruction}` }],
+  });
+  addUsage(usage, res.usage);
+  const refused = refusalMessage(res.stop_reason);
+  if (refused) throw new StudioError(refused);
+  const edit = res.parsed_output;
+  if (!edit) throw new StudioError("I could not understand that change. Try saying it differently.");
+  const plan: Plan = edit.tokens ? { ...doc.plan, tokens: edit.tokens } : doc.plan;
+  const changes = edit.changes.filter((c) => doc.screens.some((s) => s.id === c.id));
+  opts.emit({ type: "reply", text: edit.reply });
+  if (!changes.length) {
+    opts.emit({ type: "usage", usage });
+    return { doc, reply: edit.reply, changed: [] as string[], usage, model };
+  }
+  opts.emit({ type: "step", text: `Updating ${changes.length} screen${changes.length === 1 ? "" : "s"}` });
+  const updated = new Map<string, string>();
+  await Promise.all(
+    changes.map(async (c) => {
+      const screen = doc.screens.find((s) => s.id === c.id)!;
+      const html = await reviseScreen(ai, model, plan, screen, edit.tokens ? `${c.change} Use the new tokens: ${JSON.stringify(edit.tokens)}.` : c.change, usage);
+      updated.set(c.id, html);
+      opts.emit({ type: "screen", screen: { id: screen.id, title: screen.title, html, repairs: 0, issues: [] } });
+    }),
+  );
+  opts.emit({ type: "usage", usage });
+  const next: Doc = { plan, screens: doc.screens.map((s) => (updated.has(s.id) ? { ...s, html: updated.get(s.id)! } : s)) };
+  return { doc: next, reply: edit.reply, changed: [...updated.keys()], usage, model };
 }

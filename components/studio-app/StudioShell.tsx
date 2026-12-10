@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefApp } from "./launch";
-import { useGeneration, type GenScreen } from "./useGeneration";
+import { useGeneration, type GenScreen, type Initial } from "./useGeneration";
 import { STUDIO_MODELS } from "@/lib/studio/limits";
 import "./studio-app.css";
 
@@ -50,7 +50,7 @@ function layout(list: Frame[]) {
   });
 }
 
-export function StudioShell({ prompt, refApp, onClose }: { prompt: string; refApp: RefApp | null; onClose?: () => void }) {
+export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: string; refApp: RefApp | null; onClose?: () => void; initial?: Initial }) {
   const board = useRef<HTMLDivElement>(null);
   const [os, setOs] = useState<OS>("ios");
   const [view, setView] = useState({ x: 0, y: 0, k: 0.6 });
@@ -59,7 +59,8 @@ export function StudioShell({ prompt, refApp, onClose }: { prompt: string; refAp
   const [notes, setNotes] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
   const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null);
-  const gen = useGeneration();
+  const gen = useGeneration(initial);
+  const saved = Boolean(gen.projectId);
   const placed = layout(frames(refApp, gen.screens));
   const width = (placed.at(-1)?.x ?? 0) + SCREEN_W;
 
@@ -142,6 +143,13 @@ export function StudioShell({ prompt, refApp, onClose }: { prompt: string; refAp
     e.preventDefault();
     const t = draft.trim();
     if (!t) return;
+    // A saved app: the message is a change request for the AI (it needs the key, asked for in the chat).
+    if (saved) {
+      if (gen.busy || !KEY_RE.test(gen.apiKey.trim())) return;
+      setDraft("");
+      void gen.edit(t);
+      return;
+    }
     setNotes((n) => [...n, t]);
     setDraft("");
     try { sessionStorage.setItem("studio-prompt", [prompt, ...notes, t].join("\n")); } catch {}
@@ -159,7 +167,13 @@ export function StudioShell({ prompt, refApp, onClose }: { prompt: string; refAp
         </Link>
         <span className="hidden text-[#9fb8ad] sm:inline">/</span>
         <span className="hidden truncate text-[14px] text-[#2C4A3F] sm:inline">{gen.appName || "Untitled app"}</span>
-        <div role="group" aria-label="Platform" className="ml-auto flex rounded-full border border-[#dcebe3] bg-[#eef7f2] p-1">
+        {saved && (
+          <button type="button" onClick={() => void gen.undo()} disabled={!gen.canUndo} className="ml-auto flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#2C4A3F] hover:bg-[#eef7f2] hover:text-[#0F2A22] disabled:cursor-not-allowed disabled:opacity-40">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>
+            Undo
+          </button>
+        )}
+        <div role="group" aria-label="Platform" className={`${saved ? "" : "ml-auto "}flex rounded-full border border-[#dcebe3] bg-[#eef7f2] p-1`}>
           {(["ios", "android"] as const).map((o) => (
             <button key={o} type="button" aria-pressed={os === o} onClick={() => setOs(o)} className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${os === o ? "bg-[#0F2A22] text-white" : "text-[#2C4A3F] hover:text-[#0F2A22]"}`}>
               {o === "ios" ? "iPhone" : "Android"}
@@ -180,11 +194,30 @@ export function StudioShell({ prompt, refApp, onClose }: { prompt: string; refAp
               <p key={i} className="ml-auto max-w-[88%] rounded-[18px] rounded-br-[6px] bg-[#0F2A22] px-4 py-2.5 text-[14.5px] leading-[21px] text-white">{n}</p>
             ))}
             <UniMessage gen={gen} refApp={refApp} onGenerate={() => gen.generate([prompt, ...notes].join(NL), refApp?.id ?? null)} />
+            {gen.chat.map((m, i) =>
+              m.role === "user" ? (
+                <p key={i} className="ml-auto max-w-[88%] rounded-[18px] rounded-br-[6px] bg-[#0F2A22] px-4 py-2.5 text-[14.5px] leading-[21px] text-white">{m.text}</p>
+              ) : (
+                <Bubble key={i}><p role={m.error ? "alert" : undefined} className={m.error ? "rounded-xl bg-[#fff1e8] px-3 py-2 text-[#8a3a00]" : undefined}>{m.text}</p></Bubble>
+              ),
+            )}
+            {gen.busy && gen.steps.length > 0 && (
+              <Bubble>
+                <ol className="flex flex-col gap-1.5">
+                  {gen.steps.map((t, i) => (
+                    <li key={i} className="flex items-center gap-2">
+                      {i === gen.steps.length - 1 ? <span aria-hidden="true" className="st-spin size-3.5 shrink-0 rounded-full border-2 border-[#0e7c61] border-t-transparent" /> : <span aria-hidden="true" className="text-[#0e7c61]">✓</span>}
+                      {t}
+                    </li>
+                  ))}
+                </ol>
+              </Bubble>
+            )}
           </div>
           <form onSubmit={send} className="m-3 flex items-center gap-2 rounded-full border border-[#cfe4d9] bg-white py-1.5 pl-4 pr-1.5 focus-within:ring-2 focus-within:ring-[#0e7c61]/40">
-            <label htmlFor="st-chat" className="sr-only">Add details to your idea</label>
-            <input id="st-chat" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add details: colours, screens, mood…" className="min-w-0 flex-1 bg-transparent text-[14px] text-[#0F2A22] outline-none placeholder:text-[#7c958a]" />
-            <button type="submit" aria-label="Add" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#FF7A1A] hover:bg-[#FF8F3D]">
+            <label htmlFor="st-chat" className="sr-only">{saved ? "Ask for a change" : "Add details to your idea"}</label>
+            <input id="st-chat" value={draft} disabled={gen.busy} onChange={(e) => setDraft(e.target.value)} placeholder={saved ? "Ask for a change: darker header, bigger buttons…" : "Add details: colours, screens, mood…"} className="min-w-0 flex-1 bg-transparent text-[14px] text-[#0F2A22] outline-none placeholder:text-[#7c958a]" />
+            <button type="submit" aria-label={saved ? "Send" : "Add"} disabled={gen.busy} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#FF7A1A] hover:bg-[#FF8F3D] disabled:opacity-50">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2B1400" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
             </button>
           </form>
@@ -293,7 +326,7 @@ const btn = "rounded-full bg-[#FF7A1A] px-4 py-2 text-[14px] font-bold text-[#2B
 function UniMessage({ gen, refApp, onGenerate }: { gen: ReturnType<typeof useGeneration>; refApp: RefApp | null; onGenerate: () => void }) {
   const { me, state } = gen;
   const ready = gen.screens.filter((s) => s.html).length;
-  const keyOk = /^sk-ant-[\w-]{20,}$/.test(gen.apiKey.trim());
+  const keyOk = KEY_RE.test(gen.apiKey.trim());
   let body: React.ReactNode;
 
   if (!me) body = <p>One moment…</p>;
@@ -329,7 +362,9 @@ function UniMessage({ gen, refApp, onGenerate }: { gen: ReturnType<typeof useGen
     body = (
       <>
         <p><b className="text-[#0F2A22]">{gen.appName}</b> is ready: {gen.screens.length} screens, for iPhone and Android. Click a screen to open it, or switch the platform at the top.</p>
-        <p className="text-[13px] text-[#5f7a6d]">{me.left > 0 ? `${me.left} free generation${me.left === 1 ? "" : "s"} left.` : "That was your last free generation. Plans are coming soon."}</p>
+        <p>Ask me for changes below. Each change is saved as a new version, and Undo brings back the one before. Changes are free.</p>
+        {!keyOk && <KeyFields gen={gen} />}
+        <p className="text-[13px] text-[#5f7a6d]">{me.left > 0 ? `${me.left} free generation${me.left === 1 ? "" : "s"} left.` : "No free generations left. Plans are coming soon."}</p>
       </>
     );
   else if (me.left <= 0)
@@ -345,6 +380,36 @@ function UniMessage({ gen, refApp, onGenerate }: { gen: ReturnType<typeof useGen
           </p>
         )}
         <form onSubmit={(e) => { e.preventDefault(); if (keyOk) onGenerate(); }} className="flex flex-col gap-2.5">
+          <KeyFields gen={gen} />
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="submit" disabled={!keyOk} className={btn}>{state === "error" ? "Try again" : "Generate my app"}</button>
+            <span className="text-[13px] font-semibold text-[#0e7c61]">{me.left} of 2 free generations left</span>
+          </div>
+        </form>
+      </>
+    );
+
+  return <Bubble>{body}</Bubble>;
+}
+
+const KEY_RE = /^sk-ant-[\w-]{20,}$/;
+
+/** A message from uniDev in the chat. */
+function Bubble({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex max-w-[92%] gap-2.5">
+      <img src="/home/logo.png" alt="" width={26} height={26} className="mt-1 size-[26px] shrink-0 object-contain" />
+      <div aria-live="polite" className="flex min-w-0 flex-1 flex-col gap-3 rounded-[18px] rounded-tl-[6px] bg-[#eef7f2] px-4 py-3 text-[14.5px] leading-[22px] text-[#2C4A3F]">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** The customer's Anthropic key and model. The key stays in this browser (localStorage) and goes with each request. */
+function KeyFields({ gen }: { gen: ReturnType<typeof useGeneration> }) {
+  return (
+    <>
           <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#0F2A22]">
             Anthropic API key
             <input
@@ -367,20 +432,6 @@ function UniMessage({ gen, refApp, onGenerate }: { gen: ReturnType<typeof useGen
             Your key stays in this browser; uniDev never stores it. The AI is billed to your Anthropic account. No key yet?{" "}
             <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer" className="font-semibold text-[#0e7c61] underline">Create one</a>.
           </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <button type="submit" disabled={!keyOk} className={btn}>{state === "error" ? "Try again" : "Generate my app"}</button>
-            <span className="text-[13px] font-semibold text-[#0e7c61]">{me.left} of 2 free generations left</span>
-          </div>
-        </form>
-      </>
-    );
-
-  return (
-    <div className="flex max-w-[92%] gap-2.5">
-      <img src="/home/logo.png" alt="" width={26} height={26} className="mt-1 size-[26px] shrink-0 object-contain" />
-      <div aria-live="polite" className="flex min-w-0 flex-1 flex-col gap-3 rounded-[18px] rounded-tl-[6px] bg-[#eef7f2] px-4 py-3 text-[14.5px] leading-[22px] text-[#2C4A3F]">
-        {body}
-      </div>
-    </div>
+    </>
   );
 }
