@@ -1,0 +1,236 @@
+/**
+ * The studio generation pipeline (generation-plan.md): brief and plan, one screen per call in parallel, a hidden
+ * quality gate with at most two repairs per screen. It runs with the customer's own Anthropic key, passed in per
+ * run and never stored or logged. Saving and counting happen in the API route, after a successful run.
+ *
+ * No "server-only" import here so a local script can run the same pipeline; only the API route imports it in the app.
+ */
+import Anthropic from "@anthropic-ai/sdk";
+import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { z } from "zod";
+
+export const DEFAULT_MODEL = "claude-sonnet-5-5";
+// Server-side refusal fallback: if a request is declined by a safety classifier, the API re-runs it on a fallback
+// model chosen by refusal category, inside the same call.
+const BETAS = ["server-side-fallback-2026-07-01"];
+
+const Hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+export const PlanSchema = z.object({
+  appName: z.string(),
+  summary: z.string().describe("One line: subject, audience and the feeling the app should give"),
+  assumptions: z.array(z.string()),
+  direction: z.object({ name: z.string(), why: z.string() }),
+  tokens: z.object({
+    bg: Hex, surface: Hex, ink: Hex, muted: Hex, primary: Hex, onPrimary: Hex, accent: Hex, line: Hex,
+    displayFont: z.string().describe("A Google Fonts family name"),
+    textFont: z.string().describe("A Google Fonts family name"),
+    radius: z.number().int().describe("Base corner radius in px"),
+  }),
+  signature: z.string().describe("The one signature element and where it appears"),
+  tabs: z.array(z.string()).describe("3 to 5 tab bar labels"),
+  screens: z
+    .array(
+      z.object({
+        id: z.string().describe("kebab-case"),
+        title: z.string(),
+        tab: z.string().describe("The tab this screen belongs to, or 'none'"),
+        purpose: z.string(),
+        content: z.array(z.string()).describe("Content in order of importance, with real or sample copy"),
+        actions: z.array(z.string()),
+      }),
+    )
+    .describe("Exactly 6 screens"),
+  platformNotes: z.string().describe("How iOS and Android differ on these screens: back, controls, type, headers"),
+});
+export type Plan = z.infer<typeof PlanSchema>;
+
+const AuditSchema = z.object({ pass: z.boolean(), issues: z.array(z.string()) });
+
+export type Screen = { id: string; title: string; html: string; repairs: number; issues: string[] };
+export type Reference = { name: string; kind: string; image?: { data: string; mediaType: "image/webp" | "image/png" | "image/jpeg" } };
+export type Usage = { input: number; output: number };
+export type Event =
+  | { type: "step"; text: string }
+  | { type: "plan"; plan: Plan }
+  | { type: "screen"; screen: Screen }
+  | { type: "usage"; usage: Usage };
+
+const DESIGNER = `You are the uniDev Mobile App Designer. You design original, usable mobile apps for iOS and Android.
+
+Rules:
+- Original: the design must look made for this client. A reference app, when given, is inspiration for quality and feel only: never reuse its palette, layout or content.
+- Accessibility (WCAG 2.2 AA): text contrast at least 4.5:1 (3:1 for large text), touch targets at least 44px, visible labels, no information by colour alone.
+- Safe areas: nothing important under the status bar or the home indicator.
+- Honest content: real or plausible sample content specific to the subject. No lorem ipsum, no invented statistics, reviews, ratings counts or certifications.
+- Platform conventions stay intact: tab bar for top-level sections, system back, native-looking controls.
+- Write the app's text in the language the customer used.`;
+
+const SCREEN_RULES = `Output one complete HTML document for this one screen, and nothing else (no Markdown fences, no commentary).
+
+The document is shown inside a phone frame, 390px wide and 844px tall, in a sandboxed iframe with scripts disabled.
+- Start with <!doctype html>. Put all CSS in one <style> in <head>. No <script>, no inline event handlers, no external images.
+- You may load the two plan fonts with one Google Fonts <link>. Draw images with CSS (gradients, shapes) or inline SVG.
+- Define the plan tokens as CSS variables on :root (--bg, --surface, --ink, --muted, --primary, --on-primary, --accent, --line, --radius) and use them for every colour and radius.
+- body: margin 0, width 390px, height 844px, overflow hidden, background var(--bg). Leave 54px at the top for the status bar and 34px at the bottom for the home indicator; draw a simple status bar (time, signal, battery) in the top area.
+- Platform: the <html> element gets data-os="ios" or data-os="android" from the viewer. Write CSS for both with [data-os="android"] overrides that follow the plan's platform notes (for example: left-aligned headers, Material-style navigation bar, 48px targets). Default styles are iOS.
+- If the screen belongs to a tab, draw the tab bar with all the plan tabs and mark this one as selected (aria-current).
+- Show the screen in its main, filled state, with real or sample content. Make it beautiful, specific and polished: this is a design customers pay for.`;
+
+const AUDITOR = `You are the uniDev Visual Quality Auditor. You review one generated mobile screen (HTML) against its plan.
+Fail the screen only for real problems a customer would notice:
+- broken or missing structure (no content, content cut off, overlapping elements, text running out of the 390x844 frame),
+- text contrast clearly below 4.5:1, touch targets clearly under 44px,
+- placeholder text (lorem ipsum, "Text here"), invented statistics or reviews,
+- the screen does not do what its plan purpose says, or ignores the plan tokens,
+- missing tab bar when the screen belongs to a tab.
+Do not fail for taste. List each issue as one short, fixable instruction.`;
+
+function client(apiKey: string) {
+  return new Anthropic({ apiKey, maxRetries: 2 });
+}
+
+function addUsage(total: Usage, u: { input_tokens: number; output_tokens: number }) {
+  total.input += u.input_tokens;
+  total.output += u.output_tokens;
+}
+
+/** Deterministic checks and clean-up, run on every screen before the model audit. */
+export function cleanHtml(raw: string) {
+  let html = raw.trim().replace(/^```(?:html)?\s*/i, "").replace(/```\s*$/, "");
+  const start = html.search(/<!doctype html/i);
+  if (start > 0) html = html.slice(start);
+  const end = html.toLowerCase().lastIndexOf("</html>");
+  if (end > 0) html = html.slice(0, end + 7);
+  // Defence in depth: the viewer's sandbox already blocks scripts.
+  html = html.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi, "");
+  const problems: string[] = [];
+  if (!/<!doctype html/i.test(html) || !/<\/html>/i.test(html)) problems.push("The document is incomplete: it must start with <!doctype html> and end with </html>.");
+  if (/lorem ipsum/i.test(html)) problems.push("Replace the lorem ipsum with real or sample content.");
+  if (!/var\(--primary\)/.test(html) || !/var\(--ink\)/.test(html)) problems.push("Use the plan tokens as CSS variables (var(--primary), var(--ink) and the others) for every colour.");
+  if (html.length > 200_000) problems.push("The document is too large; simplify it.");
+  return { html, problems };
+}
+
+function textOf(msg: Anthropic.Beta.BetaMessage) {
+  return msg.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+}
+
+function refusalMessage(stop: string | null) {
+  return stop === "refusal" ? "The model declined this request. Try describing the app differently." : null;
+}
+
+async function makePlan(ai: Anthropic, model: string, idea: string, ref: Reference | null, usage: Usage) {
+  const content: Anthropic.Beta.BetaContentBlockParam[] = [];
+  if (ref?.image) content.push({ type: "image", source: { type: "base64", media_type: ref.image.mediaType, data: ref.image.data } });
+  content.push({
+    type: "text",
+    text: [
+      `The customer's idea:\n${idea}`,
+      ref ? `Reference app picked by the customer: ${ref.name} (${ref.kind}). ${ref.image ? "Its home screen is attached. " : ""}Take inspiration from its quality and polish only; make the new app clearly different in palette and layout.` : "No reference app.",
+      "Plan the app: brief summary and assumptions, a direction (consider 2 or 3 in your head, give the chosen one and why), tokens, one signature element, 3 to 5 tabs, exactly 6 screens (a first-launch or welcome screen, the home screen with the main job, a list or browse screen, a detail screen, a form, booking or checkout screen, and a profile or settings screen, adapted to this app), and platform notes.",
+    ].join("\n\n"),
+  });
+  const res = await ai.beta.messages.parse({
+    model,
+    max_tokens: 16000,
+    betas: BETAS,
+    fallbacks: "default",
+    output_config: { effort: "high", format: betaZodOutputFormat(PlanSchema) },
+    system: DESIGNER,
+    messages: [{ role: "user", content }],
+  });
+  addUsage(usage, res.usage);
+  const refused = refusalMessage(res.stop_reason);
+  if (refused) throw new StudioError(refused);
+  if (!res.parsed_output) throw new StudioError("The plan came back incomplete. Try again.");
+  const plan = res.parsed_output;
+  plan.screens = plan.screens.slice(0, 6);
+  return plan;
+}
+
+async function writeScreen(ai: Anthropic, model: string, plan: Plan, i: number, fix: { html: string; issues: string[] } | null, usage: Usage) {
+  const s = plan.screens[i]!;
+  const ask = fix
+    ? `Here is your previous HTML for the screen "${s.title}":\n\n${fix.html}\n\nFix these issues and return the complete corrected document:\n- ${fix.issues.join("\n- ")}`
+    : `Design the screen "${s.title}" (${s.id}).`;
+  const stream = ai.beta.messages.stream({
+    model,
+    max_tokens: 32000,
+    betas: BETAS,
+    fallbacks: "default",
+    output_config: { effort: "medium" },
+    system: `${DESIGNER}\n\n${SCREEN_RULES}`,
+    messages: [{ role: "user", content: `The app plan:\n${JSON.stringify(plan)}\n\n${ask}` }],
+  });
+  const msg = await stream.finalMessage();
+  addUsage(usage, msg.usage);
+  const refused = refusalMessage(msg.stop_reason);
+  if (refused) throw new StudioError(refused);
+  if (msg.stop_reason === "max_tokens") return { html: "", problems: ["The screen was too long and got cut off. Make it simpler and shorter."] };
+  return cleanHtml(textOf(msg));
+}
+
+async function audit(ai: Anthropic, model: string, plan: Plan, i: number, html: string, usage: Usage) {
+  const s = plan.screens[i]!;
+  const res = await ai.beta.messages.parse({
+    model,
+    max_tokens: 4000,
+    betas: BETAS,
+    fallbacks: "default",
+    output_config: { effort: "low", format: betaZodOutputFormat(AuditSchema) },
+    system: AUDITOR,
+    messages: [{ role: "user", content: `Plan tokens and tabs: ${JSON.stringify({ tokens: plan.tokens, tabs: plan.tabs })}\nScreen plan: ${JSON.stringify(s)}\n\nHTML:\n${html}` }],
+  });
+  addUsage(usage, res.usage);
+  return res.parsed_output ?? { pass: true, issues: [] };
+}
+
+/** One screen through the gate: write, check, audit, repair at most twice. */
+async function screenThroughGate(ai: Anthropic, model: string, plan: Plan, i: number, usage: Usage): Promise<Screen> {
+  const s = plan.screens[i]!;
+  let out = await writeScreen(ai, model, plan, i, null, usage);
+  let issues: string[] = [];
+  for (let repairs = 0; ; repairs++) {
+    issues = out.problems.length ? out.problems : (await audit(ai, model, plan, i, out.html, usage)).issues;
+    const pass = out.problems.length === 0 && issues.length === 0;
+    if (pass || repairs === 2) {
+      if (!out.html) throw new StudioError(`The screen "${s.title}" could not be made. Try again.`);
+      return { id: s.id, title: s.title, html: out.html, repairs, issues: pass ? [] : issues };
+    }
+    out = await writeScreen(ai, model, plan, i, { html: out.html, issues }, usage);
+  }
+}
+
+export class StudioError extends Error {}
+
+/** Turns an API error into a message for the customer (never includes the key). */
+export function explain(err: unknown) {
+  if (err instanceof StudioError) return err.message;
+  if (err instanceof Anthropic.AuthenticationError) return "Your Anthropic key was not accepted. Check it in the Claude Console and try again.";
+  if (err instanceof Anthropic.PermissionDeniedError) return "Your Anthropic key does not have access to this model.";
+  if (err instanceof Anthropic.RateLimitError) return "Your Anthropic account hit its rate limit. Wait a minute and try again.";
+  if (err instanceof Anthropic.BadRequestError && /credit|balance|billing/i.test(err.message)) return "Your Anthropic account has no credit left. Add credit in the Claude Console.";
+  if (err instanceof Anthropic.APIConnectionError) return "Could not reach Anthropic. Try again in a moment.";
+  if (err instanceof Anthropic.APIError) return `Anthropic returned an error (${err.status ?? "unknown"}). Try again.`;
+  return "Something went wrong while designing your app. Try again.";
+}
+
+/** Runs the pipeline, reporting progress through `emit`. Returns the plan and the screens in plan order. */
+export async function generateApp(opts: { apiKey: string; idea: string; reference: Reference | null; model?: string; emit: (e: Event) => void }) {
+  const ai = client(opts.apiKey);
+  const model = opts.model ?? DEFAULT_MODEL;
+  const usage: Usage = { input: 0, output: 0 };
+  opts.emit({ type: "step", text: "Writing the brief and planning your screens" });
+  const plan = await makePlan(ai, model, opts.idea, opts.reference, usage);
+  opts.emit({ type: "plan", plan });
+  opts.emit({ type: "step", text: `Designing ${plan.screens.length} screens` });
+  const screens = await Promise.all(
+    plan.screens.map(async (_, i) => {
+      const screen = await screenThroughGate(ai, model, plan, i, usage);
+      opts.emit({ type: "screen", screen });
+      return screen;
+    }),
+  );
+  opts.emit({ type: "usage", usage });
+  return { plan, screens, usage, model };
+}
