@@ -316,8 +316,12 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
 }
 
 /** Tells the generated screen which platform to draw: its CSS has [data-os="android"] overrides. */
+/** Sets the platform on the screen's <html> tag, replacing any data-os the AI wrote itself (the first one would win). */
 function withOs(html: string, os: OS) {
-  return /<html[\s>]/i.test(html) ? html.replace(/<html/i, `<html data-os="${os}"`) : `<html data-os="${os}">${html}</html>`;
+  const tag = html.match(/<html\b[^>]*>/i);
+  if (!tag) return `<html data-os="${os}">${html}</html>`;
+  const clean = tag[0].replace(/\sdata-os\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+  return html.replace(tag[0], clean.replace(/^<html/i, `<html data-os="${os}"`));
 }
 
 const btn = "rounded-full bg-[#FF7A1A] px-4 py-2 text-[14px] font-bold text-[#2B1400] transition-colors hover:bg-[#FF8F3D] disabled:cursor-not-allowed disabled:opacity-50";

@@ -73,7 +73,7 @@ The document is shown inside a phone frame, 390px wide and 844px tall, in a sand
 - You may load the two plan fonts with one Google Fonts <link>. Draw images with CSS (gradients, shapes) or inline SVG.
 - Define the plan tokens as CSS variables on :root (--bg, --surface, --ink, --muted, --primary, --on-primary, --accent, --line, --radius) and use them for every colour and radius.
 - body: margin 0, width 390px, height 844px, overflow hidden, background var(--bg). Leave 54px at the top for the status bar and 34px at the bottom for the home indicator; draw a simple status bar (time, signal, battery) in the top area.
-- Platform: the <html> element gets data-os="ios" or data-os="android" from the viewer. Write CSS for both with [data-os="android"] overrides that follow the plan's platform notes (for example: left-aligned headers, Material-style navigation bar, 48px targets). Default styles are iOS.
+- Platform: the viewer sets data-os="ios" or data-os="android" on the <html> element; don't set it yourself. Write CSS for both with [data-os="android"] overrides that follow the plan's platform notes (for example: left-aligned headers, Material-style navigation bar, 48px targets). Default styles are iOS.
 - If the screen belongs to a tab, draw the tab bar with all the plan tabs and mark this one as selected (aria-current).
 - Show the screen in its main, filled state, with real or sample content. Make it beautiful, specific and polished: this is a design customers pay for.`;
 
@@ -103,6 +103,8 @@ export function cleanHtml(raw: string) {
   const end = html.toLowerCase().lastIndexOf("</html>");
   if (end > 0) html = html.slice(0, end + 7);
   // Defence in depth: the viewer's sandbox already blocks scripts.
+  // The viewer sets data-os on <html>; one written by the AI would override it, so it is removed here.
+  html = html.replace(/<html\b[^>]*>/i, (tag) => tag.replace(/\sdata-os\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, ""));
   html = html.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi, "");
   const problems: string[] = [];
   if (!/<!doctype html/i.test(html) || !/<\/html>/i.test(html)) problems.push("The document is incomplete: it must start with <!doctype html> and end with </html>.");
