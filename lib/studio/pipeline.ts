@@ -54,7 +54,29 @@ export type Event =
   | { type: "plan"; plan: Plan }
   | { type: "screen"; screen: Screen }
   | { type: "reply"; text: string }
-  | { type: "usage"; usage: Usage };
+  | { type: "usage"; usage: Usage }
+  // Live board: the HTML of a screen as the AI writes it, in small pieces (only the first draft, not repairs).
+  | { type: "chunk"; id: string; text: string }
+  // Edits: which screens are being changed, and the new screen list when pages are added or removed.
+  | { type: "working"; ids: string[] }
+  | { type: "screens"; screens: { id: string; title: string }[] };
+
+/** Called with each piece of a screen's HTML while the AI writes it. */
+type OnText = (text: string) => void;
+
+/** Sends the streamed text of one screen in batches (about 3 a second) so the board can show it live. */
+function chunker(id: string, emit: (e: Event) => void): OnText {
+  let buf = "";
+  let last = 0;
+  return (t) => {
+    buf += t;
+    const now = Date.now();
+    if (now - last < 350) return;
+    last = now;
+    emit({ type: "chunk", id, text: buf });
+    buf = "";
+  };
+}
 
 export const DESIGNER = `You are the uniDev Mobile App Designer. You design original, usable mobile apps for iOS and Android.
 
@@ -151,7 +173,7 @@ async function makePlan(ai: Anthropic, model: string, idea: string, ref: Referen
   return plan;
 }
 
-async function writeScreen(ai: Anthropic, model: string, plan: Plan, i: number, fix: { html: string; issues: string[] } | null, usage: Usage) {
+async function writeScreen(ai: Anthropic, model: string, plan: Plan, i: number, fix: { html: string; issues: string[] } | null, usage: Usage, onText?: OnText) {
   const s = plan.screens[i]!;
   const ask = fix
     ? `Here is your previous HTML for the screen "${s.title}":\n\n${fix.html}\n\nFix these issues and return the complete corrected document:\n- ${fix.issues.join("\n- ")}`
@@ -165,6 +187,7 @@ async function writeScreen(ai: Anthropic, model: string, plan: Plan, i: number, 
     system: `${DESIGNER}\n\n${SCREEN_RULES}`,
     messages: [{ role: "user", content: `The app plan:\n${JSON.stringify(plan)}\n\n${ask}` }],
   });
+  if (onText) stream.on("text", onText);
   const msg = await stream.finalMessage();
   addUsage(usage, msg.usage);
   const refused = refusalMessage(msg.stop_reason);
@@ -189,9 +212,9 @@ async function audit(ai: Anthropic, model: string, plan: Plan, i: number, html: 
 }
 
 /** One screen through the gate: write, check, audit, repair at most twice. */
-async function screenThroughGate(ai: Anthropic, model: string, plan: Plan, i: number, usage: Usage): Promise<Screen> {
+async function screenThroughGate(ai: Anthropic, model: string, plan: Plan, i: number, usage: Usage, onText?: OnText): Promise<Screen> {
   const s = plan.screens[i]!;
-  let out = await writeScreen(ai, model, plan, i, null, usage);
+  let out = await writeScreen(ai, model, plan, i, null, usage, onText);
   let issues: string[] = [];
   for (let repairs = 0; ; repairs++) {
     issues = out.problems.length ? out.problems : (await audit(ai, model, plan, i, out.html, usage)).issues;
@@ -229,7 +252,7 @@ export async function generateApp(opts: { apiKey: string; idea: string; referenc
   opts.emit({ type: "step", text: `Designing ${plan.screens.length} screens` });
   const screens = await Promise.all(
     plan.screens.map(async (_, i) => {
-      const screen = await screenThroughGate(ai, model, plan, i, usage);
+      const screen = await screenThroughGate(ai, model, plan, i, usage, chunker(plan.screens[i]!.id, opts.emit));
       opts.emit({ type: "screen", screen });
       return screen;
     }),
@@ -245,13 +268,32 @@ export async function generateApp(opts: { apiKey: string; idea: string; referenc
 
 export type Doc = { plan: Plan; screens: { id: string; title: string; html: string }[] };
 
+/** What the customer selected on the board: a screen, and optionally one element in it. */
+export type Target = { screenId: string; element?: { path: string; label: string; tag: string; html: string } };
+
+export const MAX_SCREENS = 12;
+
+const NewScreen = PlanSchema.shape.screens.element.extend({
+  after: z.string().nullable().describe("The id of the screen it comes after, or null for the end"),
+});
+
 const EditSchema = z.object({
   reply: z.string().describe("One or two short sentences to the customer: what you will change. In their language."),
   changes: z.array(z.object({ id: z.string().describe("A screen id from the list"), change: z.string().describe("Precise instruction for this screen") })),
   tokens: PlanSchema.shape.tokens.nullable().describe("The full new token set when the instruction changes colours, fonts or radius for the whole app, otherwise null"),
+  add: z.array(NewScreen).describe("New screens the customer asks for, otherwise empty"),
+  remove: z.array(z.string()).describe("Ids of screens the customer asks to delete, otherwise empty"),
 });
 
-async function reviseScreen(ai: Anthropic, model: string, plan: Plan, screen: Doc["screens"][number], change: string, usage: Usage) {
+function describeTarget(doc: Doc, t: Target | undefined) {
+  if (!t) return "";
+  const screen = doc.screens.find((s) => s.id === t.screenId);
+  if (!screen) return "";
+  if (!t.element) return `The customer has selected the screen "${screen.title}" (${screen.id}) on the board. Their request is about this screen unless they clearly say otherwise.`;
+  return `The customer has selected one element on the screen "${screen.title}" (${screen.id}): a <${t.element.tag}> "${t.element.label}", at CSS path ${t.element.path}. Its HTML starts:\n${t.element.html}\nTheir request is about this element unless they clearly say otherwise.`;
+}
+
+async function reviseScreen(ai: Anthropic, model: string, plan: Plan, screen: Doc["screens"][number], change: string, usage: Usage, onText?: OnText) {
   let html = screen.html;
   let ask = `Apply this change to the screen "${screen.title}": ${change}\nKeep everything else as it is.`;
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -264,6 +306,7 @@ async function reviseScreen(ai: Anthropic, model: string, plan: Plan, screen: Do
       system: `${DESIGNER}\n\n${SCREEN_RULES}`,
       messages: [{ role: "user", content: `The app plan:\n${JSON.stringify(plan)}\n\nThe current HTML of the screen "${screen.title}":\n\n${html}\n\n${ask}\nReturn the complete updated document.` }],
     });
+    if (onText && attempt === 0) stream.on("text", onText);
     const msg = await stream.finalMessage();
     addUsage(usage, msg.usage);
     const refused = refusalMessage(msg.stop_reason);
@@ -276,45 +319,91 @@ async function reviseScreen(ai: Anthropic, model: string, plan: Plan, screen: Do
   throw new StudioError(`The screen "${screen.title}" could not be changed. Try rephrasing your request.`);
 }
 
-/** Applies one chat instruction to a saved app. Returns the new document and the reply for the chat. */
-export async function editApp(opts: { apiKey: string; doc: Doc; instruction: string; model?: string; emit: (e: Event) => void }) {
+function kebab(s: string) {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "screen";
+}
+
+/**
+ * Applies one chat instruction to a saved app: changes screens, adds or removes pages, or changes the whole look.
+ * When the customer selected a screen or an element on the board, the request is aimed at it. Screens are written
+ * live (chunk events). Returns the new document and the reply for the chat.
+ */
+export async function editApp(opts: { apiKey: string; doc: Doc; instruction: string; target?: Target; model?: string; emit: (e: Event) => void }) {
   const ai = client(opts.apiKey);
   const model = opts.model ?? DEFAULT_MODEL;
   const usage: Usage = { input: 0, output: 0 };
   const { doc } = opts;
+  const target = describeTarget(doc, opts.target);
   opts.emit({ type: "step", text: "Reading your request" });
   const res = await ai.beta.messages.parse({
     model,
     max_tokens: 8000,
     betas: BETAS,
     fallbacks: "default",
-    output_config: { effort: "medium", format: betaZodOutputFormat(EditSchema) },
-    system: `${DESIGNER}\n\nThe customer is editing an app you designed. Decide which screens their request changes, and write a precise instruction for each. Only list screens that really change. If the request changes the whole look (colours, fonts, corner radius), return the full new token set and list every screen. Adding or removing screens is not possible yet: say so in the reply and change nothing.`,
-    messages: [{ role: "user", content: `The app plan:\n${JSON.stringify(doc.plan)}\n\nScreens: ${doc.screens.map((s) => `${s.id} (${s.title})`).join(", ")}\n\nThe customer's request:\n${opts.instruction}` }],
+    output_config: { effort: target ? "low" : "medium", format: betaZodOutputFormat(EditSchema) },
+    system: `${DESIGNER}\n\nThe customer is editing an app you designed. Decide what their request changes:
+- changes: the existing screens that really change, with a precise instruction for each.
+- tokens: the full new token set only when the request changes the whole look (colours, fonts, corner radius); then list every screen in changes.
+- add: new screens they ask for (a full plan for each: id in kebab-case, title, tab from the plan's tabs or 'none', purpose, content, actions, and the screen it comes after). The app can have at most ${MAX_SCREENS} screens.
+- remove: screens they ask to delete. Keep at least one screen.
+If the request is unclear or impossible, change nothing and say so in the reply.`,
+    messages: [{ role: "user", content: `The app plan:\n${JSON.stringify(doc.plan)}\n\nScreens: ${doc.screens.map((s) => `${s.id} (${s.title})`).join(", ")}\n\n${target ? target + "\n\n" : ""}The customer's request:\n${opts.instruction}` }],
   });
   addUsage(usage, res.usage);
   const refused = refusalMessage(res.stop_reason);
   if (refused) throw new StudioError(refused);
   const edit = res.parsed_output;
   if (!edit) throw new StudioError("I could not understand that change. Try saying it differently.");
-  const plan: Plan = edit.tokens ? { ...doc.plan, tokens: edit.tokens } : doc.plan;
-  const changes = edit.changes.filter((c) => doc.screens.some((s) => s.id === c.id));
+
+  // The new plan: tokens, removed screens, added screens (unique ids, inserted after the screen named).
+  let planScreens = doc.plan.screens.filter((s) => !edit.remove.includes(s.id));
+  if (!planScreens.length) planScreens = doc.plan.screens.slice(0, 1);
+  const removed = doc.plan.screens.filter((s) => !planScreens.includes(s)).map((s) => s.id);
+  const added: string[] = [];
+  for (const a of edit.add) {
+    if (planScreens.length >= MAX_SCREENS) break;
+    let id = kebab(a.id || a.title);
+    for (let n = 2; planScreens.some((s) => s.id === id); n++) id = `${kebab(a.id || a.title)}-${n}`;
+    const { after, ...screen } = a;
+    const at = after ? planScreens.findIndex((s) => s.id === after) : -1;
+    planScreens.splice(at >= 0 ? at + 1 : planScreens.length, 0, { ...screen, id });
+    added.push(id);
+  }
+  const plan: Plan = { ...doc.plan, tokens: edit.tokens ?? doc.plan.tokens, screens: planScreens };
+  const changes = edit.changes.filter((c) => planScreens.some((s) => s.id === c.id) && !added.includes(c.id));
   opts.emit({ type: "reply", text: edit.reply });
-  if (!changes.length) {
+  if (!changes.length && !added.length && !removed.length) {
     opts.emit({ type: "usage", usage });
     return { doc, reply: edit.reply, changed: [] as string[], usage, model };
   }
-  opts.emit({ type: "step", text: `Updating ${changes.length} screen${changes.length === 1 ? "" : "s"}` });
-  const updated = new Map<string, string>();
-  await Promise.all(
-    changes.map(async (c) => {
+  if (added.length || removed.length) opts.emit({ type: "screens", screens: plan.screens.map((s) => ({ id: s.id, title: s.title })) });
+  const working = [...changes.map((c) => c.id), ...added];
+  if (working.length) {
+    opts.emit({ type: "working", ids: working });
+    opts.emit({ type: "step", text: [changes.length ? `Updating ${changes.length} screen${changes.length === 1 ? "" : "s"}` : "", added.length ? `designing ${added.length} new screen${added.length === 1 ? "" : "s"}` : ""].filter(Boolean).join(", ").replace(/^d/, "D") });
+  }
+
+  const html = new Map<string, string>();
+  await Promise.all([
+    ...changes.map(async (c) => {
       const screen = doc.screens.find((s) => s.id === c.id)!;
-      const html = await reviseScreen(ai, model, plan, screen, edit.tokens ? `${c.change} Use the new tokens: ${JSON.stringify(edit.tokens)}.` : c.change, usage);
-      updated.set(c.id, html);
-      opts.emit({ type: "screen", screen: { id: screen.id, title: screen.title, html, repairs: 0, issues: [] } });
+      let change = edit.tokens ? `${c.change} Use the new tokens: ${JSON.stringify(edit.tokens)}.` : c.change;
+      if (opts.target?.element && c.id === opts.target.screenId) change += `\nThe customer selected this element: a <${opts.target.element.tag}> "${opts.target.element.label}" at CSS path ${opts.target.element.path}, starting:\n${opts.target.element.html}`;
+      const out = await reviseScreen(ai, model, plan, screen, change, usage, chunker(c.id, opts.emit));
+      html.set(c.id, out);
+      opts.emit({ type: "screen", screen: { id: screen.id, title: screen.title, html: out, repairs: 0, issues: [] } });
     }),
-  );
+    ...added.map(async (id) => {
+      const i = plan.screens.findIndex((s) => s.id === id);
+      const screen = await screenThroughGate(ai, model, plan, i, usage, chunker(id, opts.emit));
+      html.set(id, screen.html);
+      opts.emit({ type: "screen", screen });
+    }),
+  ]);
   opts.emit({ type: "usage", usage });
-  const next: Doc = { plan, screens: doc.screens.map((s) => (updated.has(s.id) ? { ...s, html: updated.get(s.id)! } : s)) };
-  return { doc: next, reply: edit.reply, changed: [...updated.keys()], usage, model };
+  const next: Doc = {
+    plan,
+    screens: plan.screens.map((s) => ({ id: s.id, title: s.title, html: html.get(s.id) ?? doc.screens.find((d) => d.id === s.id)?.html ?? "" })),
+  };
+  return { doc: next, reply: edit.reply, changed: [...html.keys(), ...removed], usage, model };
 }

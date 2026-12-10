@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefApp } from "./launch";
-import { useGeneration, type GenScreen, type Initial } from "./useGeneration";
+import { useGeneration, type GenScreen, type Initial, type Target } from "./useGeneration";
 import { STUDIO_MODELS } from "@/lib/studio/limits";
 import "./studio-app.css";
 
@@ -14,11 +14,17 @@ import "./studio-app.css";
  * buttons, or click a screen to open it). The reference app, when one was picked, sits on the board as its own group.
  *
  * Signed-out customers see placeholder screens and are asked to create a free account (the idea is kept). Signed-in
- * customers add their own Anthropic key and generate: the steps stream into the chat and each finished screen appears
- * on the board in a sandboxed frame (no scripts, no access to the page), as iPhone or Android.
+ * customers add their own Anthropic key and generate: the steps stream into the chat and each screen fills in live on
+ * the board as the AI writes it, in a sandboxed frame, as iPhone or Android.
+ *
+ * On a saved app the board is live: click a screen to select it, then click any element in it (click again to select
+ * what contains it). The chat request is aimed at that screen or element. Selection uses a small script of ours inside
+ * the frame (sandboxed with scripts only, so the screen has no access to the page, cookies or account); it only reports
+ * what was clicked. Drafts being written show without any script.
  */
 type OS = "ios" | "android";
-type Frame = { id: string; label: string; group: "ref" | "app"; src?: string; html?: string };
+type Frame = { id: string; label: string; group: "ref" | "app"; src?: string; html?: string; draft?: string; working?: boolean };
+type Pick = { frame: string; path: string; label: string; tag: string; html: string };
 
 const SCREEN_W = 236;
 const SCREEN_H = Math.round(SCREEN_W * (2532 / 1170));
@@ -36,7 +42,7 @@ function frames(ref: RefApp | null, app: GenScreen[]): Frame[] {
       out.push({ id: `ref-${n}`, label: `${ref.name} · ${["Home", "Screen 2", "Screen 3", "Screen 4"][i]}`, group: "ref", src: `/previews/${ref.slug}/${n}.webp` }),
     );
   }
-  if (app.length) app.forEach((s) => out.push({ id: `app-${s.id}`, label: s.title, group: "app", html: s.html }));
+  if (app.length) app.forEach((s) => out.push({ id: `app-${s.id}`, label: s.title, group: "app", html: s.html, draft: s.draft, working: s.working }));
   else APP_SCREENS.forEach((l) => out.push({ id: `app-${l}`, label: l, group: "app" }));
   return out;
 }
@@ -56,6 +62,8 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
   const [view, setView] = useState({ x: 0, y: 0, k: 0.6 });
   const [animate, setAnimate] = useState(false);
   const [sel, setSel] = useState<string | null>(null);
+  const [pick, setPick] = useState<Pick | null>(null);
+  const docs = useRef(new Map<string, HTMLIFrameElement>());
   const [notes, setNotes] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
   const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null);
@@ -116,12 +124,57 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
     return () => el.removeEventListener("wheel", onWheel);
   });
 
+  const clearPick = () => {
+    if (pick) docs.current.get(pick.frame)?.contentWindow?.postMessage({ uni: "clear" }, "*");
+    setPick(null);
+  };
+  const clearSelection = () => { clearPick(); setSel(null); };
+
+  // Messages from our picker script inside the selected screen: an element was clicked, the wheel moved, or Escape.
+  useEffect(() => {
+    const onMsg = (e: MessageEvent) => {
+      const d = e.data as { uni?: string; [k: string]: unknown } | null;
+      if (!d || typeof d.uni !== "string") return;
+      const entry = [...docs.current.entries()].find(([, el]) => el.contentWindow === e.source);
+      if (!entry) return;
+      const [frame, el] = entry;
+      if (d.uni === "pick" && typeof d.path === "string") {
+        setPick({ frame, path: d.path.slice(0, 600), label: String(d.label ?? "").slice(0, 80), tag: String(d.tag ?? "").slice(0, 20), html: String(d.html ?? "").slice(0, 1500) });
+      } else if (d.uni === "esc") {
+        clearSelection();
+      } else if (d.uni === "wheel" && board.current) {
+        const r = el.getBoundingClientRect();
+        const b = board.current.getBoundingClientRect();
+        const s = r.width / 390;
+        const px = r.left + Number(d.x) * s - b.left;
+        const py = r.top + Number(d.y) * s - b.top;
+        const dx = Number(d.dx) || 0;
+        const dy = Number(d.dy) || 0;
+        setAnimate(false);
+        if (d.ctrl || Math.abs(dy) > Math.abs(dx) * 2) zoomAt(Math.exp(-dy * 0.0015), px, py);
+        else setView((v) => ({ ...v, x: v.x - dx, y: v.y - dy }));
+      }
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") clearSelection(); };
+    addEventListener("message", onMsg);
+    addEventListener("keydown", onKey);
+    return () => { removeEventListener("message", onMsg); removeEventListener("keydown", onKey); };
+  });
+
+  // The selected screen (and element) for the next chat request, when the app is saved.
+  const selScreen = saved && sel?.startsWith("app-") ? gen.screens.find((s) => `app-${s.id}` === sel && s.html) : undefined;
+  const target: Target | undefined = selScreen
+    ? { screenId: selScreen.id, element: pick && pick.frame === sel ? { path: pick.path, label: pick.label, tag: pick.tag, html: pick.html } : undefined }
+    : undefined;
+  const targetLabel = selScreen ? `${selScreen.title}${target?.element ? ` › ${kindOf(target.element.tag)}${target.element.label ? ` “${target.element.label}”` : ""}` : ""}` : "";
+
   // Click a screen: select it and bring it to the middle at a readable size.
   const open = (f: { id: string; x: number }) => {
     const el = board.current;
     if (!el) return;
     const { width: bw, height: bh } = el.getBoundingClientRect();
     const k = Math.min(1, (bh - 120) / SCREEN_H);
+    if (sel !== f.id) clearPick();
     setSel(f.id);
     setAnimate(true);
     setView({ k, x: bw / 2 - (f.x + SCREEN_W / 2) * k, y: (bh - SCREEN_H * k) / 2 + 10 });
@@ -147,7 +200,8 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
     if (saved) {
       if (gen.busy || !KEY_RE.test(gen.apiKey.trim())) return;
       setDraft("");
-      void gen.edit(t);
+      void gen.edit(t, target, targetLabel || undefined);
+      clearPick();
       return;
     }
     setNotes((n) => [...n, t]);
@@ -214,9 +268,23 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
               </Bubble>
             )}
           </div>
+          {saved && (
+            <div className="mx-3 -mb-1 mt-2 flex min-h-[30px] flex-wrap items-center gap-2 text-[12.5px]">
+              {selScreen ? (
+                <span className="flex max-w-full items-center gap-1.5 rounded-full bg-[#fff1e6] py-1 pl-3 pr-1 font-semibold text-[#8a3a00]">
+                  <span className="truncate">Editing: {targetLabel}</span>
+                  <button type="button" aria-label="Clear selection" onClick={() => (pick ? clearPick() : clearSelection())} className="flex size-5 shrink-0 items-center justify-center rounded-full hover:bg-[#ffe0c8]">×</button>
+                </span>
+              ) : (
+                <span className="text-[#5f7a6d]">Click a screen, then any element in it, to change just that. Or ask for new pages.</span>
+              )}
+              {selScreen && !pick && <span className="text-[#5f7a6d]">Click any element in the screen to target it.</span>}
+              {pick && <span className="text-[#5f7a6d]">Click again to select what contains it.</span>}
+            </div>
+          )}
           <form onSubmit={send} className="m-3 flex items-center gap-2 rounded-full border border-[#cfe4d9] bg-white py-1.5 pl-4 pr-1.5 focus-within:ring-2 focus-within:ring-[#0e7c61]/40">
             <label htmlFor="st-chat" className="sr-only">{saved ? "Ask for a change" : "Add details to your idea"}</label>
-            <input id="st-chat" value={draft} disabled={gen.busy} onChange={(e) => setDraft(e.target.value)} placeholder={saved ? "Ask for a change: darker header, bigger buttons…" : "Add details: colours, screens, mood…"} className="min-w-0 flex-1 bg-transparent text-[14px] text-[#0F2A22] outline-none placeholder:text-[#7c958a]" />
+            <input id="st-chat" value={draft} disabled={gen.busy} onChange={(e) => setDraft(e.target.value)} placeholder={saved ? (selScreen ? `Change ${target?.element ? "this element" : selScreen.title}…` : "Ask for a change, or a new page…") : "Add details: colours, screens, mood…"} className="min-w-0 flex-1 bg-transparent text-[14px] text-[#0F2A22] outline-none placeholder:text-[#7c958a]" />
             <button type="submit" aria-label={saved ? "Send" : "Add"} disabled={gen.busy} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#FF7A1A] hover:bg-[#FF8F3D] disabled:opacity-50">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2B1400" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
             </button>
@@ -239,6 +307,9 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
           >
             {placed.map((f, i) => {
               const firstOfGroup = i === 0 || placed[i - 1]!.group !== f.group;
+              const live = Boolean(f.draft) || Boolean(f.working);
+              // The selected screen of a saved app takes clicks itself (element picking); the others open on click.
+              const picking = saved && !gen.busy && sel === f.id && Boolean(f.html) && !live;
               return (
                 <div key={f.id} className="absolute" style={{ left: f.x, top: f.y, width: SCREEN_W }}>
                   {firstOfGroup && (
@@ -246,21 +317,35 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
                       {f.group === "ref" ? `Reference · ${refApp?.name}` : "Your app"}
                     </p>
                   )}
-                  <p className="mb-2 truncate text-[14px] font-medium text-[#5f7a6d]">{f.label}</p>
+                  <p className="mb-2 flex items-center gap-2 truncate text-[14px] font-medium text-[#5f7a6d]">
+                    {f.label}
+                    {live && <span className="flex items-center gap-1.5 rounded-full bg-[#fff1e6] px-2 py-0.5 text-[11px] font-bold text-[#c25400]"><span aria-hidden="true" className="st-dot size-1.5 rounded-full bg-[#FF7A1A]" />{f.html && !f.draft ? "Updating" : "Designing"}</span>}
+                  </p>
                   <div
-                    className={`st-frame relative block w-full overflow-hidden bg-[#111] p-[7px] transition-[border-radius,box-shadow] duration-500 ${android ? "rounded-[30px]" : "rounded-[40px]"} ${sel === f.id ? "shadow-[0_0_0_4px_#5DC8A0,0_30px_60px_-30px_rgba(6,40,30,.55)]" : "shadow-[0_30px_60px_-30px_rgba(6,40,30,.55)]"}`}
+                    className={`st-frame relative block w-full overflow-hidden bg-[#111] p-[7px] transition-[border-radius,box-shadow] duration-500 ${android ? "rounded-[30px]" : "rounded-[40px]"} ${live ? "st-live" : sel === f.id ? "shadow-[0_0_0_4px_#5DC8A0,0_30px_60px_-30px_rgba(6,40,30,.55)]" : "shadow-[0_30px_60px_-30px_rgba(6,40,30,.55)]"}`}
                     style={{ height: SCREEN_H }}
                   >
                     <span className={`relative block size-full overflow-hidden bg-white transition-[border-radius] duration-500 ${android ? "rounded-[24px]" : "rounded-[33px]"}`}>
                       {f.src ? (
                         <Image src={f.src} alt="" fill sizes="240px" className="object-cover" />
-                      ) : f.html ? (
+                      ) : f.draft ? (
+                        // Live: the HTML as the AI writes it, no scripts at all.
                         <iframe
-                          title={f.label}
+                          title={`${f.label} (being written)`}
                           sandbox=""
                           tabIndex={-1}
-                          srcDoc={withOs(f.html, os)}
-                          className="st-doc pointer-events-none absolute left-1/2 top-0 border-0"
+                          srcDoc={withOs(draftDoc(f.draft), os)}
+                          className="pointer-events-none absolute left-1/2 top-0 border-0 bg-white"
+                          style={{ width: 390, height: 844, transform: `translateX(-50%) scale(${DOC_SCALE})`, transformOrigin: "top center" }}
+                        />
+                      ) : f.html ? (
+                        <iframe
+                          ref={(el) => { if (el) docs.current.set(f.id, el); else docs.current.delete(f.id); }}
+                          title={f.label}
+                          sandbox="allow-scripts"
+                          tabIndex={picking ? 0 : -1}
+                          srcDoc={withPicker(withOs(f.html, os))}
+                          className={`st-doc absolute left-1/2 top-0 border-0 ${picking ? "" : "pointer-events-none"}`}
                           style={{ width: 390, height: 844, transform: `translateX(-50%) scale(${DOC_SCALE})`, transformOrigin: "top center" }}
                         />
                       ) : (
@@ -274,16 +359,16 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
                           <span className="mt-auto h-10 w-full rounded-full" />
                         </span>
                       )}
-                      {!f.html && <span aria-hidden="true" className={`absolute left-1/2 z-10 -translate-x-1/2 rounded-full bg-black ${android ? "top-2.5 size-2.5" : "top-2 h-[18px] w-[70px]"}`} />}
+                      {!f.html && !f.draft && <span aria-hidden="true" className={`absolute left-1/2 z-10 -translate-x-1/2 rounded-full bg-black ${android ? "top-2.5 size-2.5" : "top-2 h-[18px] w-[70px]"}`} />}
                     </span>
-                    <button
+                    {!picking && <button
                       type="button"
                       data-frame
                       onClick={() => open(f)}
                       aria-label={`Open ${f.label}`}
                       aria-pressed={sel === f.id}
                       className={`st-open absolute inset-0 z-20 ${android ? "rounded-[30px]" : "rounded-[40px]"}`}
-                    />
+                    />}
                   </div>
                 </div>
               );
@@ -295,7 +380,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
             <button type="button" aria-label="Zoom out" onClick={() => { setAnimate(true); zoomAt(1 / 1.25); }} className="flex size-8 items-center justify-center rounded-full hover:bg-[#eef7f2]">−</button>
             <span className="w-12 text-center tabular-nums text-[#2C4A3F]" aria-live="polite">{Math.round(view.k * 100)}%</span>
             <button type="button" aria-label="Zoom in" onClick={() => { setAnimate(true); zoomAt(1.25); }} className="flex size-8 items-center justify-center rounded-full hover:bg-[#eef7f2]">+</button>
-            <button type="button" onClick={() => { setSel(null); fit(); }} className="rounded-full px-3 py-1.5 hover:bg-[#eef7f2]">Fit</button>
+            <button type="button" onClick={() => { clearSelection(); fit(); }} className="rounded-full px-3 py-1.5 hover:bg-[#eef7f2]">Fit</button>
           </div>
         </section>
       </div>
@@ -308,8 +393,12 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
 .st-doc{animation:st-in .5s ease-out}
 @keyframes st-in{from{opacity:0}}
 .st-spin{animation:st-rot .8s linear infinite}
+.st-live{box-shadow:0 0 0 3px #FF7A1A,0 0 38px 4px rgba(255,122,26,.45),0 30px 60px -30px rgba(6,40,30,.55);animation:st-glow 1.6s ease-in-out infinite}
+@keyframes st-glow{50%{box-shadow:0 0 0 3px #FFB27A,0 0 18px 0 rgba(255,122,26,.25),0 30px 60px -30px rgba(6,40,30,.55)}}
+.st-dot{animation:st-blink 1s ease-in-out infinite}
+@keyframes st-blink{50%{opacity:.3}}
 @keyframes st-rot{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.st-skel>span,.st-skel>span>span,.st-doc,.st-spin{animation:none}.st *{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.st-skel>span,.st-skel>span>span,.st-doc,.st-spin,.st-live,.st-dot{animation:none}.st *{transition:none!important}}
 `}</style>
     </div>
   );
@@ -322,6 +411,44 @@ function withOs(html: string, os: OS) {
   if (!tag) return `<html data-os="${os}">${html}</html>`;
   const clean = tag[0].replace(/\sdata-os\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "");
   return html.replace(tag[0], clean.replace(/^<html/i, `<html data-os="${os}"`));
+}
+
+/** A screen being written: what has arrived so far, without the Markdown fence the model may open with. */
+function draftDoc(raw: string) {
+  return raw.replace(/^\s*```(?:html)?\s*/i, "");
+}
+
+/** Plain name for a picked element, for the chat. */
+function kindOf(tag: string) {
+  if (tag === "button" || tag === "a") return tag === "a" ? "link" : "button";
+  if (/^h[1-6]$/.test(tag)) return "heading";
+  if (tag === "img" || tag === "svg") return "image";
+  if (tag === "input" || tag === "select" || tag === "textarea") return "field";
+  if (tag === "nav") return "navigation";
+  return "element";
+}
+
+/**
+ * Our picker, added to finished screens. It runs inside the sandboxed frame (scripts allowed, no same-origin), so it
+ * can only outline elements and post what was clicked to the studio: its CSS path, tag, label and the start of its
+ * HTML. Clicking the selected element again selects its container. The wheel is passed on so the board still zooms.
+ */
+const PICKER = String.raw`<script>(()=>{let h=null,s=null;
+const st=document.createElement("style");st.textContent="[data-uh]{outline:2px dashed #FF7A1A!important;outline-offset:2px;cursor:pointer!important}[data-us]{outline:3px solid #FF7A1A!important;outline-offset:2px}";document.head.appendChild(st);
+const path=e=>{const p=[];for(;e&&e.nodeType===1&&e!==document.documentElement;e=e.parentElement){let i=1,x=e;while((x=x.previousElementSibling))if(x.tagName===e.tagName)i++;p.unshift(e.tagName.toLowerCase()+":nth-of-type("+i+")")}return p.join(" > ")};
+const near=t=>{if(!(t instanceof Element))return null;const c=t.closest("button,a,[role=button],input,select,textarea,svg,img");return c||t};
+document.addEventListener("mouseover",e=>{const t=near(e.target);if(h)h.removeAttribute("data-uh");h=t&&t!==document.body?t:null;if(h)h.setAttribute("data-uh","")});
+document.addEventListener("mouseleave",()=>{if(h)h.removeAttribute("data-uh");h=null});
+document.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();let t=near(e.target);if(!t)return;if(s&&(t===s||s.contains(t))&&s.parentElement&&s.parentElement!==document.documentElement)t=s.parentElement;if(t===document.body||t===document.documentElement)return;if(s)s.removeAttribute("data-us");s=t;t.setAttribute("data-us","");
+const c=t.cloneNode(true);c.removeAttribute("data-uh");c.removeAttribute("data-us");c.querySelectorAll("[data-uh],[data-us]").forEach(n=>{n.removeAttribute("data-uh");n.removeAttribute("data-us")});
+parent.postMessage({uni:"pick",path:path(t),tag:t.tagName.toLowerCase(),label:(t.getAttribute("aria-label")||t.innerText||t.textContent||"").trim().replace(/\s+/g," ").slice(0,80),html:c.outerHTML.slice(0,1500)},"*")},true);
+addEventListener("wheel",e=>{e.preventDefault();parent.postMessage({uni:"wheel",dx:e.deltaX,dy:e.deltaY,ctrl:e.ctrlKey||e.metaKey,x:e.clientX,y:e.clientY},"*")},{passive:false});
+addEventListener("keydown",e=>{if(e.key==="Escape")parent.postMessage({uni:"esc"},"*")});
+addEventListener("message",e=>{if(e.source===parent&&e.data&&e.data.uni==="clear"&&s){s.removeAttribute("data-us");s=null}});})()</script>`;
+
+function withPicker(html: string) {
+  const at = html.search(/<\/body>/i);
+  return at >= 0 ? html.slice(0, at) + PICKER + html.slice(at) : html + PICKER;
 }
 
 const btn = "rounded-full bg-[#FF7A1A] px-4 py-2 text-[14px] font-bold text-[#2B1400] transition-colors hover:bg-[#FF8F3D] disabled:cursor-not-allowed disabled:opacity-50";

@@ -8,7 +8,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * POST /api/studio/generate, chat edits streamed by POST /api/studio/edit (each one a new version), and undo through
  * POST /api/studio/restore.
  */
-export type GenScreen = { id: string; title: string; html?: string };
+/** A screen on the board. `draft` is the HTML as the AI writes it (live); `working` marks a screen being changed. */
+export type GenScreen = { id: string; title: string; html?: string; draft?: string; working?: boolean };
+/** What the customer selected on the board for their next request. */
+export type Target = { screenId: string; element?: { path: string; label: string; tag: string; html: string } };
 export type GenState = "idle" | "running" | "done" | "error";
 export type ChatLine = { role: "user" | "uni"; text: string; error?: boolean };
 export type Initial = { projectId: string; n: number; appName: string; screens: GenScreen[] };
@@ -60,6 +63,27 @@ export function useGeneration(initial?: Initial) {
   const [busy, setBusy] = useState(false);
   const [chat, setChat] = useState<ChatLine[]>([]);
   const abort = useRef<AbortController | null>(null);
+  // Live board: streamed HTML per screen, shown a few times a second.
+  const drafts = useRef(new Map<string, string>());
+  const flushT = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const onChunk = useCallback((id: string, text: string) => {
+    drafts.current.set(id, (drafts.current.get(id) ?? "") + text);
+    if (flushT.current) return;
+    flushT.current = setTimeout(() => {
+      flushT.current = null;
+      setScreens((list) => list.map((s) => (drafts.current.has(s.id) ? { ...s, draft: drafts.current.get(s.id) } : s)));
+    }, 600);
+  }, []);
+  const onFinal = useCallback((id: string, html: string) => {
+    drafts.current.delete(id);
+    setScreens((list) => list.map((s) => (s.id === id ? { id: s.id, title: s.title, html } : s)));
+  }, []);
+  const stopLive = useCallback(() => {
+    drafts.current.clear();
+    if (flushT.current) clearTimeout(flushT.current);
+    flushT.current = null;
+  }, []);
 
   useEffect(() => {
     fetch("/api/studio/me", { cache: "no-store" })
@@ -109,9 +133,10 @@ export function useGeneration(initial?: Initial) {
           const plan = e.plan as { appName: string; screens: { id: string; title: string }[] };
           setAppName(plan.appName);
           setScreens(plan.screens.map((s) => ({ id: s.id, title: s.title })));
-        } else if (e.type === "screen") {
+        } else if (e.type === "chunk") onChunk(e.id as string, e.text as string);
+        else if (e.type === "screen") {
           const sc = e.screen as { id: string; html: string };
-          setScreens((list) => list.map((s) => (s.id === sc.id ? { ...s, html: sc.html } : s)));
+          onFinal(sc.id, sc.html);
         } else if (e.type === "done") {
           finished = true;
           const id = e.projectId as string;
@@ -129,21 +154,26 @@ export function useGeneration(initial?: Initial) {
       if (!finished) fail("The connection was cut before your app was finished. Try again.");
     } catch (err) {
       if ((err as Error).name !== "AbortError") fail("Could not reach uniDev. Check your connection and try again.");
+    } finally {
+      stopLive();
     }
-  }, [apiKey, model]);
+  }, [apiKey, model, onChunk, onFinal, stopLive]);
 
   /** A chat message on a saved app: the AI changes the screens it concerns and a new version is saved. */
-  const edit = useCallback(async (instruction: string) => {
+  const edit = useCallback(async (instruction: string, target?: Target, targetLabel?: string) => {
     if (!projectId || busy) return;
     setBusy(true);
     setSteps([]);
-    setChat((c) => [...c, { role: "user", text: instruction }]);
+    setChat((c) => [...c, { role: "user", text: targetLabel ? `${targetLabel}: ${instruction}` : instruction }]);
+    // If the change fails, the board goes back to how it was (added pages and drafts disappear).
+    const before = screens;
+    let ok = false;
     const say = (text: string, err = false) => setChat((c) => [...c, { role: "uni", text, error: err }]);
     try {
       const res = await fetch("/api/studio/edit", {
         method: "POST",
         headers: { "content-type": "application/json", "x-anthropic-key": apiKey.trim() },
-        body: JSON.stringify({ projectId, instruction, model }),
+        body: JSON.stringify({ projectId, instruction, model, target }),
       });
       if (!res.ok || !res.body) {
         const j = await res.json().catch(() => null);
@@ -153,11 +183,19 @@ export function useGeneration(initial?: Initial) {
       await readLines(res, (e) => {
         if (e.type === "step") setSteps((s) => [...s, e.text as string]);
         else if (e.type === "reply") say(e.text as string);
+        else if (e.type === "screens") {
+          const next = e.screens as { id: string; title: string }[];
+          setScreens((list) => next.map((n) => list.find((s) => s.id === n.id) ?? { id: n.id, title: n.title, working: true }));
+        } else if (e.type === "working") {
+          const ids = new Set(e.ids as string[]);
+          setScreens((list) => list.map((s) => (ids.has(s.id) ? { ...s, working: true } : s)));
+        } else if (e.type === "chunk") onChunk(e.id as string, e.text as string);
         else if (e.type === "screen") {
           const sc = e.screen as { id: string; html: string };
-          setScreens((list) => list.map((s) => (s.id === sc.id ? { ...s, html: sc.html } : s)));
+          onFinal(sc.id, sc.html);
         } else if (e.type === "done") {
           finished = true;
+          ok = true;
           const n = e.n as number;
           setTrail((t) => (t.at(-1) === n ? t : [...t, n]));
         } else if (e.type === "error") {
@@ -169,10 +207,13 @@ export function useGeneration(initial?: Initial) {
     } catch {
       say("Could not reach uniDev. Check your connection and try again.", true);
     } finally {
+      stopLive();
+      if (!ok) setScreens(before);
+      else setScreens((list) => list.map((s) => (s.working || s.draft ? { id: s.id, title: s.title, html: s.html } : s)));
       setSteps([]);
       setBusy(false);
     }
-  }, [projectId, busy, apiKey, model]);
+  }, [projectId, busy, apiKey, model, screens, onChunk, onFinal, stopLive]);
 
   /** Undo: brings back the version before the current one, saved as a new version (nothing is lost). */
   const undo = useCallback(async () => {
