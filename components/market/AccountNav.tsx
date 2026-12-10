@@ -3,24 +3,25 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { Download, FileText, Heart, LayoutGrid, LifeBuoy, LogOut, Package, Receipt, Settings } from "lucide-react";
+import { Download, FileText, LayoutGrid, LifeBuoy, LogOut, Receipt, Settings, Sparkles } from "lucide-react";
 import { FigmaIcon } from "@/components/market/FigmaIcon";
 import { ClaudeIcon } from "@/components/market/ClaudeIcon";
 
+// The store is gone: My projects replaces Purchases and Wishlist. Customers who bought designs before keep
+// My Downloads, Figma Resources, Order History and Invoices (shown only when they have purchases).
 const LINKS = [
   { href: "/account", label: "Overview", icon: LayoutGrid },
-  { href: "/account/purchases", label: "My Purchases", icon: Package },
-  { href: "/account/downloads", label: "My Downloads", icon: Download },
-  { href: "/account/figma", label: "Figma Resources", icon: FigmaIcon },
+  { href: "/account/projects", label: "My projects", icon: Sparkles },
+  { href: "/account/downloads", label: "My Downloads", icon: Download, buyers: true },
+  { href: "/account/figma", label: "Figma Resources", icon: FigmaIcon, buyers: true },
   { href: "/account/claude", label: "Connect Claude", icon: ClaudeIcon },
-  { href: "/account/orders", label: "Order History", icon: Receipt },
-  { href: "/account/invoices", label: "Invoices", icon: FileText },
-  { href: "/account/wishlist", label: "Wishlist", icon: Heart },
+  { href: "/account/orders", label: "Order History", icon: Receipt, buyers: true },
+  { href: "/account/invoices", label: "Invoices", icon: FileText, buyers: true },
   { href: "/account/support", label: "Support Center", icon: LifeBuoy },
   { href: "/account/settings", label: "Account Settings", icon: Settings },
 ];
 
-export function AccountNav(props: { name: string; email: string }) {
+export function AccountNav(props: { name: string; email: string; buyer: boolean }) {
   return (
     <Suspense fallback={<AccountNavView {...props} path={null} />}>
       <AccountNavWithPath {...props} />
@@ -28,11 +29,11 @@ export function AccountNav(props: { name: string; email: string }) {
   );
 }
 
-function AccountNavWithPath(props: { name: string; email: string }) {
+function AccountNavWithPath(props: { name: string; email: string; buyer: boolean }) {
   return <AccountNavView {...props} path={usePathname()} />;
 }
 
-function AccountNavView({ name, email, path }: { name: string; email: string; path: string | null }) {
+function AccountNavView({ name, email, buyer, path }: { name: string; email: string; buyer: boolean; path: string | null }) {
   return (
     <nav className="mk-acct-nav" aria-label="Account">
       <div className="mk-acct-user">
@@ -41,7 +42,7 @@ function AccountNavView({ name, email, path }: { name: string; email: string; pa
         </span>
         <span style={{ minWidth: 0 }}><strong>{name || "Your account"}</strong><small>{email}</small></span>
       </div>
-      {LINKS.map(({ href, label, icon: Icon }) => {
+      {LINKS.filter((l) => buyer || !l.buyers).map(({ href, label, icon: Icon }) => {
         const active = href === "/account" ? path === href : Boolean(path?.startsWith(href));
         return (
           <Link key={href} href={href} aria-current={active ? "page" : undefined}>

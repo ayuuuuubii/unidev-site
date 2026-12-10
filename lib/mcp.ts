@@ -21,7 +21,7 @@ export function protectedResource() {
     authorization_servers: [SUPABASE_AUTH],
     bearer_methods_supported: ["header"],
     scopes_supported: ["openid", "email", "profile"],
-    resource_name: "uniDev — your purchased designs",
+    resource_name: "uniDev — your studio apps and designs",
     resource_documentation: `${siteUrl()}/account/claude`,
   };
 }

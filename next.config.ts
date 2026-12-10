@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
       { source: "/product/:path*", destination: "/", permanent: false },
       { source: "/cart", destination: "/", permanent: false },
       { source: "/checkout", destination: "/", permanent: false },
+      { source: "/account/purchases", destination: "/account/downloads", permanent: false },
+      { source: "/account/wishlist", destination: "/account/projects", permanent: false },
       { source: "/pricing", destination: "/#pricing", permanent: false },
       { source: "/apps", destination: "/#gallery", permanent: false },
       // Template demos load their CSS and JS by relative path, so they must open at /demos/<name>/index.html.

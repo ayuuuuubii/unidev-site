@@ -1,21 +1,23 @@
 import Link from "next/link";
-import { ArrowRight, Package } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { ClaudeIcon } from "@/components/market/ClaudeIcon";
 import { GetFiles } from "@/components/market/GetFiles";
 import { Empty, Status, Thumb, Title } from "@/components/market/AccountBits";
 import { orders, owned, requireUser } from "@/lib/account";
 import { supabaseServer } from "@/lib/supabase/server";
 import { money, shortDate } from "@/lib/format";
+import { myProjects } from "@/lib/studio/projects";
+import { freeLeft } from "@/lib/studio/store";
 
 export const metadata = { title: "Overview" };
 
 export default async function Overview({ searchParams }: { searchParams: Promise<{ password?: string }> }) {
   const user = await requireUser();
   const supabase = await supabaseServer();
-  const [items, list, tickets, sp] = await Promise.all([
+  const [items, list, tickets, sp, projects, left] = await Promise.all([
     owned(), orders(),
     supabase.from("support_tickets").select("id", { count: "exact", head: true }).neq("status", "resolved"),
-    searchParams,
+    searchParams, myProjects(), freeLeft(user.id),
   ]);
   const active = items.filter((i) => i.status === "active" && i.product);
   const spent = list.filter((o) => o.status === "paid").reduce((n, o) => n + o.total_cents, 0);
@@ -23,20 +25,35 @@ export default async function Overview({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <Title title={name ? `Hi ${name}` : "Your account"} sub="Your products, downloads and orders in one place." />
+      <Title title={name ? `Hi ${name}` : "Your account"} sub="Your apps and your account in one place." />
       {sp.password === "updated" && <div className="mk-alert mk-alert-ok" role="status">Your new password is saved.</div>}
       <div className="mk-stats">
-        <div className="mk-stat"><span>Products owned</span><strong>{active.length}</strong></div>
-        <div className="mk-stat"><span>Orders</span><strong>{list.length}</strong></div>
-        <div className="mk-stat"><span>Total spent</span><strong>{money(spent) === "Free" ? "$0" : money(spent)}</strong></div>
+        <div className="mk-stat"><span>Projects</span><strong>{projects.length}</strong></div>
+        <div className="mk-stat"><span>Free generations left</span><strong>{left ?? "–"}</strong></div>
+        {active.length > 0 && <div className="mk-stat"><span>Designs owned</span><strong>{active.length}</strong></div>}
+        {spent > 0 && <div className="mk-stat"><span>Total spent</span><strong>{money(spent)}</strong></div>}
         <div className="mk-stat"><span>Open tickets</span><strong>{tickets.count ?? 0}</strong></div>
       </div>
 
       <section className="mk-box">
-        <div className="mk-box-head"><h2>Recent purchases</h2><Link className="mk-link" href="/account/downloads">All downloads</Link></div>
-        {active.length === 0 ? (
-          <Empty icon={<Package aria-hidden="true" />} title="Nothing here yet" text="Products you buy or claim for free show up here, ready to download." href="/templates" action="Explore templates" />
+        <div className="mk-box-head"><h2>Recent projects</h2><Link className="mk-link" href="/account/projects">All projects</Link></div>
+        {projects.length === 0 ? (
+          <Empty icon={<Sparkles aria-hidden="true" />} title="No projects yet" text="Describe your app idea and the studio designs it with your own AI." href="/#prompt" action="Start an app" />
         ) : (
+          <ul className="mk-lines">
+            {projects.slice(0, 3).map((p) => (
+              <li key={p.id} className="mk-line" style={{ gridTemplateColumns: "1fr auto", alignItems: "center" }}>
+                <div><h3>{p.title}</h3><small style={{ color: "var(--mk-ink-3)" }}>Edited {shortDate(p.updated_at)}</small></div>
+                <Link className="mk-btn mk-btn-ink" href={`/studio/p/${p.id}`}>Open in studio</Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {active.length > 0 && (
+        <section className="mk-box">
+          <div className="mk-box-head"><h2>Recent purchases</h2><Link className="mk-link" href="/account/downloads">All downloads</Link></div>
           <ul className="mk-lines">
             {active.slice(0, 4).map((i) => (
               <li key={i.product_id} className="mk-line" style={{ gridTemplateColumns: "88px 1fr auto" }}>
@@ -46,8 +63,8 @@ export default async function Overview({ searchParams }: { searchParams: Promise
               </li>
             ))}
           </ul>
-        )}
-      </section>
+        </section>
+      )}
 
       {active.length > 0 && (
         <section className="mk-box mk-claude-cta">

@@ -1,6 +1,7 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { Doc } from "./pipeline";
+import { FREE_GENERATIONS } from "./limits";
 
 /**
  * Studio project storage. Writes go through the service role (customers cannot write these tables directly), so
@@ -28,4 +29,29 @@ export async function saveVersion(projectId: string, prevN: number, doc: Doc, au
     .single();
   if (error || !data) return null;
   return data as { id: string; n: number };
+}
+
+/** Free generations the customer has left (website and connector count the same way). */
+export async function freeLeft(userId: string) {
+  const { count, error } = await supabaseAdmin().from("studio_generations").select("id", { count: "exact", head: true }).eq("user_id", userId);
+  if (error) return null;
+  return Math.max(0, FREE_GENERATIONS - (count ?? 0));
+}
+
+/** Saves a newly generated app: the project, its first version, and the generation that counts against the free ones. */
+export async function createProject(opts: { userId: string; idea: string; referenceApp: string | null; doc: Doc; provider: "anthropic" | "openai" | "connector"; model: string }) {
+  const db = supabaseAdmin();
+  const { data: project, error } = await db
+    .from("studio_projects")
+    .insert({ user_id: opts.userId, title: opts.doc.plan.appName.slice(0, 120) || "Untitled app", idea: opts.idea.slice(0, 4000), reference_app: opts.referenceApp, platform: "both" })
+    .select("id")
+    .single();
+  if (error || !project) return null;
+  const saved = await saveVersion(project.id, 0, opts.doc, "ai", "First generation");
+  if (!saved) {
+    await db.from("studio_projects").delete().eq("id", project.id);
+    return null;
+  }
+  await db.from("studio_generations").insert({ user_id: opts.userId, project_id: project.id, version_id: saved.id, provider: opts.provider, model: opts.model.slice(0, 100), screens: opts.doc.screens.length });
+  return project.id as string;
 }

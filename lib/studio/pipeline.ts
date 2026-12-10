@@ -56,7 +56,7 @@ export type Event =
   | { type: "reply"; text: string }
   | { type: "usage"; usage: Usage };
 
-const DESIGNER = `You are the uniDev Mobile App Designer. You design original, usable mobile apps for iOS and Android.
+export const DESIGNER = `You are the uniDev Mobile App Designer. You design original, usable mobile apps for iOS and Android.
 
 Rules:
 - Original: the design must look made for this client. A reference app, when given, is inspiration for quality and feel only: never reuse its palette, layout or content.
@@ -66,7 +66,7 @@ Rules:
 - Platform conventions stay intact: tab bar for top-level sections, system back, native-looking controls.
 - Write the app's text in the language the customer used.`;
 
-const SCREEN_RULES = `Output one complete HTML document for this one screen, and nothing else (no Markdown fences, no commentary).
+export const SCREEN_RULES = `Output one complete HTML document for this one screen, and nothing else (no Markdown fences, no commentary).
 
 The document is shown inside a phone frame, 390px wide and 844px tall, in a sandboxed iframe with scripts disabled.
 - Start with <!doctype html>. Put all CSS in one <style> in <head>. No <script>, no inline event handlers, no external images.
@@ -77,7 +77,7 @@ The document is shown inside a phone frame, 390px wide and 844px tall, in a sand
 - If the screen belongs to a tab, draw the tab bar with all the plan tabs and mark this one as selected (aria-current).
 - Show the screen in its main, filled state, with real or sample content. Make it beautiful, specific and polished: this is a design customers pay for.`;
 
-const AUDITOR = `You are the uniDev Visual Quality Auditor. You review one generated mobile screen (HTML) against its plan.
+export const AUDITOR = `You are the uniDev Visual Quality Auditor. You review one generated mobile screen (HTML) against its plan.
 Fail the screen only for real problems a customer would notice:
 - broken or missing structure (no content, content cut off, overlapping elements, text running out of the 390x844 frame),
 - text contrast clearly below 4.5:1, touch targets clearly under 44px,

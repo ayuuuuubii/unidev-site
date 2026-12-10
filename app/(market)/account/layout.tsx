@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AccountNav } from "@/components/market/AccountNav";
 import { requireUser } from "@/lib/account";
+import { supabaseServer } from "@/lib/supabase/server";
 import "@/components/market/account.css";
 
 export const metadata: Metadata = { title: { default: "My account", template: "%s · My account · unidev.online" }, robots: { index: false } };
@@ -21,5 +22,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
 
 async function Nav() {
   const user = await requireUser();
-  return <AccountNav name={(user.user_metadata?.full_name as string) ?? ""} email={user.email ?? ""} />;
+  const supabase = await supabaseServer();
+  const { count } = await supabase.from("entitlements").select("product_id", { count: "exact", head: true });
+  return <AccountNav name={(user.user_metadata?.full_name as string) ?? ""} email={user.email ?? ""} buyer={(count ?? 0) > 0} />;
 }

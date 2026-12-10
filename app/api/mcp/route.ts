@@ -1,4 +1,7 @@
 import { callTool, mcpUrl, rateLimited, resourceMetadataUrl, TOOLS, userFromToken } from "@/lib/mcp";
+import { callStudioTool, STUDIO_TOOLS } from "@/lib/studio/connector";
+
+const ALL_TOOLS = [...STUDIO_TOOLS, ...TOOLS];
 
 /*
  * The uniDev MCP server (Streamable HTTP, stateless, JSON responses). Claude sends JSON-RPC here with the customer's
@@ -9,9 +12,10 @@ export const maxDuration = 30;
 
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS =
-  "uniDev sells complete app designs, website templates and dashboards built in real code (HTML, CSS, JavaScript) " +
-  "with Figma files. These tools give read-only access to the designs this customer bought. Start with list_my_designs, " +
-  "then get_design for the file list, then read_file to study the code. When the customer asks you to adapt a design, " +
+  "uniDev Studio designs mobile apps for iOS and Android. When the customer wants a new app designed, call generate_app " +
+  "with their idea, follow the instructions it returns to write the plan and 6 screens yourself, then call save_app and " +
+  "give the customer the studio link. list_my_apps lists their studio apps. Customers who bought designs before can also " +
+  "read them: list_my_designs, then get_design for the file list, then read_file to study the code; when adapting one, " +
   "keep its structure and styling and replace the sample content with the customer's own brand, text and data.";
 
 type Rpc = { jsonrpc: "2.0"; id?: string | number | null; method: string; params?: Record<string, unknown> };
@@ -60,18 +64,20 @@ async function handle(msg: Rpc, session: NonNullable<Awaited<ReturnType<typeof u
     case "ping":
       return reply(msg.id, {});
     case "tools/list":
-      return reply(msg.id, { tools: TOOLS });
+      return reply(msg.id, { tools: ALL_TOOLS });
     case "tools/call": {
       const name = String(p.name ?? "");
-      if (!TOOLS.some((t) => t.name === name)) return error(msg.id, -32602, `Unknown tool: ${name}`);
+      if (!ALL_TOOLS.some((t) => t.name === name)) return error(msg.id, -32602, `Unknown tool: ${name}`);
       if (rateLimited(session.user.id)) {
         return reply(msg.id, { content: [{ type: "text", text: "Too many requests. Wait a minute and try again." }], isError: true });
       }
       try {
-        return reply(msg.id, await callTool(session.db, name, (p.arguments as Record<string, unknown>) ?? {}));
+        const args = (p.arguments as Record<string, unknown>) ?? {};
+        const studio = STUDIO_TOOLS.some((t) => t.name === name);
+        return reply(msg.id, studio ? await callStudioTool(session.user.id, name, args) : await callTool(session.db, name, args));
       } catch (e) {
         console.error("MCP tool failed", name, e);
-        return reply(msg.id, { content: [{ type: "text", text: "Something went wrong reading this design. Try again, or open a support ticket." }], isError: true });
+        return reply(msg.id, { content: [{ type: "text", text: "Something went wrong. Try again, or open a support ticket." }], isError: true });
       }
     }
     default:
