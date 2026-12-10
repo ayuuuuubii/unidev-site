@@ -1,8 +1,24 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/supabase/server";
-import { toggleFavorite } from "@/lib/library/data";
+import { isFavorite, toggleFavorite } from "@/lib/library/data";
 
 const KINDS = new Set(["resource", "icon", "font", "color"]);
+
+/** Whether the signed-in user saved this item; anonymous visitors simply get false. */
+export async function GET(req: Request) {
+  const url = new URL(req.url);
+  const kind = url.searchParams.get("kind") ?? "";
+  const item = (url.searchParams.get("item") ?? "").trim().slice(0, 200);
+  if (!KINDS.has(kind) || !item) return NextResponse.json({ error: "Bad request." }, { status: 400 });
+  const user = await currentUser();
+  const headers = { "Cache-Control": "private, no-store" };
+  if (!user) return NextResponse.json({ on: false }, { headers });
+  try {
+    return NextResponse.json({ on: await isFavorite(user.id, kind, item) }, { headers });
+  } catch {
+    return NextResponse.json({ on: false }, { headers });
+  }
+}
 
 /** Toggles a saved library item for the signed-in user. The user id always comes from the verified session. */
 export async function POST(req: Request) {

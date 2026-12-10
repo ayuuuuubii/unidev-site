@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Copy, Download, FolderPlus, Heart, Maximize2, Monitor, Moon, Plus, Smartphone, Sun, Tablet } from "lucide-react";
@@ -34,6 +34,15 @@ export function FavoriteButton({ kind, item, initial = false }: { kind: "resourc
   const [on, setOn] = useState(initial);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
+  // Pages are cached for everyone, so the saved state is read per visitor after load.
+  useEffect(() => {
+    let live = true;
+    fetch(`/api/library/favorite?kind=${kind}&item=${encodeURIComponent(item)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (live && typeof j?.on === "boolean") setOn(j.on); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [kind, item]);
   return (
     <button
       type="button"

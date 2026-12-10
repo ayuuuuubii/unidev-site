@@ -3,6 +3,7 @@ import { createProject, freeLeft } from "@/lib/studio/store";
 import { DEFAULT_MODEL, explain, generateApp, type Event, type Reference } from "@/lib/studio/pipeline";
 import { refById } from "@/components/studio-app/launch";
 import { STUDIO_MODELS } from "@/lib/studio/limits";
+import { libraryHooks } from "@/lib/library/assist";
 
 export const maxDuration = 300;
 
@@ -48,9 +49,9 @@ export async function POST(req: Request) {
         ctrl.enqueue(enc.encode(JSON.stringify(e) + "\n"));
       };
       try {
-        const out = await generateApp({ apiKey, idea, reference, model, emit: send });
+        const out = await generateApp({ apiKey, idea, reference, model, emit: send, library: libraryHooks(user.id) });
         send({ type: "step", text: "Saving your project" });
-        const doc = { plan: out.plan, screens: out.screens.map(({ id, title, html }) => ({ id, title, html })) };
+        const doc = { plan: out.plan, screens: out.screens.map(({ id, title, html }) => ({ id, title, html })), library: out.library };
         const saved = await createProject({ userId: user.id, idea, referenceApp: refApp?.id ?? null, doc, provider: "anthropic", model: out.model });
         if ("error" in saved) {
           send({ type: "error", message: saved.error === "limit" ? "You have used your 2 free generations. Plans are coming soon; editing stays free." : "Your app was designed but could not be saved. Try again." });

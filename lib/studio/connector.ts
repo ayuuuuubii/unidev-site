@@ -5,6 +5,8 @@ import { createProject, freeLeft } from "@/lib/studio/store";
 import { REF_APPS, refById } from "@/components/studio-app/launch";
 import { siteUrl } from "@/lib/polar";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { buildKit, creditsFromHtml } from "@/lib/library/assist";
+import { kitForAssistant } from "@/lib/library/kit";
 
 /*
  * The studio on the uniDev connector (generation-plan.md, step E). Here the customer's own Claude is the designer:
@@ -62,6 +64,22 @@ export const STUDIO_TOOLS = [
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
   {
+    name: "library_kit",
+    title: "Get library components for an app",
+    description:
+      "Call after writing the plan (generate_app step 1b), or before changing an app. Reads the plan and returns real open-source components from the uniDev library for the parts the app needs (up to 3 candidates per part, with their HTML, CSS and credit comment) and one icon set with the icons its screens need. Pick one candidate per part, adapt it to the plan tokens and keep its credit comment. Picks change between apps and skip what this customer used recently.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        plan: { type: "object", description: "The plan (same format as for save_app), or at least appName, summary, tabs and screens." },
+        request: { type: "string", description: "Optional: a change request, to get parts for that change only." },
+      },
+      required: ["plan"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
     name: "list_my_apps",
     title: "List my studio apps",
     description: "Lists the apps the customer designed in the uniDev Studio, newest first, with their studio links.",
@@ -103,6 +121,7 @@ export async function callStudioTool(userId: string, name: string, args: Record<
       const brief = [
         DESIGNER,
         `## Step 1: the plan\nWrite a plan for this app as JSON matching this schema. Exactly 6 screens; ids in kebab-case.\n${JSON.stringify(z.toJSONSchema(PlanSchema))}`,
+        "## Step 1b: library components\nCall library_kit with your plan. It returns real open-source components (buttons, fields, cards, toggles…) and one icon set chosen for this app. Pick one candidate per part, adapt it to the plan tokens and keep its credit comment in the screens: the credits are saved with the app.",
         `## Step 2: the 6 screens\nWrite each screen from the plan as one HTML document, following these rules:\n${SCREEN_RULES}`,
         `## Step 3: check your work\nBefore saving, review every screen as the auditor would and fix what fails:\n${AUDITOR}`,
         "## Step 4: save\nCall save_app with the idea, the plan and the 6 screens (same ids and order as the plan). Then give the customer the studio link it returns.",
@@ -134,7 +153,8 @@ export async function callStudioTool(userId: string, name: string, args: Record<
         screens.push({ id: s.id, title: s.title, html });
       }
       if (problems.length) return fail(`Fix these screens, then call save_app again:\n- ${problems.join("\n- ")}`);
-      const doc: Doc = { plan: plan.data, screens };
+      const library = await creditsFromHtml(screens.map((s) => s.html)).catch(() => null);
+      const doc: Doc = { plan: plan.data, screens, library };
       if (JSON.stringify(doc).length > MAX_DOC) return fail("The app is larger than 2 MB. Simplify the screens and call save_app again.");
 
       const left = await freeLeft(userId);
@@ -144,7 +164,16 @@ export async function callStudioTool(userId: string, name: string, args: Record<
       const saved = await createProject({ userId, idea: idea.data, referenceApp: ref?.id ?? null, doc, provider: "connector", model: "customer-claude" });
       if ("error" in saved) return fail(saved.error === "limit" ? "You have used your 2 free generations. Plans are coming soon." : "The app could not be saved right now. Try again in a moment.");
       const projectId = saved.id;
-      return json({ saved: true, app: plan.data.appName, studio_url: `${siteUrl()}/studio/p/${projectId}`, free_generations_left: Math.max(0, left - 1), note: "Open the studio link to see the screens on iPhone and Android and ask for changes." });
+      return json({ saved: true, app: plan.data.appName, studio_url: `${siteUrl()}/studio/p/${projectId}`, free_generations_left: Math.max(0, left - 1), library_credits: library ? [...library.credits.map((c) => `${c.title}${c.author ? ` by ${c.author}` : ""} (${c.license})`), ...(library.icons ? [`${library.icons.set} icons (${library.icons.license})`] : [])] : [], note: "Open the studio link to see the screens on iPhone and Android and ask for changes." });
+    }
+
+    case "library_kit": {
+      const p = args.plan as Record<string, unknown> | undefined;
+      if (!p || typeof p !== "object" || !Array.isArray(p.screens)) return fail("Pass the plan, with its screens.");
+      const request = typeof args.request === "string" ? args.request.slice(0, 2000) : undefined;
+      const kit = await buildKit({ plan: p as never, extra: request, userId, perNeed: 3, maxNeeds: request ? 3 : 6 });
+      if (!kit.components.length && !kit.icons.length) return json({ note: "No library parts matched this plan. Design the screens from scratch." });
+      return { content: [{ type: "text", text: kitForAssistant(kit) }], structuredContent: { seed: kit.seed, parts: kit.components.map((c) => ({ need: c.need, candidates: [c, ...(kit.alternatives[c.need] ?? [])].map((x) => x.slug) })), icon_set: kit.iconSet?.name ?? null } };
     }
 
     case "list_my_apps": {

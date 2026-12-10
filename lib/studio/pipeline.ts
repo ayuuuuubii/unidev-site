@@ -8,6 +8,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
+import { creditsFor, kitPrompt, type Kit, type LibraryInfo } from "../library/kit";
 
 export const DEFAULT_MODEL = "claude-sonnet-5-5";
 // Server-side refusal fallback: if a request is declined by a safety classifier, the API re-runs it on a fallback
@@ -174,8 +175,9 @@ async function makePlan(ai: Anthropic, model: string, idea: string, ref: Referen
   return plan;
 }
 
-async function writeScreen(ai: Anthropic, model: string, plan: Plan, i: number, fix: { html: string; issues: string[] } | null, usage: Usage, onText?: OnText) {
+async function writeScreen(ai: Anthropic, model: string, plan: Plan, i: number, fix: { html: string; issues: string[] } | null, usage: Usage, onText?: OnText, kit?: Kit | null) {
   const s = plan.screens[i]!;
+  const lib = kit ? kitPrompt(kit, s.id) : "";
   const ask = fix
     ? `Here is your previous HTML for the screen "${s.title}":\n\n${fix.html}\n\nFix these issues and return the complete corrected document:\n- ${fix.issues.join("\n- ")}`
     : `Design the screen "${s.title}" (${s.id}).`;
@@ -186,7 +188,7 @@ async function writeScreen(ai: Anthropic, model: string, plan: Plan, i: number, 
     fallbacks: "default",
     output_config: { effort: "medium" },
     system: `${DESIGNER}\n\n${SCREEN_RULES}`,
-    messages: [{ role: "user", content: `The app plan:\n${JSON.stringify(plan)}\n\n${ask}` }],
+    messages: [{ role: "user", content: `The app plan:\n${JSON.stringify(plan)}\n\n${lib ? lib + "\n\n" : ""}${ask}` }],
   });
   if (onText) stream.on("text", onText);
   const msg = await stream.finalMessage();
@@ -213,9 +215,9 @@ async function audit(ai: Anthropic, model: string, plan: Plan, i: number, html: 
 }
 
 /** One screen through the gate: write, check, audit, repair at most twice. */
-async function screenThroughGate(ai: Anthropic, model: string, plan: Plan, i: number, usage: Usage, onText?: OnText): Promise<Screen> {
+async function screenThroughGate(ai: Anthropic, model: string, plan: Plan, i: number, usage: Usage, onText?: OnText, kit?: Kit | null): Promise<Screen> {
   const s = plan.screens[i]!;
-  let out = await writeScreen(ai, model, plan, i, null, usage, onText);
+  let out = await writeScreen(ai, model, plan, i, null, usage, onText, kit);
   let issues: string[] = [];
   for (let repairs = 0; ; repairs++) {
     issues = out.problems.length ? out.problems : (await audit(ai, model, plan, i, out.html, usage)).issues;
@@ -224,7 +226,7 @@ async function screenThroughGate(ai: Anthropic, model: string, plan: Plan, i: nu
       if (!out.html) throw new StudioError(`The screen "${s.title}" could not be made. Try again.`);
       return { id: s.id, title: s.title, html: out.html, repairs, issues: pass ? [] : issues };
     }
-    out = await writeScreen(ai, model, plan, i, { html: out.html, issues }, usage);
+    out = await writeScreen(ai, model, plan, i, { html: out.html, issues }, usage, undefined, kit);
   }
 }
 
@@ -242,24 +244,69 @@ export function explain(err: unknown) {
   return "Something went wrong while designing your app. Try again.";
 }
 
+/**
+ * How the pipeline reaches the uniDev library (passed in by the API route, so this file stays free of server code).
+ * kit() returns candidate components (several per need) and icons for a plan or a change request.
+ */
+export type LibraryHooks = { kit: (plan: Plan, request?: string) => Promise<Kit | null> };
+
+const ChoiceSchema = z.object({
+  choices: z.array(z.object({ need: z.string(), slug: z.string().describe("The slug of the chosen candidate") })),
+  notes: z.string().describe("Two or three sentences: how to adapt these components so they read as one family in this app (shared radius, shadow, motion, weight)"),
+});
+
+/** Picks, for each need, the candidate that best fits the app's direction, and writes how to unify them. */
+async function chooseKit(ai: Anthropic, model: string, plan: Plan, kit: Kit, usage: Usage): Promise<Kit> {
+  const needs = kit.components.map((c) => [c, ...(kit.alternatives[c.need] ?? [])]);
+  if (!needs.some((list) => list.length > 1)) return kit;
+  const brief = needs.map((list) => `Need: ${list[0]!.need}\n${list.map((c) => `- ${c.slug}: ${c.title}. CSS starts: ${c.css.replace(/\s+/g, " ").slice(0, 380)}`).join("\n")}`).join("\n\n");
+  try {
+    const res = await ai.beta.messages.parse({
+      model,
+      max_tokens: 3000,
+      betas: BETAS,
+      fallbacks: "default",
+      output_config: { effort: "low", format: betaZodOutputFormat(ChoiceSchema) },
+      system: `${DESIGNER}\n\nYou pick open-source components for the app below. For each need choose the candidate that fits its direction and tokens best and can be restyled cleanly; prefer clear, calm, accessible components over flashy ones.`,
+      messages: [{ role: "user", content: `App: ${plan.appName}. ${plan.summary}\nDirection: ${plan.direction.name}: ${plan.direction.why}\nSignature: ${plan.signature}\nTokens: ${JSON.stringify(plan.tokens)}\n\n${brief}` }],
+    });
+    addUsage(usage, res.usage);
+    const out = res.parsed_output;
+    if (!out) return kit;
+    const components = needs.map((list) => list.find((c) => out.choices.some((ch) => ch.slug === c.slug)) ?? list[0]!);
+    const alternatives = Object.fromEntries(needs.map((list) => [list[0]!.need, list.filter((c) => !components.includes(c))]));
+    return { ...kit, components, alternatives, notes: out.notes };
+  } catch {
+    return kit; // choosing is an improvement, never a reason to fail the run
+  }
+}
+
 /** Runs the pipeline, reporting progress through `emit`. Returns the plan and the screens in plan order. */
-export async function generateApp(opts: { apiKey: string; idea: string; reference: Reference | null; model?: string; emit: (e: Event) => void }) {
+export async function generateApp(opts: { apiKey: string; idea: string; reference: Reference | null; model?: string; emit: (e: Event) => void; library?: LibraryHooks }) {
   const ai = client(opts.apiKey);
   const model = opts.model ?? DEFAULT_MODEL;
   const usage: Usage = { input: 0, output: 0 };
   opts.emit({ type: "step", text: "Writing the brief and planning your screens" });
   const plan = await makePlan(ai, model, opts.idea, opts.reference, usage);
   opts.emit({ type: "plan", plan });
-  opts.emit({ type: "step", text: `Designing ${plan.screens.length} screens` });
+  let kit: Kit | null = null;
+  if (opts.library) {
+    opts.emit({ type: "step", text: "Picking components and icons from the uniDev library" });
+    kit = await opts.library.kit(plan).catch(() => null);
+    if (kit) kit = await chooseKit(ai, model, plan, kit, usage);
+    if (kit?.components.length) opts.emit({ type: "step", text: `Using ${kit.components.map((c) => c.title).join(", ")}${kit.iconSet ? ` and ${kit.iconSet.name} icons` : ""}` });
+  }
+    opts.emit({ type: "step", text: `Designing ${plan.screens.length} screens` });
   const screens = await Promise.all(
     plan.screens.map(async (_, i) => {
-      const screen = await screenThroughGate(ai, model, plan, i, usage, chunker(plan.screens[i]!.id, opts.emit));
+      const screen = await screenThroughGate(ai, model, plan, i, usage, chunker(plan.screens[i]!.id, opts.emit), kit);
       opts.emit({ type: "screen", screen });
       return screen;
     }),
   );
   opts.emit({ type: "usage", usage });
-  return { plan, screens, usage, model };
+  const library = creditsFor(kit, screens.map((s) => s.html));
+  return { plan, screens, usage, model, library, kit };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -267,7 +314,7 @@ export async function generateApp(opts: { apiKey: string; idea: string; referenc
 // the instruction touches (and new tokens when it changes the whole look), then those screens are rewritten in
 // parallel and checked. The API route saves the result as a new version, so every edit can be undone.
 
-export type Doc = { plan: Plan; screens: { id: string; title: string; html: string }[] };
+export type Doc = { plan: Plan; screens: { id: string; title: string; html: string }[]; library?: LibraryInfo | null };
 
 /** What the customer selected on the board: a screen, and optionally one element in it. */
 export type Target = { screenId: string; element?: { path: string; label: string; tag: string; html: string } };
@@ -294,8 +341,9 @@ function describeTarget(doc: Doc, t: Target | undefined) {
   return `The customer has selected one element on the screen "${screen.title}" (${screen.id}): a <${t.element.tag}> "${t.element.label}", at CSS path ${t.element.path}. Its HTML starts:\n${t.element.html}\nTheir request is about this element unless they clearly say otherwise.`;
 }
 
-async function reviseScreen(ai: Anthropic, model: string, plan: Plan, screen: Doc["screens"][number], change: string, usage: Usage, onText?: OnText) {
+async function reviseScreen(ai: Anthropic, model: string, plan: Plan, screen: Doc["screens"][number], change: string, usage: Usage, onText?: OnText, kit?: Kit | null) {
   let html = screen.html;
+  const lib = kit ? kitPrompt(kit, screen.id) : "";
   let ask = `Apply this change to the screen "${screen.title}": ${change}\nKeep everything else as it is.`;
   for (let attempt = 0; attempt < 2; attempt++) {
     const stream = ai.beta.messages.stream({
@@ -305,7 +353,7 @@ async function reviseScreen(ai: Anthropic, model: string, plan: Plan, screen: Do
       fallbacks: "default",
       output_config: { effort: "medium" },
       system: `${DESIGNER}\n\n${SCREEN_RULES}`,
-      messages: [{ role: "user", content: `The app plan:\n${JSON.stringify(plan)}\n\nThe current HTML of the screen "${screen.title}":\n\n${html}\n\n${ask}\nReturn the complete updated document.` }],
+      messages: [{ role: "user", content: `The app plan:\n${JSON.stringify(plan)}\n\n${lib ? lib + "\nKeep the components and credit comments already in the screen unless the change replaces them.\n\n" : ""}The current HTML of the screen "${screen.title}":\n\n${html}\n\n${ask}\nReturn the complete updated document.` }],
     });
     if (onText && attempt === 0) stream.on("text", onText);
     const msg = await stream.finalMessage();
@@ -329,7 +377,7 @@ function kebab(s: string) {
  * When the customer selected a screen or an element on the board, the request is aimed at it. Screens are written
  * live (chunk events). Returns the new document and the reply for the chat.
  */
-export async function editApp(opts: { apiKey: string; doc: Doc; instruction: string; target?: Target; model?: string; emit: (e: Event) => void }) {
+export async function editApp(opts: { apiKey: string; doc: Doc; instruction: string; target?: Target; model?: string; emit: (e: Event) => void; library?: LibraryHooks }) {
   const ai = client(opts.apiKey);
   const model = opts.model ?? DEFAULT_MODEL;
   const usage: Usage = { input: 0, output: 0 };
@@ -384,27 +432,35 @@ If the request is unclear or impossible, change nothing and say so in the reply.
     opts.emit({ type: "step", text: [changes.length ? `Updating ${changes.length} screen${changes.length === 1 ? "" : "s"}` : "", added.length ? `designing ${added.length} new screen${added.length === 1 ? "" : "s"}` : ""].filter(Boolean).join(", ").replace(/^d/, "D") });
   }
 
+  // Library parts for this change: the new parts the request asks for (and icons), never the ones the app already has.
+  let kit: Kit | null = null;
+  if (opts.library && working.length) {
+    kit = await opts.library.kit({ ...plan, screens: plan.screens.filter((s) => working.includes(s.id)) }, `${opts.instruction}\n${changes.map((c) => c.change).join("\n")}`).catch(() => null);
+    if (kit) kit = await chooseKit(ai, model, plan, kit, usage);
+  }
   const html = new Map<string, string>();
   await Promise.all([
     ...changes.map(async (c) => {
       const screen = doc.screens.find((s) => s.id === c.id)!;
       let change = edit.tokens ? `${c.change} Use the new tokens: ${JSON.stringify(edit.tokens)}.` : c.change;
       if (opts.target?.element && c.id === opts.target.screenId) change += `\nThe customer selected this element: a <${opts.target.element.tag}> "${opts.target.element.label}" at CSS path ${opts.target.element.path}, starting:\n${opts.target.element.html}`;
-      const out = await reviseScreen(ai, model, plan, screen, change, usage, chunker(c.id, opts.emit));
+      const out = await reviseScreen(ai, model, plan, screen, change, usage, chunker(c.id, opts.emit), kit);
       html.set(c.id, out);
       opts.emit({ type: "screen", screen: { id: screen.id, title: screen.title, html: out, repairs: 0, issues: [] } });
     }),
     ...added.map(async (id) => {
       const i = plan.screens.findIndex((s) => s.id === id);
-      const screen = await screenThroughGate(ai, model, plan, i, usage, chunker(id, opts.emit));
+      const screen = await screenThroughGate(ai, model, plan, i, usage, chunker(id, opts.emit), kit);
       html.set(id, screen.html);
       opts.emit({ type: "screen", screen });
     }),
   ]);
   opts.emit({ type: "usage", usage });
-  const next: Doc = {
-    plan,
-    screens: plan.screens.map((s) => ({ id: s.id, title: s.title, html: html.get(s.id) ?? doc.screens.find((d) => d.id === s.id)?.html ?? "" })),
-  };
+  const screensNext = plan.screens.map((s) => ({ id: s.id, title: s.title, html: html.get(s.id) ?? doc.screens.find((d) => d.id === s.id)?.html ?? "" }));
+  // Credits: what the app kept from before (still marked in its screens) plus what this change added.
+  const all = screensNext.map((s) => s.html);
+  const kept = (doc.library?.credits ?? []).filter((c) => all.some((h) => h.includes(`uniDev library: ${c.slug} |`)));
+  const lib = creditsFor(kit, all, kept);
+  const next: Doc = { plan, screens: screensNext, library: lib ? { ...lib, seed: doc.library?.seed ?? lib.seed, icons: lib.icons ?? doc.library?.icons ?? null } : doc.library ?? null };
   return { doc: next, reply: edit.reply, changed: [...html.keys(), ...removed], usage, model };
 }

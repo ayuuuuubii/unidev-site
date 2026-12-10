@@ -99,6 +99,12 @@ export async function favoritesOf(userId: string): Promise<{ resources: Card[]; 
   return call("library_favorites_of", { p_user: userId });
 }
 
+export async function isFavorite(userId: string, kind: string, item: string) {
+  const { resources, items } = await favoritesOf(userId);
+  if (kind === "resource") return (resources ?? []).some((r) => r.slug === item);
+  return (items ?? []).some((f) => f.kind === kind && f.item === item);
+}
+
 export async function toggleFavorite(userId: string, kind: "resource" | "icon" | "font" | "color", item: string) {
   return call<boolean>("library_favorite_toggle", { p_user: userId, p_kind: kind, p_item: item });
 }

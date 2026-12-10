@@ -2,6 +2,7 @@ import { currentUser } from "@/lib/supabase/server";
 import { DEFAULT_MODEL, editApp, explain, type Event, type Target } from "@/lib/studio/pipeline";
 import { STUDIO_MODELS } from "@/lib/studio/limits";
 import { ownedProject, saveVersion, version } from "@/lib/studio/store";
+import { libraryHooks } from "@/lib/library/assist";
 
 export const maxDuration = 300;
 const MODELS = new Set<string>(STUDIO_MODELS.map((m) => m.id));
@@ -32,7 +33,7 @@ export async function POST(req: Request) {
     async start(ctrl) {
       const send = (e: Event | { type: "done"; n: number } | { type: "error"; message: string }) => ctrl.enqueue(enc.encode(JSON.stringify(e) + "\n"));
       try {
-        const out = await editApp({ apiKey, doc: current.doc, instruction, target, model, emit: send });
+        const out = await editApp({ apiKey, doc: current.doc, instruction, target, model, emit: send, library: libraryHooks(user.id) });
         if (!out.changed.length) return send({ type: "done", n: current.n });
         const saved = await saveVersion(project.id, current.n, out.doc, "ai", instruction);
         if (!saved) send({ type: "error", message: "Your change could not be saved (the project changed in another tab). Reload and try again." });
