@@ -14,7 +14,7 @@ export type GenScreen = { id: string; title: string; html?: string; draft?: stri
 export type Target = { screenId: string; element?: { path: string; label: string; tag: string; html: string } };
 export type GenState = "idle" | "running" | "done" | "error";
 export type ChatLine = { role: "user" | "uni"; text: string; error?: boolean };
-export type Initial = { projectId: string; n: number; appName: string; screens: GenScreen[] };
+export type Initial = { projectId: string; n: number; appName: string; screens: GenScreen[]; shareId?: string | null };
 type Me = { signedIn: boolean; left: number } | null;
 type Line = { type: string; [k: string]: unknown };
 
@@ -240,6 +240,6 @@ export function useGeneration(initial?: Initial) {
 
   return {
     me, apiKey, setApiKey, model, setModel, state, steps, error, appName, screens, projectId, generate,
-    edit, undo, busy, chat, canUndo: Boolean(projectId) && trail.length > 1 && !busy,
+    edit, undo, busy, chat, shareId: initial?.shareId ?? null, canUndo: Boolean(projectId) && trail.length > 1 && !busy,
   };
 }

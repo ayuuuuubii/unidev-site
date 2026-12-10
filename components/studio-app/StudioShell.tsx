@@ -6,6 +6,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefApp } from "./launch";
 import { useGeneration, type GenScreen, type Initial, type Target } from "./useGeneration";
 import { STUDIO_MODELS } from "@/lib/studio/limits";
+import { withOs, withScript } from "./frame-html";
+import { SharePanel } from "./SharePanel";
 import "./studio-app.css";
 
 /**
@@ -63,6 +65,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
   const [animate, setAnimate] = useState(false);
   const [sel, setSel] = useState<string | null>(null);
   const [pick, setPick] = useState<Pick | null>(null);
+  const [sharing, setSharing] = useState(false);
   const docs = useRef(new Map<string, HTMLIFrameElement>());
   const [notes, setNotes] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
@@ -222,7 +225,26 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
         <span className="hidden text-[#9fb8ad] sm:inline">/</span>
         <span className="hidden truncate text-[14px] text-[#2C4A3F] sm:inline">{gen.appName || "Untitled app"}</span>
         {saved && (
-          <button type="button" onClick={() => void gen.undo()} disabled={!gen.canUndo} className="ml-auto flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#2C4A3F] hover:bg-[#eef7f2] hover:text-[#0F2A22] disabled:cursor-not-allowed disabled:opacity-40">
+          <div className="ml-auto flex items-center gap-1">
+            <Link href={`/studio/p/${gen.projectId}/play`} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#2C4A3F] hover:bg-[#eef7f2] hover:text-[#0F2A22]">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>
+              Preview
+            </Link>
+            <div className="relative">
+              <button type="button" aria-expanded={sharing} onClick={() => setSharing((v) => !v)} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#2C4A3F] hover:bg-[#eef7f2] hover:text-[#0F2A22]">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h3v-3" /></svg>
+                Open on phone
+              </button>
+              {sharing && (
+                <div role="dialog" aria-label="Open on your phone" className="absolute right-0 top-11 z-40 w-[280px] rounded-2xl border border-[#dcebe3] bg-white p-4 shadow-[0_24px_50px_-20px_rgba(6,40,30,.45)]">
+                  <SharePanel projectId={gen.projectId} initial={gen.shareId} />
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+        {saved && (
+          <button type="button" onClick={() => void gen.undo()} disabled={!gen.canUndo} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#2C4A3F] hover:bg-[#eef7f2] hover:text-[#0F2A22] disabled:cursor-not-allowed disabled:opacity-40">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>
             Undo
           </button>
@@ -404,15 +426,6 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
   );
 }
 
-/** Tells the generated screen which platform to draw: its CSS has [data-os="android"] overrides. */
-/** Sets the platform on the screen's <html> tag, replacing any data-os the AI wrote itself (the first one would win). */
-function withOs(html: string, os: OS) {
-  const tag = html.match(/<html\b[^>]*>/i);
-  if (!tag) return `<html data-os="${os}">${html}</html>`;
-  const clean = tag[0].replace(/\sdata-os\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "");
-  return html.replace(tag[0], clean.replace(/^<html/i, `<html data-os="${os}"`));
-}
-
 /** A screen being written: what has arrived so far, without the Markdown fence the model may open with. */
 function draftDoc(raw: string) {
   return raw.replace(/^\s*```(?:html)?\s*/i, "");
@@ -447,8 +460,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape")parent.postMessage({uni:"esc"
 addEventListener("message",e=>{if(e.source===parent&&e.data&&e.data.uni==="clear"&&s){s.removeAttribute("data-us");s=null}});})()</script>`;
 
 function withPicker(html: string) {
-  const at = html.search(/<\/body>/i);
-  return at >= 0 ? html.slice(0, at) + PICKER + html.slice(at) : html + PICKER;
+  return withScript(html, PICKER);
 }
 
 const btn = "rounded-full bg-[#FF7A1A] px-4 py-2 text-[14px] font-bold text-[#2B1400] transition-colors hover:bg-[#FF8F3D] disabled:cursor-not-allowed disabled:opacity-50";

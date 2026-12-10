@@ -97,6 +97,7 @@ The document is shown inside a phone frame, 390px wide and 844px tall, in a sand
 - body: margin 0, width 390px, height 844px, overflow hidden, background var(--bg). Leave 54px at the top for the status bar and 34px at the bottom for the home indicator; draw a simple status bar (time, signal, battery) in the top area.
 - Platform: the viewer sets data-os="ios" or data-os="android" on the <html> element; don't set it yourself. Write CSS for both with [data-os="android"] overrides that follow the plan's platform notes (for example: left-aligned headers, Material-style navigation bar, 48px targets). Default styles are iOS.
 - If the screen belongs to a tab, draw the tab bar with all the plan tabs and mark this one as selected (aria-current).
+- The screens become a clickable prototype: put data-goto="<screen id from the plan>" on every tappable element that opens another screen (tab bar items, the main buttons, list rows, cards), and data-goto="back" on back buttons. Use only ids from the plan.
 - Show the screen in its main, filled state, with real or sample content. Make it beautiful, specific and polished: this is a design customers pay for.`;
 
 export const AUDITOR = `You are the uniDev Visual Quality Auditor. You review one generated mobile screen (HTML) against its plan.

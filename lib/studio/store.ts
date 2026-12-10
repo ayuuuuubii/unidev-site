@@ -1,4 +1,5 @@
 import "server-only";
+import { randomBytes } from "node:crypto";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { Doc } from "./pipeline";
 import { FREE_GENERATIONS } from "./limits";
@@ -9,7 +10,7 @@ import { FREE_GENERATIONS } from "./limits";
  */
 export async function ownedProject(userId: string, projectId: string) {
   if (!/^[0-9a-f-]{36}$/i.test(projectId)) return null;
-  const { data } = await supabaseAdmin().from("studio_projects").select("id, title, idea, reference_app").eq("id", projectId).eq("user_id", userId).maybeSingle();
+  const { data } = await supabaseAdmin().from("studio_projects").select("id, title, idea, reference_app, share_id").eq("id", projectId).eq("user_id", userId).maybeSingle();
   return data;
 }
 
@@ -70,4 +71,24 @@ export async function createProject(opts: { userId: string; idea: string; refere
   }
   await db.from("studio_generations").update({ project_id: project.id, version_id: saved.id }).eq("id", gen.id);
   return { id: project.id as string };
+}
+
+const TOKEN = /^[A-Za-z0-9_-]{16}$/;
+
+/** Turns the public prototype link on (keeps the existing token) or off. Returns the token, or null when off. */
+export async function setShare(userId: string, projectId: string, on: boolean) {
+  const project = await ownedProject(userId, projectId);
+  if (!project) return { error: "not-found" as const };
+  if (on && project.share_id) return { shareId: project.share_id as string };
+  const shareId = on ? randomBytes(12).toString("base64url") : null;
+  const { error } = await supabaseAdmin().from("studio_projects").update({ share_id: shareId }).eq("id", project.id);
+  return error ? { error: "save" as const } : { shareId };
+}
+
+/** The app behind a public prototype link, at its latest version, or null if the link is off or unknown. */
+export async function sharedApp(token: string) {
+  if (!TOKEN.test(token)) return null;
+  const { data } = await supabaseAdmin().from("studio_projects").select("id").eq("share_id", token).maybeSingle();
+  if (!data) return null;
+  return version(data.id as string);
 }

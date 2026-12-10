@@ -20,7 +20,7 @@ export default async function StudioProjectPage({ params }: { params: Promise<{ 
       <StudioShell
         prompt={project.idea}
         refApp={refById(project.reference_app)}
-        initial={{ projectId: project.id, n: latest.n, appName: latest.doc.plan.appName, screens: latest.doc.screens }}
+        initial={{ projectId: project.id, n: latest.n, appName: latest.doc.plan.appName, screens: latest.doc.screens, shareId: (project.share_id as string | null) ?? null }}
       />
     </div>
   );
