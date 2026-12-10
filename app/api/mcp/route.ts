@@ -1,7 +1,8 @@
 import { callTool, mcpUrl, rateLimited, resourceMetadataUrl, TOOLS, userFromToken } from "@/lib/mcp";
 import { callStudioTool, STUDIO_TOOLS } from "@/lib/studio/connector";
+import { callLibraryTool, LIBRARY_TOOLS } from "@/lib/library/connector";
 
-const ALL_TOOLS = [...STUDIO_TOOLS, ...TOOLS];
+const ALL_TOOLS = [...STUDIO_TOOLS, ...LIBRARY_TOOLS, ...TOOLS];
 
 /*
  * The uniDev MCP server (Streamable HTTP, stateless, JSON responses). Claude sends JSON-RPC here with the customer's
@@ -16,7 +17,10 @@ const INSTRUCTIONS =
   "with their idea, follow the instructions it returns to write the plan and 6 screens yourself, then call save_app and " +
   "give the customer the studio link. list_my_apps lists their studio apps. Customers who bought designs before can also " +
   "read them: list_my_designs, then get_design for the file list, then read_file to study the code; when adapting one, " +
-  "keep its structure and styling and replace the sample content with the customer's own brand, text and data.";
+  "keep its structure and styling and replace the sample content with the customer's own brand, text and data. " +
+  "For any design or front-end work, search_library finds real open-source components, sections, templates, dashboards and " +
+  "mobile UI kits; get_library_resource returns the code with its license and the attribution to keep. search_icons, " +
+  "search_fonts and search_colors return icons as SVG, fonts and named colors.";
 
 type Rpc = { jsonrpc: "2.0"; id?: string | number | null; method: string; params?: Record<string, unknown> };
 const reply = (id: Rpc["id"], result: unknown) => ({ jsonrpc: "2.0", id: id ?? null, result });
@@ -74,7 +78,8 @@ async function handle(msg: Rpc, session: NonNullable<Awaited<ReturnType<typeof u
       try {
         const args = (p.arguments as Record<string, unknown>) ?? {};
         const studio = STUDIO_TOOLS.some((t) => t.name === name);
-        return reply(msg.id, studio ? await callStudioTool(session.user.id, name, args) : await callTool(session.db, name, args));
+        const library = LIBRARY_TOOLS.some((t) => t.name === name);
+        return reply(msg.id, studio ? await callStudioTool(session.user.id, name, args) : library ? await callLibraryTool(name, args) : await callTool(session.db, name, args));
       } catch (e) {
         console.error("MCP tool failed", name, e);
         return reply(msg.id, { content: [{ type: "text", text: "Something went wrong. Try again, or open a support ticket." }], isError: true });

@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Copy, Download, Heart, Maximize2, Monitor, Moon, Smartphone, Sun, Tablet } from "lucide-react";
+import { Check, Copy, Download, FolderPlus, Heart, Maximize2, Monitor, Moon, Plus, Smartphone, Sun, Tablet } from "lucide-react";
 import { previewDoc } from "@/lib/library/preview";
 
 /** Small client pieces of the library: copy, download, favorites, the live preview and the code viewer. */
@@ -60,7 +61,7 @@ const DEVICES = [
 ] as const;
 
 /** Live preview in a sandboxed frame: device widths, light/dark background, fullscreen. */
-export function Playground({ html, css, tailwind, title }: { html: string; css: string; tailwind: boolean; title: string }) {
+export function Playground({ html, css, tailwind, tw4 = false, full = false, darkHtml, title }: { html: string; css: string; tailwind: boolean; tw4?: boolean; full?: boolean; darkHtml?: string; title: string }) {
   const [device, setDevice] = useState<(typeof DEVICES)[number]["id"]>("desktop");
   const [dark, setDark] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -82,8 +83,8 @@ export function Playground({ html, css, tailwind, title }: { html: string; css: 
       <div className={`lib-play-stage${dark ? " is-dark" : ""}`}>
         <iframe
           title={`Live preview of ${title}`}
-          sandbox={tailwind ? "allow-scripts" : ""}
-          srcDoc={previewDoc({ html, css, tailwind, dark })}
+          sandbox={tailwind || tw4 ? "allow-scripts" : ""}
+          srcDoc={previewDoc({ html: dark && darkHtml ? darkHtml : html, css, tailwind, tw4, full, dark })}
           style={{ width, maxWidth: "100%" }}
         />
       </div>
@@ -117,5 +118,119 @@ export function CodeTabs({ files, downloadable }: { files: CodeFile[]; downloada
       </div>
       <div role="tabpanel" className="lib-code-body" dangerouslySetInnerHTML={{ __html: f.html }} />
     </div>
+  );
+}
+
+async function collectionsApi(body: Record<string, unknown>) {
+  const res = await fetch("/api/library/collections", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+  const json = await res?.json().catch(() => null);
+  return { status: res?.status ?? 0, ok: Boolean(res?.ok), json };
+}
+
+/** "Add to collection": a small menu listing the user's collections with a check for each, plus a quick create. */
+export function CollectionButton({ kind, item }: { kind: "resource" | "icon" | "font" | "color"; item: string }) {
+  const [open, setOpen] = useState(false);
+  const [list, setList] = useState<{ id: string; name: string; has: boolean }[] | null>(null);
+  const [name, setName] = useState("");
+  const [error, setError] = useState("");
+  const router = useRouter();
+  const load = async () => {
+    const r = await collectionsApi({ action: "for", kind, item });
+    if (r.status === 401) return router.push(`/login?next=${encodeURIComponent(location.pathname + location.search)}`);
+    if (r.ok) setList(r.json.collections);
+    else setError(r.json?.error ?? "Could not load collections.");
+  };
+  const toggle = async (id: string) => {
+    const r = await collectionsApi({ action: "toggle", id, kind, item });
+    if (r.ok) setList((l) => l?.map((c) => (c.id === id ? { ...c, has: r.json.on } : c)) ?? l);
+    else setError(r.json?.error ?? "Could not update.");
+  };
+  const create = async () => {
+    if (!name.trim()) return;
+    const r = await collectionsApi({ action: "save", name });
+    if (!r.ok) return setError(r.json?.error ?? "Could not create.");
+    setName("");
+    await toggle(r.json.id);
+    await load();
+  };
+  return (
+    <div className="lib-collect">
+      <button type="button" className="lib-mini" aria-expanded={open} onClick={() => { const next = !open; setOpen(next); setError(""); if (next) load(); }}>
+        <FolderPlus aria-hidden="true" /> Collect
+      </button>
+      {open && (
+        <div className="lib-collect-menu" role="dialog" aria-label="Add to collection">
+          {list === null && !error ? <p className="lib-muted">Loading…</p> : null}
+          {list?.length === 0 && <p className="lib-muted">No collections yet. Create one below.</p>}
+          {list?.map((c) => (
+            <label key={c.id} className="lib-collect-row">
+              <input type="checkbox" checked={c.has} onChange={() => toggle(c.id)} /> <span>{c.name}</span>
+            </label>
+          ))}
+          <form className="lib-collect-new" onSubmit={(e) => { e.preventDefault(); create(); }}>
+            <input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="New collection" aria-label="New collection name" />
+            <button type="submit" className="lib-mini" aria-label="Create collection"><Plus aria-hidden="true" /></button>
+          </form>
+          {error && <p className="lib-error" role="alert">{error}</p>}
+          <Link className="mk-link lib-small" href="/library/collections">Manage collections</Link>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Rename or delete one of the user's collections. */
+export function CollectionActions({ id, name, description }: { id: string; name: string; description: string | null }) {
+  const [editing, setEditing] = useState(false);
+  const [n, setN] = useState(name);
+  const [d, setD] = useState(description ?? "");
+  const [error, setError] = useState("");
+  const router = useRouter();
+  if (!editing) {
+    return (
+      <div className="lib-row">
+        <button type="button" className="lib-mini" onClick={() => setEditing(true)}>Rename</button>
+        <button type="button" className="lib-mini" onClick={async () => {
+          if (!confirm(`Delete the collection "${name}"? The items stay in the library.`)) return;
+          const r = await collectionsApi({ action: "delete", id });
+          if (r.ok) router.push("/library/collections"); else setError(r.json?.error ?? "Could not delete.");
+        }}>Delete</button>
+        {error && <span className="lib-error" role="alert">{error}</span>}
+      </div>
+    );
+  }
+  return (
+    <form className="lib-row" onSubmit={async (e) => {
+      e.preventDefault();
+      const r = await collectionsApi({ action: "save", id, name: n, description: d });
+      if (!r.ok) return setError(r.json?.error ?? "Could not save.");
+      setEditing(false); router.refresh();
+    }}>
+      <input className="lib-input" value={n} maxLength={80} onChange={(e) => setN(e.target.value)} aria-label="Name" />
+      <input className="lib-input" value={d} maxLength={300} onChange={(e) => setD(e.target.value)} placeholder="Description (optional)" aria-label="Description" />
+      <button type="submit" className="mk-btn mk-btn-ink mk-btn-sm">Save</button>
+      <button type="button" className="lib-mini" onClick={() => setEditing(false)}>Cancel</button>
+      {error && <span className="lib-error" role="alert">{error}</span>}
+    </form>
+  );
+}
+
+/** Create a collection from the collections page. */
+export function NewCollection() {
+  const [name, setName] = useState("");
+  const [error, setError] = useState("");
+  const router = useRouter();
+  return (
+    <form className="lib-row" onSubmit={async (e) => {
+      e.preventDefault();
+      const r = await collectionsApi({ action: "save", name });
+      if (r.status === 401) return router.push("/login?next=/library/collections");
+      if (!r.ok) return setError(r.json?.error ?? "Could not create.");
+      router.push(`/library/collections/${r.json.id}`);
+    }}>
+      <input className="lib-input" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="Name a new collection" aria-label="New collection name" required />
+      <button type="submit" className="mk-btn mk-btn-ink mk-btn-sm"><Plus aria-hidden="true" /> Create</button>
+      {error && <span className="lib-error" role="alert">{error}</span>}
+    </form>
   );
 }

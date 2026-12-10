@@ -3,13 +3,18 @@ import { log, rpc, type Counts, type Importer } from "./core";
 import { uiverse } from "./importers/uiverse";
 import { shadcn, shadcnRegistries } from "./importers/shadcn";
 import { colorNames, fontsource, iconify } from "./importers/assets";
+import { hyperui } from "./importers/hyperui";
+import { flowbite } from "./importers/flowbite";
+import { githubTopics } from "./importers/github-topics";
+import { customRegistryImporter, REGISTRY_IMPORTERS, type CustomRegistry } from "./importers/registries";
 
 /** Every source the library imports, in sync order. Groups match the npm scripts. */
-export const IMPORTERS: Importer[] = [uiverse, shadcn, shadcnRegistries, iconify, fontsource, colorNames];
+export const IMPORTERS: Importer[] = [uiverse, shadcn, hyperui, flowbite, ...REGISTRY_IMPORTERS, shadcnRegistries, githubTopics, iconify, fontsource, colorNames];
 export const GROUPS: Record<string, string[]> = {
   all: IMPORTERS.map((i) => i.source.id),
-  components: ["uiverse", "shadcn"],
-  resources: ["shadcn-registries"],
+  components: ["uiverse", "shadcn", "hyperui", "flowbite", ...REGISTRY_IMPORTERS.map((i) => i.source.id)],
+  registries: REGISTRY_IMPORTERS.map((i) => i.source.id),
+  resources: ["shadcn-registries", "github-topics"],
   icons: ["iconify"],
   fonts: ["fontsource"],
   colors: ["color-names"],
@@ -41,10 +46,40 @@ export async function runSource(imp: Importer, force = false): Promise<RunResult
   }
 }
 
+/**
+ * The daily cron runs one batch per day, in rotation, so every run stays well under the 300 s function limit.
+ * Each source is still incremental (unchanged repositories and registries are skipped in seconds).
+ */
+export const DAILY_BATCHES: string[][] = [
+  ["uiverse", "shadcn", "hyperui", "flowbite"],
+  ["registries"],
+  ["github-topics"],
+  ["shadcn-registries", "fontsource", "color-names", "custom"],
+  ["iconify"],
+];
+
+/** Built-in importers plus the registries admins added (read from the database each run). */
+async function allImporters(): Promise<Importer[]> {
+  const custom = await rpc<CustomRegistry[]>("library_custom_sources", {}).catch(() => []);
+  return [...IMPORTERS, ...custom.map(customRegistryImporter).filter((i): i is Importer => Boolean(i))];
+}
+
+function expand(name: string, all: Importer[], day = new Date()): string[] | null {
+  if (name === "daily") {
+    const dayIndex = Math.floor(day.getTime() / 86_400_000);
+    return DAILY_BATCHES[dayIndex % DAILY_BATCHES.length]!.flatMap((n) => expand(n, all, day) ?? []);
+  }
+  if (name === "custom") return all.filter((i) => i.source.config?.custom).map((i) => i.source.id);
+  if (name === "all") return all.map((i) => i.source.id);
+  if (GROUPS[name]) return GROUPS[name]!;
+  return all.some((i) => i.source.id === name) ? [name] : null;
+}
+
 export async function runGroup(name: string, force = false) {
-  const ids = GROUPS[name] ?? (IMPORTERS.some((i) => i.source.id === name) ? [name] : null);
+  const all = await allImporters();
+  const ids = expand(name, all);
   if (!ids) throw new Error(`Unknown source or group: ${name}`);
   const results: RunResult[] = [];
-  for (const id of ids) results.push(await runSource(IMPORTERS.find((i) => i.source.id === id)!, force));
+  for (const id of ids) results.push(await runSource(all.find((i) => i.source.id === id)!, force));
   return results;
 }

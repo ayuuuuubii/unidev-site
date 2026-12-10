@@ -20,12 +20,13 @@ export function LibHead({ crumbs, title, lead, children }: { crumbs: { href?: st
   );
 }
 
-export function LibNav({ active }: { active: "components" | "icons" | "fonts" | "colors" | "favorites" }) {
+export function LibNav({ active }: { active: "components" | "icons" | "fonts" | "colors" | "collections" | "favorites" }) {
   const items = [
     ["components", "/library", "Components"],
     ["icons", "/library/icons", "Icons"],
     ["fonts", "/library/fonts", "Fonts"],
     ["colors", "/library/colors", "Colors"],
+    ["collections", "/library/collections", "Collections"],
     ["favorites", "/library/favorites", "Saved"],
   ] as const;
   return (

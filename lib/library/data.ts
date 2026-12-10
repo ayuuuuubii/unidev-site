@@ -11,7 +11,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 export type Card = {
   slug: string; title: string; description: string | null; category: string; subcategory: string | null; tags: string[];
   framework: string | null; type: string; author: string | null; license: string | null; pricing: string; renderable: boolean;
-  website_url: string | null; source: string; tailwind: boolean; preview: { html?: string; css?: string } | null;
+  website_url: string | null; source: string; tailwind: boolean; tw4?: boolean; full?: boolean; stars?: number | null; preview: { html?: string; css?: string } | null;
 };
 export type Category = { slug: string; name: string; parent: string | null; position: number; count: number };
 export type Source = { id: string; name: string; url: string; license: string | null; license_url: string | null; attribution: string | null; last_synced_at: string | null; last_status: string | null };
@@ -119,3 +119,16 @@ export function subcategoriesOf(o: Overview, parent: string) {
 export function categoryBySlug(o: Overview, slug: string) {
   return o.categories.find((c) => c.slug === slug) ?? null;
 }
+
+/* Collections (private to their owner; the user id always comes from the verified session). */
+export type CollectionSummary = { id: string; name: string; description: string | null; updated_at: string; count: number; covers: Card[] };
+export type CollectionDetail = { id: string; name: string; description: string | null; updated_at: string; resources: Card[]; items: { kind: string; item: string }[] };
+export const collectionsOf = (userId: string) => call<CollectionSummary[]>("library_collections_of", { p_user: userId });
+export const collectionGet = (userId: string, id: string) => call<CollectionDetail | null>("library_collection_get", { p_user: userId, p_id: id });
+export const collectionSave = (userId: string, id: string | null, name: string, description: string | null) =>
+  call<string>("library_collection_save", { p_user: userId, p_id: id, p_name: name, p_description: description });
+export const collectionDelete = (userId: string, id: string) => call<boolean>("library_collection_delete", { p_user: userId, p_id: id });
+export const collectionToggle = (userId: string, id: string, kind: string, item: string) =>
+  call<boolean>("library_collection_toggle", { p_user: userId, p_id: id, p_kind: kind, p_item: item });
+export const itemCollections = (userId: string, kind: string, item: string) =>
+  call<{ id: string; name: string; has: boolean }[]>("library_item_collections", { p_user: userId, p_kind: kind, p_item: item });

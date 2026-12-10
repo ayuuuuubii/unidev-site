@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, ExternalLink, FileStack, LayoutGrid, Package, Palette, Receipt } from "lucide-react";
+import { BookOpen, ExternalLink, FileStack, LayoutGrid, Library, Package, Palette, Receipt } from "lucide-react";
 
 const LINKS = [
   { href: "/admin", label: "Overview", icon: LayoutGrid },
@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/admin/pages", label: "Pages & builder", icon: FileStack },
   { href: "/admin/theme", label: "Theme & texts", icon: Palette },
   { href: "/admin/orders", label: "Orders & access", icon: Receipt },
+  { href: "/admin/library", label: "Library", icon: Library },
   { href: "/admin/guide", label: "Design with Figma/Framer", icon: BookOpen },
 ];
 

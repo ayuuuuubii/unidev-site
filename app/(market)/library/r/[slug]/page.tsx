@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { BookOpen, Code2, ExternalLink } from "lucide-react";
 import { categoryBySlug, FRAMEWORK_LABEL, getOverview, getResource, trackView, TYPE_LABEL } from "@/lib/library/data";
 import { highlight } from "@/lib/library/highlight";
-import { CodeTabs, CopyButton, FavoriteButton, Playground } from "@/components/library/client";
+import { CodeTabs, CollectionButton, CopyButton, FavoriteButton, Playground } from "@/components/library/client";
 import { LibGrid } from "@/components/library/LibCard";
 import { LibHead } from "@/components/library/Head";
 
@@ -39,11 +39,13 @@ async function Body({ params }: P) {
   const r = d.resource;
   const cat = categoryBySlug(o, r.category);
   const sub = r.subcategory ? categoryBySlug(o, r.subcategory) : null;
-  const html = d.files.find((f) => f.kind === "html")?.content ?? "";
+  const html = d.files.find((f) => f.kind === "html" && !f.path.includes("dark"))?.content ?? "";
+  const darkHtml = d.files.find((f) => f.kind === "html" && f.path.includes("dark"))?.content;
   const css = d.files.find((f) => f.kind === "css")?.content ?? "";
   const files = await Promise.all(d.files.map(async (f) => ({ ...f, html: await highlight(f.content, f.kind) })));
   const downloadable = OPEN.has(r.license ?? "");
   const tailwind = Boolean(r.meta?.tailwind);
+  const tw4 = Boolean(r.meta?.tw4);
   const fw = r.framework ? FRAMEWORK_LABEL[r.framework] ?? r.framework : null;
   const crumbs = [{ href: "/library", label: "Library" }];
   if (cat) crumbs.push({ href: `/library/${cat.slug}`, label: cat.name });
@@ -60,6 +62,7 @@ async function Body({ params }: P) {
         </div>
         <div className="lib-row">
           <FavoriteButton kind="resource" item={r.slug} />
+          <CollectionButton kind="resource" item={r.slug} />
           {r.github_url && <a className="lib-mini" href={r.github_url} target="_blank" rel="noopener noreferrer"><Code2 aria-hidden="true" /> Source</a>}
           {r.documentation_url && <a className="lib-mini" href={r.documentation_url} target="_blank" rel="noopener noreferrer"><BookOpen aria-hidden="true" /> Docs</a>}
           {r.preview_url && <a className="lib-mini" href={r.preview_url} target="_blank" rel="noopener noreferrer"><ExternalLink aria-hidden="true" /> Live demo</a>}
@@ -69,7 +72,7 @@ async function Body({ params }: P) {
 
       <div className="mk-wrap lib-detail">
         {r.renderable && html ? (
-          <Playground html={html} css={css} tailwind={tailwind} title={r.title} />
+          <Playground html={html} css={css} tailwind={tailwind} tw4={tw4} full={Boolean(r.meta?.full)} darkHtml={darkHtml} title={r.title} />
         ) : r.preview_url ? (
           <p className="lib-note">This item renders with its own framework. Open the <a className="mk-link" href={r.preview_url} target="_blank" rel="noopener noreferrer">live demo</a> to see it running.</p>
         ) : null}

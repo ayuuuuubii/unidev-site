@@ -173,3 +173,18 @@
   .lib-card, .lib-cat, .lib-play-stage iframe { transition: none; }
   .lib-skel { animation: none; }
 }
+
+/* Collections */
+.lib-collect { position: relative; }
+.lib-collect-menu { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; display: grid; gap: 8px; width: 260px; padding: 12px; border-radius: var(--mk-r2); border: 1px solid var(--mk-line); background: #fff; box-shadow: var(--mk-shadow-3); }
+.lib-collect-row { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.lib-collect-new { display: flex; gap: 6px; }
+.lib-collect-new input, .lib-input { flex: 1; min-height: 36px; padding: 0 10px; border-radius: var(--mk-r1); border: 1px solid var(--mk-line-2); font: 500 14px var(--mk-text); }
+.lib-error { color: var(--mk-danger); font-size: 13px; margin: 0; }
+.lib-colls { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.lib-coll { display: grid; gap: 6px; padding: 16px; border-radius: var(--mk-r2); border: 1px solid var(--mk-line); background: #fff; color: var(--mk-ink); text-decoration: none; transition: box-shadow .2s var(--mk-ease); }
+.lib-coll:hover { box-shadow: var(--mk-shadow-2); }
+.lib-coll b { font: 700 17px/1.2 var(--mk-display); }
+.lib-coll p { margin: 0; font-size: 13.5px; color: var(--mk-ink-2); }
+.lib-coll small { color: var(--mk-ink-3); font-size: 12.5px; }
+.lib-coll.is-curated { background: var(--mk-soft); border-color: transparent; }

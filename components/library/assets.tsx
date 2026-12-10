@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
-import { CopyButton, download, FavoriteButton } from "./client";
+import { CollectionButton, CopyButton, download, FavoriteButton } from "./client";
 
 /**
  * Asset browsers. Icons are drawn as <img> data URLs, so an icon's SVG can never run code in the page.
@@ -60,6 +60,7 @@ export function IconBrowser({ icons, sets }: { icons: Icon[]; sets: Record<strin
             <CopyButton text={usage[tab]} label={tab === "svg" ? "Copy SVG" : "Copy code"} />
             <button type="button" className="lib-mini" onClick={() => download(`${sel.name}.svg`, svgOf(sel, size, color), "image/svg+xml")}><Download aria-hidden="true" /> Download SVG</button>
             <FavoriteButton kind="icon" item={id} />
+            <CollectionButton kind="icon" item={id} />
           </div>
           {info?.license_url && <a className="mk-link lib-small" href={info.license_url} target="_blank" rel="noopener noreferrer">Icon set license</a>}
         </aside>
@@ -102,6 +103,7 @@ export function FontBrowser({ fonts }: { fonts: Font[] }) {
                 <CopyButton text={`import "@fontsource/${f.id}/${w}.css";`} label="Copy import" />
                 <CopyButton text={`@import url("${css}");\nfont-family: "${f.family}", ${f.category === "serif" ? "serif" : f.category === "monospace" ? "monospace" : "sans-serif"};`} label="Copy CSS" />
                 <FavoriteButton kind="font" item={f.id} />
+                <CollectionButton kind="font" item={f.id} />
               </div>
             </li>
           );
@@ -172,7 +174,7 @@ export function ColorBrowser({ colors }: { colors: Color[] }) {
             <li data-ok={ratio >= 3}>AA large text (3:1) {ratio >= 3 ? "passes" : "fails"}</li>
             <li data-ok={ratio >= 7}>AAA normal text (7:1) {ratio >= 7 ? "passes" : "fails"}</li>
           </ul>
-          <FavoriteButton kind="color" item={sel.name} />
+          <div className="lib-row"><FavoriteButton kind="color" item={sel.name} /><CollectionButton kind="color" item={sel.name} /></div>
         </aside>
       )}
     </div>

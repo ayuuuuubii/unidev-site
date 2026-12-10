@@ -16,9 +16,9 @@ export function LibCard({ item, view = "grid" }: { item: Card; view?: "grid" | "
         {item.renderable && item.preview?.html ? (
           <iframe
             title={`Preview of ${item.title}`}
-            sandbox={item.tailwind ? "allow-scripts" : ""}
+            sandbox={item.tailwind || item.tw4 ? "allow-scripts" : ""}
             loading="lazy"
-            srcDoc={previewDoc({ html: item.preview.html, css: item.preview.css, tailwind: item.tailwind, scale: 0.8 })}
+            srcDoc={previewDoc({ html: item.preview.html, css: item.preview.css, tailwind: item.tailwind, tw4: item.tw4, full: item.full, scale: item.full ? 0.5 : 0.8 })}
             tabIndex={-1}
             aria-hidden="true"
           />
