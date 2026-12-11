@@ -11,7 +11,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 export type Card = {
   slug: string; title: string; description: string | null; category: string; subcategory: string | null; tags: string[];
   framework: string | null; type: string; author: string | null; license: string | null; pricing: string; renderable: boolean;
-  website_url: string | null; source: string; tailwind: boolean; tw4?: boolean; full?: boolean; stars?: number | null; preview: { html?: string; css?: string } | null;
+  website_url: string | null; github_url?: string | null; source: string; tailwind: boolean; tw4?: boolean; full?: boolean; stars?: number | null; preview: { html?: string; css?: string } | null;
 };
 export type Category = { slug: string; name: string; parent: string | null; position: number; count: number };
 export type Source = { id: string; name: string; url: string; license: string | null; license_url: string | null; attribution: string | null; last_synced_at: string | null; last_status: string | null };

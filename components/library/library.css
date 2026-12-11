@@ -193,3 +193,13 @@
 .lib-coll small { color: var(--mk-ink-3); font-size: 12.5px; }
 .lib-coll.is-curated { background: var(--mk-soft); border-color: transparent; }
 .lib-hero-ctas { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+
+/* Live previews come alive under the cursor: the component inside takes hover and clicks (the title opens the page). */
+.lib-card:hover .lib-card-media.is-live iframe, .lib-card:focus-within .lib-card-media.is-live iframe { pointer-events: auto; }
+.lib-card-media.is-live::after { content: "Live · try it"; position: absolute; left: 10px; top: 10px; z-index: 1; border-radius: 999px; padding: 4px 9px; font: 700 11px/1 var(--mk-text); color: #fff; background: rgba(15, 42, 34, .82); opacity: 0; transform: translateY(-4px); transition: opacity .2s, transform .2s; pointer-events: none; }
+.lib-card:hover .lib-card-media.is-live::after { opacity: 1; transform: none; }
+/* Kits without a live preview: the project's GitHub image. */
+.lib-card-shot { position: absolute; inset: 0; display: block; background: #fff; }
+.lib-card-shot img { width: 100%; height: 100%; object-fit: contain; object-position: center; padding: 8px 8px 30px; }
+.lib-card-shot small { position: absolute; left: 10px; bottom: 10px; border-radius: 999px; padding: 4px 9px; font: 700 11px/1 var(--mk-text); color: var(--mk-ink); background: rgba(255, 255, 255, .92); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
+@media (prefers-reduced-motion: reduce) { .lib-card-media.is-live::after { transition: none; } }

@@ -3,6 +3,7 @@ import { fontVars } from "@/lib/fonts";
 import "./globals.css";
 import "./live-edit.css";
 import "./live-edit-phone.css";
+import { Suspense } from "react";
 import { LiveEdit } from "@/components/dev/LiveEdit";
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={fontVars}>
       <body>
         {children}
-        {process.env.NODE_ENV === "development" && <LiveEdit />}
+        {process.env.NODE_ENV === "development" && <Suspense fallback={null}><LiveEdit /></Suspense>}
       </body>
     </html>
   );

@@ -7,13 +7,21 @@ import { previewDoc } from "@/lib/library/preview";
  * One resource in a grid or list: a live preview for HTML/CSS components (sandboxed, no scripts except Tailwind's
  * CDN), otherwise a quiet tile naming the framework. Title, author, framework, tags and the license underneath.
  */
+/** owner/repo when the resource lives on GitHub: its social image stands in for a preview. */
+function githubRepo(url: string | null) {
+  const m = url?.match(/^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/);
+  return m ? `${m[1]}/${m[2]}` : null;
+}
+
 export function LibCard({ item, view = "grid" }: { item: Card; view?: "grid" | "list" }) {
   const href = `/library/r/${item.slug}`;
   const fw = item.framework ? FRAMEWORK_LABEL[item.framework] ?? item.framework : null;
+  const live = Boolean(item.renderable && item.preview?.html);
+  const repo = live ? null : githubRepo(item.github_url ?? null) ?? githubRepo(item.website_url);
   return (
     <article className={`lib-card is-${view}`}>
-      <Link href={href} className="lib-card-media" aria-label={`Open ${item.title}`} tabIndex={-1}>
-        {item.renderable && item.preview?.html ? (
+      <Link href={href} className={`lib-card-media${live ? " is-live" : ""}`} aria-label={`Open ${item.title}`} tabIndex={-1}>
+        {live && item.preview?.html ? (
           <iframe
             title={`Preview of ${item.title}`}
             sandbox={item.tailwind || item.tw4 ? "allow-scripts" : ""}
@@ -22,6 +30,12 @@ export function LibCard({ item, view = "grid" }: { item: Card; view?: "grid" | "
             tabIndex={-1}
             aria-hidden="true"
           />
+        ) : repo ? (
+          <span className="lib-card-shot" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element -- remote GitHub social image, sized by CSS */}
+            <img src={`https://opengraph.githubassets.com/1/${repo}`} alt="" loading="lazy" decoding="async" />
+            <small>Kit · on GitHub</small>
+          </span>
         ) : (
           <span className="lib-card-tile" aria-hidden="true">
             {item.type === "registry" ? <LibraryIcon /> : item.type === "block" ? <Blocks /> : <Code2 />}
