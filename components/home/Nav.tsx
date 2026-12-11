@@ -15,10 +15,7 @@ export function Nav({ s }: { s: Section }) {
           <T s={s} f="brand" className="text-[19px] font-bold leading-[23px] tracking-[-0.6px] text-[#0F2A22]" />
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-2 md:flex">
-          <Link href={safeHref(p.l1Href)} className={`flex items-center gap-1 ${pill}`}>
-            <T s={s} f="l1" />
-            <img src="/home/nav-chevron.svg" alt="" width={11} height={11} className="size-[11px]" />
-          </Link>
+          <T s={s} f="l1" as={Link} href={safeHref(p.l1Href)} className={pill} />
           <Link
             href={safeHref(p.mcpHref)}
             className={`flex items-center gap-1.5 font-bold ${pill}`}
@@ -26,7 +23,6 @@ export function Nav({ s }: { s: Section }) {
             <img src="/home/mcp-symbol.png" alt="" width={16} height={16} className="size-4 object-contain" />
             <T s={s} f="mcp" />
           </Link>
-          <T s={s} f="l3" as={Link} href={safeHref(p.l3Href)} className={pill} />
           <T s={s} f="l4" as={Link} href={safeHref(p.l4Href)} className={pill} />
         </nav>
         <AuthSwitch
