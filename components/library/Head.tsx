@@ -20,8 +20,9 @@ export function LibHead({ crumbs, title, lead, children }: { crumbs: { href?: st
   );
 }
 
-export function LibNav({ active }: { active: "components" | "icons" | "fonts" | "colors" | "collections" | "favorites" }) {
+export function LibNav({ active }: { active: "mobile" | "components" | "icons" | "fonts" | "colors" | "collections" | "favorites" }) {
   const items = [
+    ["mobile", "/library/mobile", "Mobile"],
     ["components", "/library", "Components"],
     ["icons", "/library/icons", "Icons"],
     ["fonts", "/library/fonts", "Fonts"],
@@ -31,7 +32,9 @@ export function LibNav({ active }: { active: "components" | "icons" | "fonts" | 
   ] as const;
   return (
     <nav className="lib-nav" aria-label="Library sections">
-      {items.map(([id, href, label]) => <Link key={id} href={href} aria-current={id === active ? "page" : undefined}>{label}</Link>)}
+      {items.map(([id, href, label]) => (
+        <Link key={id} href={href} aria-current={id === active ? "page" : undefined}>{label}{id === "mobile" ? <span className="lib-new">New</span> : null}</Link>
+      ))}
     </nav>
   );
 }

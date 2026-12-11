@@ -5,7 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 
 // Library pages stream with cacheComponents, so a missing item can only get a real 404 here, before rendering.
 // Answers are remembered briefly per server instance to keep this to one cheap query per path.
-const LIB_STATIC = new Set(["search", "icons", "fonts", "colors", "favorites", "licenses", "collections"]);
+const LIB_STATIC = new Set(["mobile", "search", "icons", "fonts", "colors", "favorites", "licenses", "collections"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const seen = new Map<string, { ok: boolean; at: number }>();
 async function libraryPathExists(path: string): Promise<boolean> {

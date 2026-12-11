@@ -4,6 +4,8 @@ import { ArrowRight, Palette, Shapes, Type } from "lucide-react";
 import { getOverview, searchResources, subcategoriesOf, topCategories } from "@/lib/library/data";
 import { LibGrid } from "@/components/library/LibCard";
 import { LibHead, LibNav } from "@/components/library/Head";
+import { MobileCard } from "@/components/library/MobileCard";
+import { getMobileItems, showDrafts, toCard } from "@/lib/library/mobile";
 
 export const metadata: Metadata = {
   title: "Design & dev library",
@@ -11,7 +13,8 @@ export const metadata: Metadata = {
 };
 
 export default async function LibraryHome() {
-  const [o, recent, popular, buttons] = await Promise.all([getOverview(), searchResources({ sort: "recent", limit: 8 }), searchResources({ sort: "popular", limit: 8, type: "block" }), searchResources({ sub: "buttons", sort: "popular", limit: 8 })]);
+  const [o, recent, popular, buttons, mobile] = await Promise.all([getOverview(), searchResources({ sort: "recent", limit: 8 }), searchResources({ sort: "popular", limit: 8, type: "block" }), searchResources({ sub: "buttons", sort: "popular", limit: 8 }), getMobileItems(showDrafts())]);
+  const effects = mobile.filter((i) => i.kind === "effect").slice(0, 4);
   const n = (v: number) => v.toLocaleString("en");
   const cats = topCategories(o);
   return (
@@ -32,6 +35,16 @@ export default async function LibraryHome() {
         </form>
         <LibNav active="components" />
       </LibHead>
+
+      {effects.length > 0 && (
+        <section className="mk-wrap lib-section" aria-labelledby="lib-mobile">
+          <div className="lib-section-head">
+            <h2 id="lib-mobile" className="mk-h3">New: mobile motion &amp; UI <span className="lib-new">New</span></h2>
+            <Link className="mk-link" href="/library/mobile">See all <ArrowRight aria-hidden="true" className="lib-i" /></Link>
+          </div>
+          <div className="lib-mgrid">{effects.map((i) => <MobileCard key={i.slug} item={toCard(i)} />)}</div>
+        </section>
+      )}
 
       <section className="mk-wrap lib-section" aria-labelledby="lib-cats">
         <h2 id="lib-cats" className="mk-h3">Browse by category</h2>

@@ -203,3 +203,36 @@
 .lib-card-shot img { width: 100%; height: 100%; object-fit: contain; object-position: center; padding: 8px 8px 30px; }
 .lib-card-shot small { position: absolute; left: 10px; bottom: 10px; border-radius: 999px; padding: 4px 9px; font: 700 11px/1 var(--mk-text); color: var(--mk-ink); background: rgba(255, 255, 255, .92); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
 @media (prefers-reduced-motion: reduce) { .lib-card-media.is-live::after { transition: none; } }
+
+/* Mobile library */
+.lib-new { margin-left: 2px; padding: 2px 6px; border-radius: 999px; background: #FF7A1A; color: #fff; font: 700 10.5px/1.2 var(--mk-text); letter-spacing: .02em; text-transform: uppercase; }
+.lib-mfilters { display: grid; gap: 4px; margin-top: var(--mk-s3); }
+.lib-soon { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px dashed var(--mk-line-2); color: var(--mk-ink-3); font: 600 14px/1 var(--mk-text); }
+.lib-soon small { opacity: .7; font-weight: 500; }
+.lib-mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; margin-top: var(--mk-s3); }
+.lib-mcard { display: grid; grid-template-rows: auto 1fr; border-radius: var(--mk-r2); border: 1px solid var(--mk-line); background: #fff; overflow: hidden; transition: box-shadow .25s var(--mk-ease), transform .25s var(--mk-ease); }
+.lib-mcard:hover { box-shadow: var(--mk-shadow-2); transform: translateY(-2px); }
+.lib-mcard.is-ghost { min-height: 520px; background: var(--mk-soft); border-color: transparent; }
+.lib-mcard-media { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; background: linear-gradient(160deg, var(--mk-soft), var(--mk-violet-soft)); overflow: hidden; }
+.lib-mcard-media video { position: absolute; top: 4%; left: 50%; height: 92%; width: auto; translate: -50% 0; aspect-ratio: 390 / 844; border-radius: 22px; background: #fff; box-shadow: 0 10px 30px rgba(14,14,18,.14), 0 0 0 6px #0e0e12; object-fit: cover; }
+.lib-mcard-shot { width: 100%; height: 100%; object-fit: contain; padding: 18px; }
+.lib-mcard-tile svg { width: 30px; height: 30px; color: var(--mk-violet); }
+.lib-mcard-draft { position: absolute; top: 12px; left: 12px; padding: 3px 9px; border-radius: 999px; background: rgba(14,14,18,.78); color: #fff; font: 700 11px/1.3 var(--mk-text); letter-spacing: .04em; text-transform: uppercase; }
+.lib-mcard-body { display: grid; align-content: start; gap: 8px; padding: 16px 18px 18px; }
+.lib-mcard-kicker { margin: 0; color: var(--mk-violet); font: 700 12px/1.2 var(--mk-text); letter-spacing: .06em; text-transform: uppercase; }
+.lib-mcard-title { margin: 0; font: 700 19px/1.2 var(--mk-display); letter-spacing: -.01em; color: var(--mk-ink); }
+.lib-mcard-summary { margin: 0; color: var(--mk-ink-2); font-size: 14.5px; line-height: 1.45; }
+.lib-mcard-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; color: var(--mk-ink-3); font-size: 13px; }
+.lib-mcard-meta span { display: inline-flex; align-items: center; gap: 3px; }
+.lib-mcard-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.lib-mcard-btn { min-height: 40px; padding: 0 16px; font-size: 14px; }
+.lib-phone-dialog { border: 0; padding: 28px; border-radius: 28px; background: #fff; max-width: none; max-height: none; overflow: visible; display: none; gap: 28px; align-items: center; }
+.lib-phone-dialog[open] { display: flex; }
+.lib-phone-dialog::backdrop { background: rgba(14,14,18,.55); }
+.lib-phone { height: min(800px, 84vh); aspect-ratio: 390 / 844; border-radius: 40px; border: 10px solid #0e0e12; overflow: hidden; background: #f6f5f1; }
+.lib-phone iframe { display: block; width: 100%; height: 100%; border: 0; } /* the demo adapts to the frame's size */
+.lib-phone-side { display: grid; gap: 10px; max-width: 220px; color: var(--mk-ink-2); font-size: 14px; line-height: 1.45; }
+.lib-phone-side b { font: 700 20px/1.2 var(--mk-display); color: var(--mk-ink); }
+.lib-phone-close { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; border: 0; background: var(--mk-soft); color: var(--mk-ink); cursor: pointer; }
+.lib-phone-close svg { width: 18px; height: 18px; }
+@media (prefers-reduced-motion: reduce) { .lib-mcard, .lib-mcard:hover { transform: none; transition: none; } }
