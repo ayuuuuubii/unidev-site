@@ -14,6 +14,7 @@
     "import:icons": "node scripts/library-sync.mjs icons",
     "import:fonts": "node scripts/library-sync.mjs fonts",
     "import:colors": "node scripts/library-sync.mjs colors",
+    "import:ai": "node scripts/library-sync.mjs ai",
     "sync:all": "node scripts/library-sync.mjs all"
   },
   "dependencies": {

@@ -9,6 +9,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { creditsFor, kitPrompt, type Kit, type LibraryInfo } from "../library/kit";
+import { directionPrompt, type Direction } from "../library/ai/design";
 
 export const DEFAULT_MODEL = "claude-sonnet-5-5";
 // Server-side refusal fallback: if a request is declined by a safety classifier, the API re-runs it on a fallback
@@ -146,7 +147,7 @@ function refusalMessage(stop: string | null) {
   return stop === "refusal" ? "The model declined this request. Try describing the app differently." : null;
 }
 
-async function makePlan(ai: Anthropic, model: string, idea: string, ref: Reference | null, usage: Usage) {
+async function makePlan(ai: Anthropic, model: string, idea: string, ref: Reference | null, usage: Usage, dir?: Direction | null) {
   const content: Anthropic.Beta.BetaContentBlockParam[] = [];
   if (ref?.image) content.push({ type: "image", source: { type: "base64", media_type: ref.image.mediaType, data: ref.image.data } });
   content.push({
@@ -154,6 +155,7 @@ async function makePlan(ai: Anthropic, model: string, idea: string, ref: Referen
     text: [
       `The customer's idea:\n${idea}`,
       ref ? `Reference app picked by the customer: ${ref.name} (${ref.kind}). ${ref.image ? "Its home screen is attached. " : ""}Take inspiration from its quality and polish only; make the new app clearly different in palette and layout.` : "No reference app.",
+      ...(dir ? [directionPrompt(dir)] : []),
       "Plan the app: brief summary and assumptions, a direction (consider 2 or 3 in your head, give the chosen one and why), tokens, one signature element, 3 to 5 tabs, exactly 6 screens (a first-launch or welcome screen, the home screen with the main job, a list or browse screen, a detail screen, a form, booking or checkout screen, and a profile or settings screen, adapted to this app), and platform notes.",
     ].join("\n\n"),
   });
@@ -248,7 +250,11 @@ export function explain(err: unknown) {
  * How the pipeline reaches the uniDev library (passed in by the API route, so this file stays free of server code).
  * kit() returns candidate components (several per need) and icons for a plan or a change request.
  */
-export type LibraryHooks = { kit: (plan: Plan, request?: string) => Promise<Kit | null> };
+export type LibraryHooks = {
+  /** The seeded design direction for a new app, before its plan (variety between apps). */
+  direction?: (idea: string) => Promise<Direction | null>;
+  kit: (plan: Plan, request?: string, dir?: Direction | null, saved?: { seed?: number; design?: LibraryInfo["design"] }) => Promise<Kit | null>;
+};
 
 const ChoiceSchema = z.object({
   choices: z.array(z.object({ need: z.string(), slug: z.string().describe("The slug of the chosen candidate") })),
@@ -286,13 +292,14 @@ export async function generateApp(opts: { apiKey: string; idea: string; referenc
   const ai = client(opts.apiKey);
   const model = opts.model ?? DEFAULT_MODEL;
   const usage: Usage = { input: 0, output: 0 };
-  opts.emit({ type: "step", text: "Writing the brief and planning your screens" });
-  const plan = await makePlan(ai, model, opts.idea, opts.reference, usage);
+  const dir = opts.library?.direction ? await opts.library.direction(opts.idea).catch(() => null) : null;
+  opts.emit({ type: "step", text: dir ? `Writing the brief and planning your screens (${dir.archetype.name.toLowerCase()} layout, ${dir.display.family} and ${dir.text.family})` : "Writing the brief and planning your screens" });
+  const plan = await makePlan(ai, model, opts.idea, opts.reference, usage, dir);
   opts.emit({ type: "plan", plan });
   let kit: Kit | null = null;
   if (opts.library) {
     opts.emit({ type: "step", text: "Picking components and icons from the uniDev library" });
-    kit = await opts.library.kit(plan).catch(() => null);
+    kit = await opts.library.kit(plan, undefined, dir).catch(() => null);
     if (kit) kit = await chooseKit(ai, model, plan, kit, usage);
     if (kit?.components.length) opts.emit({ type: "step", text: `Using ${kit.components.map((c) => c.title).join(", ")}${kit.iconSet ? ` and ${kit.iconSet.name} icons` : ""}` });
   }
@@ -435,7 +442,7 @@ If the request is unclear or impossible, change nothing and say so in the reply.
   // Library parts for this change: the new parts the request asks for (and icons), never the ones the app already has.
   let kit: Kit | null = null;
   if (opts.library && working.length) {
-    kit = await opts.library.kit({ ...plan, screens: plan.screens.filter((s) => working.includes(s.id)) }, `${opts.instruction}\n${changes.map((c) => c.change).join("\n")}`).catch(() => null);
+    kit = await opts.library.kit({ ...plan, screens: plan.screens.filter((s) => working.includes(s.id)) }, `${opts.instruction}\n${changes.map((c) => c.change).join("\n")}`, null, { seed: doc.library?.seed, design: doc.library?.design }).catch(() => null);
     if (kit) kit = await chooseKit(ai, model, plan, kit, usage);
   }
   const html = new Map<string, string>();
@@ -461,6 +468,6 @@ If the request is unclear or impossible, change nothing and say so in the reply.
   const all = screensNext.map((s) => s.html);
   const kept = (doc.library?.credits ?? []).filter((c) => all.some((h) => h.includes(`uniDev library: ${c.slug} |`)));
   const lib = creditsFor(kit, all, kept);
-  const next: Doc = { plan, screens: screensNext, library: lib ? { ...lib, seed: doc.library?.seed ?? lib.seed, icons: lib.icons ?? doc.library?.icons ?? null } : doc.library ?? null };
+  const next: Doc = { plan, screens: screensNext, library: lib ? { ...lib, seed: doc.library?.seed || lib.seed, icons: lib.icons ?? doc.library?.icons ?? null, fonts: lib.fonts?.length ? lib.fonts : doc.library?.fonts, design: doc.library?.design ?? lib.design } : doc.library ?? null };
   return { doc: next, reply: edit.reply, changed: [...html.keys(), ...removed], usage, model };
 }

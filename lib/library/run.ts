@@ -7,6 +7,7 @@ import { hyperui } from "./importers/hyperui";
 import { flowbite } from "./importers/flowbite";
 import { githubTopics } from "./importers/github-topics";
 import { customRegistryImporter, REGISTRY_IMPORTERS, type CustomRegistry } from "./importers/registries";
+import { prepareAi } from "./ai/prepare";
 
 /** Every source the library imports, in sync order. Groups match the npm scripts. */
 export const IMPORTERS: Importer[] = [uiverse, shadcn, hyperui, flowbite, ...REGISTRY_IMPORTERS, shadcnRegistries, githubTopics, iconify, fontsource, colorNames];
@@ -51,8 +52,8 @@ export async function runSource(imp: Importer, force = false): Promise<RunResult
  * Each source is still incremental (unchanged repositories and registries are skipped in seconds).
  */
 export const DAILY_BATCHES: string[][] = [
-  ["uiverse", "shadcn", "hyperui", "flowbite"],
-  ["registries"],
+  ["uiverse", "shadcn", "hyperui", "flowbite", "ai"],
+  ["registries", "ai"],
   ["github-topics"],
   ["shadcn-registries", "fontsource", "color-names", "custom"],
   ["iconify"],
@@ -69,17 +70,30 @@ function expand(name: string, all: Importer[], day = new Date()): string[] | nul
     const dayIndex = Math.floor(day.getTime() / 86_400_000);
     return DAILY_BATCHES[dayIndex % DAILY_BATCHES.length]!.flatMap((n) => expand(n, all, day) ?? []);
   }
+  if (name === "ai") return ["ai"];
   if (name === "custom") return all.filter((i) => i.source.config?.custom).map((i) => i.source.id);
   if (name === "all") return all.map((i) => i.source.id);
   if (GROUPS[name]) return GROUPS[name]!;
   return all.some((i) => i.source.id === name) ? [name] : null;
 }
 
+/** The AI preparation step (scores and screen-ready code for new or changed components). */
+async function runAi(): Promise<RunResult> {
+  const t = Date.now();
+  try {
+    const r = await prepareAi(undefined, 200_000);
+    return { source: "ai", status: "ok", counts: { inserted: r.prepared, updated: 0, unchanged: 0, removed: 0, failed: 0 }, notes: [`${r.code} code, ${r.reference} reference, ${r.none} not usable${r.done ? "" : ", more left for the next run"}`], ms: Date.now() - t };
+  } catch (e) {
+    return { source: "ai", status: "failed", error: e instanceof Error ? e.message : String(e), ms: Date.now() - t };
+  }
+}
+
 export async function runGroup(name: string, force = false) {
+  if (name === "ai") return [await runAi()];
   const all = await allImporters();
   const ids = expand(name, all);
   if (!ids) throw new Error(`Unknown source or group: ${name}`);
   const results: RunResult[] = [];
-  for (const id of ids) results.push(await runSource(all.find((i) => i.source.id === id)!, force));
+  for (const id of ids) results.push(id === "ai" ? await runAi() : await runSource(all.find((i) => i.source.id === id)!, force));
   return results;
 }

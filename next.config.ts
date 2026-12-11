@@ -3,11 +3,14 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // The library's AI step compiles Tailwind class lists with the official compiler at runtime (no bundling).
+  serverExternalPackages: ["tailwindcss"],
   // The download route reads the ZIPs at runtime, so make sure they ship with the deployment.
   outputFileTracingIncludes: {
     "/api/download": ["./private/zips/**/*"],
     "/api/files/zip": ["./private/zips/**/*"],
     "/api/mcp": ["./private/zips/**/*"],
+    "/api/library/sync": ["./node_modules/tailwindcss/*.css"],
   },
   // Pages from the previous site that now live elsewhere.
   async redirects() {

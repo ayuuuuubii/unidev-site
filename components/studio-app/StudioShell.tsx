@@ -8,6 +8,7 @@ import { useGeneration, type GenScreen, type Initial, type Target } from "./useG
 import { STUDIO_MODELS } from "@/lib/studio/limits";
 import { withOs, withScript } from "./frame-html";
 import { SharePanel } from "./SharePanel";
+import { CreditsPanel } from "./CreditsPanel";
 import "./studio-app.css";
 
 /**
@@ -66,6 +67,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
   const [sel, setSel] = useState<string | null>(null);
   const [pick, setPick] = useState<Pick | null>(null);
   const [sharing, setSharing] = useState(false);
+  const [crediting, setCrediting] = useState(false);
   const docs = useRef(new Map<string, HTMLIFrameElement>());
   const [notes, setNotes] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
@@ -231,7 +233,18 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
               Preview
             </Link>
             <div className="relative">
-              <button type="button" aria-expanded={sharing} onClick={() => setSharing((v) => !v)} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#2C4A3F] hover:bg-[#eef7f2] hover:text-[#0F2A22]">
+              <button type="button" aria-expanded={crediting} onClick={() => { setCrediting((v) => !v); setSharing(false); }} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#2C4A3F] hover:bg-[#eef7f2] hover:text-[#0F2A22]">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M14.5 9.5a3.5 3.5 0 1 0 0 5" /></svg>
+                Credits
+              </button>
+              {crediting && (
+                <div role="dialog" aria-label="Credits and licences" className="absolute right-0 top-11 z-40 w-[320px] rounded-2xl border border-[#dcebe3] bg-white p-4 shadow-[0_24px_50px_-20px_rgba(6,40,30,.45)]">
+                  <CreditsPanel key={`${gen.projectId}-${gen.screens.map((x) => x.html?.length ?? 0).join(".")}`} projectId={gen.projectId} />
+                </div>
+              )}
+            </div>
+            <div className="relative">
+              <button type="button" aria-expanded={sharing} onClick={() => { setSharing((v) => !v); setCrediting(false); }} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#2C4A3F] hover:bg-[#eef7f2] hover:text-[#0F2A22]">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h3v-3" /></svg>
                 Open on phone
               </button>

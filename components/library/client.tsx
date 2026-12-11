@@ -194,16 +194,31 @@ export function CollectionActions({ id, name, description }: { id: string; name:
   const [n, setN] = useState(name);
   const [d, setD] = useState(description ?? "");
   const [error, setError] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const router = useRouter();
   if (!editing) {
+    // Two-step delete in the page itself (no browser dialog): Delete, then "Yes, delete" or Cancel.
     return (
       <div className="lib-row">
-        <button type="button" className="lib-mini" onClick={() => setEditing(true)}>Rename</button>
-        <button type="button" className="lib-mini" onClick={async () => {
-          if (!confirm(`Delete the collection "${name}"? The items stay in the library.`)) return;
-          const r = await collectionsApi({ action: "delete", id });
-          if (r.ok) router.push("/library/collections"); else setError(r.json?.error ?? "Could not delete.");
-        }}>Delete</button>
+        {!confirming ? (
+          <>
+            <button type="button" className="lib-mini" onClick={() => setEditing(true)}>Rename</button>
+            <button type="button" className="lib-mini" onClick={() => { setError(""); setConfirming(true); }}>Delete</button>
+          </>
+        ) : (
+          <div role="group" aria-label="Confirm deletion" className="lib-row lib-confirm">
+            <span>Delete &ldquo;{name}&rdquo;? The items stay in the library.</span>
+            <button type="button" className="lib-mini lib-danger" disabled={deleting} autoFocus onClick={async () => {
+              setDeleting(true);
+              const r = await collectionsApi({ action: "delete", id });
+              if (r.ok) { router.push("/library/collections"); router.refresh(); return; }
+              setDeleting(false);
+              setError(r.json?.error ?? "Could not delete.");
+            }}>{deleting ? "Deleting…" : "Yes, delete"}</button>
+            <button type="button" className="lib-mini" disabled={deleting} onClick={() => setConfirming(false)}>Cancel</button>
+          </div>
+        )}
         {error && <span className="lib-error" role="alert">{error}</span>}
       </div>
     );
