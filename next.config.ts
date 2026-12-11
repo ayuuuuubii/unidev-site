@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
     "/api/files/zip": ["./private/zips/**/*"],
     "/api/mcp": ["./private/zips/**/*"],
     "/api/library/sync": ["./node_modules/tailwindcss/*.css"],
+    "/admin/library": ["./node_modules/tailwindcss/*.css"],
+  },
+  // The Live edit backend is dev-only (404 in production) and reads the source tree: ship none of it.
+  outputFileTracingExcludes: {
+    "/api/dev-edit": ["./**/*"],
   },
   // Pages from the previous site that now live elsewhere.
   async redirects() {

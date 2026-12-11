@@ -147,7 +147,7 @@ export async function tailwindToScoped(html: string, opts: { flowbite?: boolean 
       loadStylesheet: async (id) => {
         const file = id.replace(/^tailwindcss\/?/, "") || "index.css";
         if (!/^[a-z-]+\.css$/.test(file)) throw new Error(`Unexpected stylesheet ${id}`);
-        const full = path.join(twDir, file);
+        const full = path.join(process.cwd(), "node_modules", "tailwindcss", file);
         return { path: full, base: path.dirname(full), content: readFileSync(full, "utf8") };
       },
     },
