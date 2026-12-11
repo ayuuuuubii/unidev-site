@@ -21,7 +21,7 @@ export function Footer({ title, note }: { categories?: { slug: string; name: str
             <h3>uniDev</h3>
             <ul>
               <li><Link href="/#prompt">Studio</Link></li>
-              <li><Link href="/#gallery">App designs</Link></li>
+              <li><Link href="/designs">App designs</Link></li>
               <li><Link href="/#pricing">Pricing</Link></li>
               <li><Link href="/account">My account</Link></li>
             </ul>

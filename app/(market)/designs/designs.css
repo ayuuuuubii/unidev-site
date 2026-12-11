@@ -1,0 +1,15 @@
+/* Tailwind for /designs only. No global preflight (it would restyle the store header): a reset scoped to the page. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+/* Unlayered like home.css: app/globals.css styles h1-h3 unlayered, and only unlayered classes beat it. */
+@import "tailwindcss/utilities.css";
+@source ".";
+@source "../../../components/studio-app/UseAsReference.tsx";
+
+@layer base {
+  .dz, .dz *, .dz ::before, .dz ::after { box-sizing: border-box; border: 0 solid; margin: 0; padding: 0; }
+  .dz img { display: block; max-width: 100%; height: auto; }
+  .dz ul { list-style: none; }
+  .dz a { color: inherit; text-decoration: none; }
+  .dz button { background: none; font: inherit; color: inherit; cursor: pointer; }
+}

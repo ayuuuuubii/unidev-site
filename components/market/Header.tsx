@@ -63,7 +63,7 @@ function HeaderView({ categories, path }: { categories: Cat[]; path: string | nu
 
         <nav className="mk-nav" aria-label="Primary">
           <Link href="/#prompt">Studio</Link>
-          <Link href="/#gallery">App designs</Link>
+          <Link href="/designs">App designs</Link>
           <Link href="/#pricing">Pricing</Link>
           <Link href="/claude" aria-current={current("/claude")} className="mk-nav-claude"><ClaudeIcon /> Use with Claude</Link>
         </nav>

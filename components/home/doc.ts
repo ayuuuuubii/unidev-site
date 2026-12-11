@@ -35,7 +35,7 @@ export const TYPES: Record<SectionType, TypeDef> = {
     ],
     defaults: {
       logo: "/home/logo.png", brand: "uniDev Studio",
-      l1: "Design", l1Href: "/#gallery", mcp: "MCP Claude", mcpHref: "/claude",
+      l1: "Design", l1Href: "/designs", mcp: "MCP Claude", mcpHref: "/claude",
       l4: "Pricing", l4Href: "#pricing",
       signIn: "Sign in", signInHref: "/login", cta: "Get started", ctaHref: "/register",
     },
@@ -63,7 +63,7 @@ export const TYPES: Record<SectionType, TypeDef> = {
     fields: [f("bg", "Background", "image"), f("eyebrow", "Eyebrow"), f("title", "Title", "long"), f("sub", "Subtitle", "long"), f("btn1", "Button 1"), f("btn1Href", "Button 1 address", "link"), f("btn2", "Button 2"), f("btn2Href", "Button 2 address", "link")],
     defaults: {
       bg: "", eyebrow: "Made with uniDev Studio", title: "Six apps,\nready to be yours", sub: "Pick a design. We put it in your brand, for iPhone and Android.",
-      btn1: "See all designs", btn1Href: "/templates", btn2: "Get started", btn2Href: "/register",
+      btn1: "See all designs", btn1Href: "/designs", btn2: "Get started", btn2Href: "/register",
     },
   },
   features: {
