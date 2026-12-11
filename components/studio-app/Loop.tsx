@@ -60,7 +60,11 @@ export function useLoopState(s: Signals): LoopState {
 
   // Falls asleep when nothing happens for a while; any input or activity wakes it.
   useEffect(() => {
-    if (s.running || s.busy) return;
+    if (s.running || s.busy) {
+      // Wake up for the work, so LOOP is not asleep again the moment it ends.
+      const w = window.setTimeout(() => setAsleep(false), 0);
+      return () => window.clearTimeout(w);
+    }
     let t = window.setTimeout(() => setAsleep(true), SLEEP_AFTER);
     const wake = () => {
       setAsleep(false);
