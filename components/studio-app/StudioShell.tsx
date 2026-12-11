@@ -11,6 +11,7 @@ import { SharePanel } from "./SharePanel";
 import { CreditsPanel } from "./CreditsPanel";
 import { useAttachment } from "./useAttachment";
 import type { Attachment } from "./launch";
+import { Loop, LoopPreload, useLoopState } from "./Loop";
 import "./studio-app.css";
 
 /**
@@ -76,6 +77,17 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
   const [draft, setDraft] = useState("");
   const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null);
   const gen = useGeneration(initial);
+  const lastChat = gen.chat[gen.chat.length - 1];
+  const loop = useLoopState({
+    signedIn: gen.me ? gen.me.signedIn : null,
+    running: gen.state === "running",
+    busy: gen.busy,
+    screens: gen.screens.length,
+    error: gen.state === "error",
+    done: gen.state === "done",
+    chatLength: gen.chat.length,
+    lastChatError: Boolean(lastChat?.role === "uni" && lastChat.error),
+  });
   const saved = Boolean(gen.projectId);
   const [att] = useAttachment();
   const own = initial ? null : att;
@@ -279,6 +291,8 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
       <div className="flex min-h-0 flex-1 flex-col-reverse md:flex-row">
         {/* Chat */}
         <aside aria-label="Chat" className="st-in flex h-[44%] min-h-0 shrink-0 flex-col border-t border-[#dcebe3] bg-white/90 md:h-auto md:w-[360px] md:border-r md:border-t-0">
+          <Loop state={loop} className="border-b border-[#e3efe8] px-4 py-1.5" />
+          <LoopPreload />
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
             <div className="ml-auto flex max-w-[88%] flex-col items-end gap-2">
               <p className="rounded-[18px] rounded-br-[6px] bg-[#0F2A22] px-4 py-2.5 text-[14.5px] leading-[21px] text-white">{prompt}</p>
