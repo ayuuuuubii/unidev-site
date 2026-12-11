@@ -18,9 +18,13 @@ export default async function LibraryHome() {
     <>
       <LibHead
         crumbs={[{ label: "Library" }]}
-        title="Design & dev library"
-        lead={<>{n(o.totals.resources)} open-source components and blocks, {n(o.totals.icons)} icons, {n(o.totals.fonts)} fonts and {n(o.totals.colors)} named colors. Every item keeps its source and license.</>}
+        title="Take inspiration, or pick a style"
+        lead={<>Browse {n(o.totals.resources)} open-source components and blocks, {n(o.totals.icons)} icons, {n(o.totals.fonts)} fonts and {n(o.totals.colors)} colors. Found a style you like? Ask for it in the Studio chat and it goes into your app design. Or let our AI agent pick what fits your app&rsquo;s style.</>}
       >
+        <div className="lib-hero-ctas">
+          <Link className="mk-btn mk-btn-ink" href="/#prompt">Let the AI pick for my app <ArrowRight aria-hidden="true" className="lib-i" /></Link>
+          <Link className="mk-btn mk-btn-line" href="/designs">See our app designs</Link>
+        </div>
         <form className="lib-hero-search" action="/library/search" method="get" role="search">
           <label className="mk-sr" htmlFor="lib-q">Search the library</label>
           <input id="lib-q" type="search" name="q" placeholder="Try “loader”, “pricing”, “toggle”…" maxLength={100} />

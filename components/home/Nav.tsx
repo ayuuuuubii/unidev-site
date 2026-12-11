@@ -16,6 +16,10 @@ export function Nav({ s }: { s: Section }) {
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-2 md:flex">
           <T s={s} f="l1" as={Link} href={safeHref(p.l1Href)} className={pill} />
+          <Link href="/library" className={`flex items-center gap-1.5 ${pill}`}>
+            Library
+            <span className="rounded-full bg-[#FF7A1A] px-1.5 py-[3px] text-[10px] font-extrabold uppercase leading-none tracking-[0.04em] text-[#2B1400]">New</span>
+          </Link>
           <Link
             href={safeHref(p.mcpHref)}
             className={`flex items-center gap-1.5 font-bold ${pill}`}

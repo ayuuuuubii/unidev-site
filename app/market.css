@@ -818,3 +818,7 @@ span.mk-phone, span.mk-phone-screen { display: block; }
 }
 .mk-gallery-main.is-web .mk-tilt-card img { position: static; inset: auto; width: 100%; height: auto; border-radius: 0; box-shadow: none; display: block; }
 @media (prefers-reduced-motion: reduce) { .mk-tilt-card { transition: none; } }
+
+/* "New" badge on the Library link (header and phone menu). */
+.mk-nav-new { display: inline-flex; align-items: center; gap: 6px; }
+.mk-new { display: inline-block; border-radius: 999px; background: #FF7A1A; color: #2B1400; font-size: 10px; font-weight: 800; line-height: 1; letter-spacing: .04em; padding: 3px 6px; text-transform: uppercase; }

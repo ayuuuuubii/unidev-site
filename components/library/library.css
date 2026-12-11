@@ -192,3 +192,4 @@
 .lib-coll p { margin: 0; font-size: 13.5px; color: var(--mk-ink-2); }
 .lib-coll small { color: var(--mk-ink-3); font-size: 12.5px; }
 .lib-coll.is-curated { background: var(--mk-soft); border-color: transparent; }
+.lib-hero-ctas { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
