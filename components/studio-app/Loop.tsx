@@ -115,3 +115,20 @@ export function LoopPreload() {
   }, []);
   return null;
 }
+
+/** LOOP in the home prompt box: waves hello, listens ("Hmm…") while the visitor types, waits otherwise. */
+export function PromptLoop({ typing }: { typing: boolean }) {
+  const [hello, setHello] = useState(true);
+  useEffect(() => {
+    const t = window.setTimeout(() => setHello(false), 4200);
+    return () => window.clearTimeout(t);
+  }, []);
+  const state: LoopState = typing ? "thinking" : hello ? "hello" : "cool";
+  return (
+    <picture className="pointer-events-none -my-2 block size-[46px] shrink-0" title="LOOP">
+      <source media="(prefers-reduced-motion: reduce)" srcSet={`/studio/loop/loop-${state}-still.webp`} />
+      {/* eslint-disable-next-line @next/next/no-img-element -- animated WebP; the optimiser would flatten it */}
+      <img src={`/studio/loop/loop-${state}.webp`} alt="" width={46} height={46} className="size-[46px] object-contain" />
+    </picture>
+  );
+}

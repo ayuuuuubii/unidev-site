@@ -43,11 +43,11 @@ export const TYPES: Record<SectionType, TypeDef> = {
   },
   hero: {
     label: "Hero",
-    fields: [f("bg", "Background", "image"), f("gradient", "Gradient image", "image"), f("title", "Title", "long"), f("sub", "Subtitle", "long"), f("placeholder", "Prompt placeholder"), f("mode", "Prompt mode")],
+    fields: [f("bg", "Background", "image"), f("gradient", "Gradient image", "image"), f("title", "Title", "long"), f("sub", "Subtitle", "long"), f("placeholder", "Prompt placeholder")],
     defaults: {
       bg: "", gradient: "",
       title: "Build something with uniDev Studio", sub: "Bring a new product, an internal tool or a whole business to life.",
-      placeholder: "Ask uniDev Studio to build a blog…", mode: "Build",
+      placeholder: "Ask uniDev Studio to build a blog…",
     },
   },
   layers: {

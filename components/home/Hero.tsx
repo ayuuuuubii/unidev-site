@@ -7,6 +7,7 @@ import { useReference } from "../studio-app/useReference";
 import { AttachChip, AttachMenu } from "../studio-app/AttachMenu";
 import { useAttachment } from "../studio-app/useAttachment";
 import { Selection } from "./Selection";
+import { PromptLoop } from "../studio-app/Loop";
 import type { Section } from "./doc";
 import { ek, Img, T } from "./edit";
 
@@ -63,11 +64,8 @@ export function Hero({ s }: { s: Section }) {
                 placeholder={s.props.placeholder}
                 className="min-w-0 flex-1 bg-transparent text-[15px] leading-[21px] text-[#1a1a1a] outline-none placeholder:text-[#626262]"
               />
-              <div className="flex shrink-0 items-center gap-[22px]">
-                <span className="hidden items-center gap-1.5 text-[13px] leading-[18px] text-[#626262] sm:flex">
-                  <T s={s} f="mode" />
-                  <img src="/home/chevron.svg" alt="" width={12} height={12} />
-                </span>
+              <div className="flex shrink-0 items-center gap-2">
+                <PromptLoop typing={value.trim().length > 0} />
                 <button type="submit" aria-label="Send" className="flex size-[34px] items-center justify-center rounded-full bg-[#FF7A1A] transition-colors hover:bg-[#FF8F3D]">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2B1400" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
                 </button>
