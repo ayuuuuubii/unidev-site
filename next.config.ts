@@ -36,6 +36,14 @@ const nextConfig: NextConfig = {
       { source: "/demos/:name([^./]+)", destination: "/demos/:name/index.html", permanent: false },
     ];
   },
+  // Mobile library effect demos (static Expo web export in public/motion-lab). The app's router reads the address
+  // bar, so it must stay /motion-lab/<effect>, not /motion-lab/<effect>.html.
+  async rewrites() {
+    return [
+      { source: "/motion-lab", destination: "/motion-lab/index.html" },
+      { source: "/motion-lab/:effect([a-z0-9-]+)", destination: "/motion-lab/:effect.html" },
+    ];
+  },
 };
 
 export default nextConfig;
