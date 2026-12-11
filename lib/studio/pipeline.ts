@@ -49,7 +49,7 @@ export type Plan = z.infer<typeof PlanSchema>;
 const AuditSchema = z.object({ pass: z.boolean(), issues: z.array(z.string()) });
 
 export type Screen = { id: string; title: string; html: string; repairs: number; issues: string[] };
-export type Reference = { name: string; kind: string; image?: { data: string; mediaType: "image/webp" | "image/png" | "image/jpeg" } };
+export type Reference = { name: string; kind: string; own?: boolean; image?: { data: string; mediaType: "image/webp" | "image/png" | "image/jpeg" } };
 export type Usage = { input: number; output: number };
 export type Event =
   | { type: "step"; text: string }
@@ -83,7 +83,7 @@ function chunker(id: string, emit: (e: Event) => void): OnText {
 export const DESIGNER = `You are the uniDev Mobile App Designer. You design original, usable mobile apps for iOS and Android.
 
 Rules:
-- Original: the design must look made for this client. A reference app, when given, is inspiration for quality and feel only: never reuse its palette, layout or content.
+- Original: the design must look made for this client. A reference app, when given, is inspiration for quality and feel only: never reuse its palette, layout or content. A design the customer attached themself is different: follow its style as the brief says.
 - Accessibility (WCAG 2.2 AA): text contrast at least 4.5:1 (3:1 for large text), touch targets at least 44px, visible labels, no information by colour alone.
 - Safe areas: nothing important under the status bar or the home indicator.
 - Honest content: real or plausible sample content specific to the subject. No lorem ipsum, no invented statistics, reviews, ratings counts or certifications.
@@ -154,7 +154,7 @@ async function makePlan(ai: Anthropic, model: string, idea: string, ref: Referen
     type: "text",
     text: [
       `The customer's idea:\n${idea}`,
-      ref ? `Reference app picked by the customer: ${ref.name} (${ref.kind}). ${ref.image ? "Its home screen is attached. " : ""}Take inspiration from its quality and polish only; make the new app clearly different in palette and layout.` : "No reference app.",
+      ref?.own ? "The customer attached a design they like (attached image: " + ref.kind + "). Follow its visual style where it fits the idea: mood, palette family, typography feel, density and shapes. Build the customer's own app: never copy its text, logos, photos or brand name." : ref ? `Reference app picked by the customer: ${ref.name} (${ref.kind}). ${ref.image ? "Its home screen is attached. " : ""}Take inspiration from its quality and polish only; make the new app clearly different in palette and layout.` : "No reference app.",
       ...(dir ? [directionPrompt(dir)] : []),
       "Plan the app: brief summary and assumptions, a direction (consider 2 or 3 in your head, give the chosen one and why), tokens, one signature element, 3 to 5 tabs, exactly 6 screens (a first-launch or welcome screen, the home screen with the main job, a list or browse screen, a detail screen, a form, booking or checkout screen, and a profile or settings screen, adapted to this app), and platform notes.",
     ].join("\n\n"),

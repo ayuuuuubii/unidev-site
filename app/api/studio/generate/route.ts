@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   const apiKey = req.headers.get("x-anthropic-key")?.trim() ?? "";
   if (!/^sk-ant-[\w-]{20,}$/.test(apiKey)) return json(400, { error: "Add your Anthropic API key to generate." });
 
-  const body = (await req.json().catch(() => null)) as { idea?: unknown; reference?: unknown; model?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { idea?: unknown; reference?: unknown; model?: unknown; attachment?: unknown } | null;
   const idea = typeof body?.idea === "string" ? body.idea.trim() : "";
   if (idea.length < 3 || idea.length > 4000) return json(400, { error: "Describe your app in 3 to 4000 characters." });
   const refApp = typeof body?.reference === "string" ? refById(body.reference) : null;
@@ -35,8 +35,20 @@ export async function POST(req: Request) {
   if (left === null) return json(500, { error: "Could not check your free generations. Try again." });
   if (left <= 0) return json(402, { error: "You have used your free generations. Plans are coming soon; editing stays free." });
 
-  let reference: Reference | null = null;
-  if (refApp) {
+  // The customer's own reference: a JPEG made in their browser (max 1280px), checked here before it reaches the AI.
+  const att = body?.attachment as { data?: unknown; mediaType?: unknown; kind?: unknown } | null | undefined;
+  let own: Reference | null = null;
+  if (att) {
+    const data = typeof att.data === "string" ? att.data : "";
+    const okType = att.mediaType === "image/jpeg";
+    if (!okType || data.length < 100 || data.length > 2_800_000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data) || !data.startsWith("/9j/")) {
+      return json(400, { error: "That reference image could not be used. Try another one." });
+    }
+    own = { name: "the customer's own design", kind: att.kind === "video" ? "a frame from a video they shared" : "an image they shared", own: true, image: { data, mediaType: "image/jpeg" } };
+  }
+
+  let reference: Reference | null = own;
+  if (!own && refApp) {
     reference = { name: refApp.name, kind: refApp.kind };
     const img = await fetch(new URL(`/previews/${refApp.slug}/cover.webp`, req.url)).catch(() => null);
     if (img?.ok) reference.image = { data: Buffer.from(await img.arrayBuffer()).toString("base64"), mediaType: "image/webp" };

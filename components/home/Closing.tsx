@@ -8,6 +8,8 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { launchStudio } from "../studio-app/launch";
 import { RefChip } from "../studio-app/RefChip";
+import { AttachChip, AttachMenu } from "../studio-app/AttachMenu";
+import { useAttachment } from "../studio-app/useAttachment";
 import { useReference } from "../studio-app/useReference";
 import type { Section } from "./doc";
 import { ek, Img, T } from "./edit";
@@ -32,6 +34,7 @@ export function Closing({ s }: { s: Section }) {
   const root = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const [ref, clearRef] = useReference();
+  const [att, clearAtt] = useAttachment();
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!value.trim()) return input.current?.focus();
@@ -79,7 +82,8 @@ export function Closing({ s }: { s: Section }) {
           <div className="cl-copy relative flex flex-col items-start gap-5 px-7 pb-4 pt-12 sm:px-12 lg:py-16">
             <T s={s} f="title" as="h2" id={`${s.id}-title`} className="text-[clamp(32px,3.4vw,48px)] font-bold leading-[1.08] tracking-[-0.045em] text-white" />
             <T s={s} f="sub" as="p" className="max-w-[440px] text-[17px] leading-[26px] text-white/80" />
-            <form ref={form} onSubmit={submit} className="mt-2 flex w-full max-w-[480px] items-center gap-3 rounded-full bg-white py-2 pl-5 pr-2 shadow-[0_20px_40px_-20px_rgba(0,0,0,.5)]">
+            <form ref={form} onSubmit={submit} className="mt-2 flex w-full max-w-[480px] items-center gap-3 rounded-full bg-white py-2 pl-2 pr-2 shadow-[0_20px_40px_-20px_rgba(0,0,0,.5)]">
+              <AttachMenu up />
               <label htmlFor={`${s.id}-prompt`} className="sr-only">
                 Describe the app you want
               </label>
@@ -96,6 +100,7 @@ export function Closing({ s }: { s: Section }) {
               </button>
             </form>
             {ref && <RefChip app={ref} onClear={clearRef} dark />}
+            {att && <AttachChip a={att} onClear={clearAtt} dark />}
             <T s={s} f="note" as="p" className="text-[13px] text-white/65" />
           </div>
           <div aria-hidden="true" className="relative h-[340px] sm:h-[400px] lg:h-auto lg:min-h-[440px]">

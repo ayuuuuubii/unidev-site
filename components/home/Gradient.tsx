@@ -1,6 +1,7 @@
 "use client";
 
 import { ShaderFill } from "@figma/expressive-components";
+import { useEffect, useState } from "react";
 import {
   manifest,
   render,
@@ -23,6 +24,44 @@ export type GradientParams = {
 /** The Figma "Animated ShaderGradient" fill (WebGPU). Browsers without WebGPU show the CSS background under it. */
 export function Gradient({ params, className = "" }: { params: GradientParams; className?: string }) {
   return <ShaderFill className={`absolute inset-0 ${className}`} shader={{ setup, render, params, manifest }} />;
+}
+
+/**
+ * The same shader, started only once the page has loaded and the hero entrance has played, when the browser is
+ * idle: compiling it blocks the main thread for a moment (about 0.7 s on a laptop), which made the entrance stutter.
+ * It then fades in over the CSS gradient under it, so the switch is invisible.
+ */
+export function DeferredGradient({ params, className = "" }: { params: GradientParams; className?: string }) {
+  const [on, setOn] = useState(false);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    let idle = 0;
+    let timer = 0;
+    const start = () => {
+      timer = window.setTimeout(() => {
+        const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1));
+        idle = ric(() => setOn(true), { timeout: 2000 }) as unknown as number;
+      }, 2000);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      window.removeEventListener("load", start);
+      clearTimeout(timer);
+      window.cancelIdleCallback?.(idle);
+    };
+  }, []);
+  useEffect(() => {
+    if (!on) return;
+    const r = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+    return () => cancelAnimationFrame(r);
+  }, [on]);
+  if (!on) return null;
+  return (
+    <div className="absolute inset-0 transition-opacity duration-[1400ms] ease-out" style={{ opacity: shown ? 1 : 0 }}>
+      <Gradient params={params} className={className} />
+    </div>
+  );
 }
 
 /** Nav bar gradient (node 30:7). */

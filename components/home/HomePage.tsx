@@ -10,7 +10,7 @@ import { Mobile } from "./Mobile";
 import { Pricing } from "./Pricing";
 import { Faq } from "./Faq";
 import { Closing } from "./Closing";
-import { Gradient, PAGE_GRADIENT } from "./Gradient";
+import { DeferredGradient, PAGE_GRADIENT } from "./Gradient";
 import { compileStyles, withDefaults, type HomeDoc, type Section, type SectionType } from "./doc";
 import "./home.css";
 import { StudioPortal } from "../studio-app/StudioPortal";
@@ -38,7 +38,7 @@ export function HomePage({ doc, editing = false }: { doc: HomeDoc; editing?: boo
           (over 10,000 px) its canvas was scaled up and showed vertical streaks. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-20" style={{ backgroundImage: PAGE_BG }} />
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <Gradient params={PAGE_GRADIENT} className="opacity-[0.22]" />
+        <DeferredGradient params={PAGE_GRADIENT} className="opacity-[0.22]" />
       </div>
       {css && <style>{css}</style>}
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { Attachment } from "./launch";
 
 /**
  * The studio's side of the AI (generation-plan.md, steps C and D): who the customer is, their AI key (kept in this
@@ -105,7 +106,7 @@ export function useGeneration(initial?: Initial) {
     try { localStorage.setItem(MODEL, m); } catch {}
   }, []);
 
-  const generate = useCallback(async (idea: string, reference: string | null) => {
+  const generate = useCallback(async (idea: string, reference: string | null, attachment: Attachment | null = null) => {
     abort.current?.abort();
     const ctrl = new AbortController();
     abort.current = ctrl;
@@ -119,7 +120,7 @@ export function useGeneration(initial?: Initial) {
       const res = await fetch("/api/studio/generate", {
         method: "POST",
         headers: { "content-type": "application/json", "x-anthropic-key": apiKey.trim() },
-        body: JSON.stringify({ idea, reference, model }),
+        body: JSON.stringify({ idea, reference, model, attachment: attachment ? { data: attachment.data, mediaType: attachment.mediaType, kind: attachment.kind } : null }),
         signal: ctrl.signal,
       });
       if (!res.ok || !res.body) {

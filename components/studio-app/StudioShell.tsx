@@ -9,6 +9,8 @@ import { STUDIO_MODELS } from "@/lib/studio/limits";
 import { withOs, withScript } from "./frame-html";
 import { SharePanel } from "./SharePanel";
 import { CreditsPanel } from "./CreditsPanel";
+import { useAttachment } from "./useAttachment";
+import type { Attachment } from "./launch";
 import "./studio-app.css";
 
 /**
@@ -38,8 +40,9 @@ const INNER_H = SCREEN_H - 14;
 const NL = String.fromCharCode(10);
 const DOC_SCALE = INNER_H / 844;
 
-function frames(ref: RefApp | null, app: GenScreen[]): Frame[] {
+function frames(ref: RefApp | null, app: GenScreen[], own: Attachment | null = null): Frame[] {
   const out: Frame[] = [];
+  if (own) out.push({ id: "ref-own", label: own.kind === "video" ? "Your reference · video frame" : "Your reference", group: "ref", src: `data:${own.mediaType};base64,${own.data}` });
   if (ref) {
     ["cover", "1", "2", "3"].forEach((n, i) =>
       out.push({ id: `ref-${n}`, label: `${ref.name} · ${["Home", "Screen 2", "Screen 3", "Screen 4"][i]}`, group: "ref", src: `/previews/${ref.slug}/${n}.webp` }),
@@ -74,7 +77,9 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
   const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null);
   const gen = useGeneration(initial);
   const saved = Boolean(gen.projectId);
-  const placed = layout(frames(refApp, gen.screens));
+  const [att] = useAttachment();
+  const own = initial ? null : att;
+  const placed = layout(frames(refApp, gen.screens, own));
   const width = (placed.at(-1)?.x ?? 0) + SCREEN_W;
 
   // Fit every screen in the board.
@@ -278,11 +283,12 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
             <div className="ml-auto flex max-w-[88%] flex-col items-end gap-2">
               <p className="rounded-[18px] rounded-br-[6px] bg-[#0F2A22] px-4 py-2.5 text-[14.5px] leading-[21px] text-white">{prompt}</p>
               {refApp && <span className="rounded-full bg-[#e3f4ec] px-3 py-1 text-[12.5px] font-semibold text-[#0e7c61]">Reference: {refApp.name}</span>}
+              {own && <span className="rounded-full bg-[#e3f4ec] px-3 py-1 text-[12.5px] font-semibold text-[#0e7c61]">Reference: your {own.kind === "video" ? "video" : "image"}</span>}
             </div>
             {notes.map((n, i) => (
               <p key={i} className="ml-auto max-w-[88%] rounded-[18px] rounded-br-[6px] bg-[#0F2A22] px-4 py-2.5 text-[14.5px] leading-[21px] text-white">{n}</p>
             ))}
-            <UniMessage gen={gen} refApp={refApp} onGenerate={() => gen.generate([prompt, ...notes].join(NL), refApp?.id ?? null)} />
+            <UniMessage gen={gen} refApp={refApp} onGenerate={() => gen.generate([prompt, ...notes].join(NL), refApp?.id ?? null, own)} />
             {gen.chat.map((m, i) =>
               m.role === "user" ? (
                 <p key={i} className="ml-auto max-w-[88%] rounded-[18px] rounded-br-[6px] bg-[#0F2A22] px-4 py-2.5 text-[14.5px] leading-[21px] text-white">{m.text}</p>
@@ -362,7 +368,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
                   >
                     <span className={`relative block size-full overflow-hidden bg-white transition-[border-radius] duration-500 ${android ? "rounded-[24px]" : "rounded-[33px]"}`}>
                       {f.src ? (
-                        <Image src={f.src} alt="" fill sizes="240px" className="object-cover" />
+                        <Image src={f.src} alt="" fill sizes="240px" unoptimized={f.src.startsWith("data:")} className={f.id === "ref-own" ? "object-contain bg-white" : "object-cover"} />
                       ) : f.draft ? (
                         // Live: the HTML as the AI writes it, no scripts at all.
                         <iframe

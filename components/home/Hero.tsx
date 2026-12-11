@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import { launchStudio } from "../studio-app/launch";
 import { RefChip } from "../studio-app/RefChip";
 import { useReference } from "../studio-app/useReference";
+import { AttachChip, AttachMenu } from "../studio-app/AttachMenu";
+import { useAttachment } from "../studio-app/useAttachment";
 import { Selection } from "./Selection";
 import type { Section } from "./doc";
 import { ek, Img, T } from "./edit";
@@ -18,6 +20,7 @@ export function Hero({ s }: { s: Section }) {
   const input = useRef<HTMLInputElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const [ref, clearRef] = useReference();
+  const [att, clearAtt] = useAttachment();
 
   // Sending opens the studio from this box (StudioPortal plays the transition).
   const submit = (e: React.FormEvent) => {
@@ -46,14 +49,9 @@ export function Hero({ s }: { s: Section }) {
         <div className="h-rise relative w-full max-w-[598px]" style={{ animationDelay: "0.5s" }}>
           <Selection label="Prompt box" size="598 × 57" delay={1.3}>
             <form ref={form} onSubmit={submit} className="flex w-full flex-wrap items-center gap-3 rounded-[27px] border border-[#e7e7e7] bg-white px-4 py-3">
-              <button
-                type="button"
-                aria-label="Attach a reference"
-                className="flex size-[31px] shrink-0 items-center justify-center rounded-full border border-[#e2e2e2] bg-[#fafafa] hover:bg-white"
-              >
-                <img src="/home/add.svg" alt="" width={15} height={15} />
-              </button>
+              <AttachMenu />
               {ref && <RefChip app={ref} onClear={clearRef} />}
+              {att && <AttachChip a={att} onClear={clearAtt} />}
               <label htmlFor={`${s.id}-prompt`} className="sr-only">
                 Describe what to build
               </label>

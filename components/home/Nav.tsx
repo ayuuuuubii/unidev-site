@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { safeHref, type Section } from "./doc";
 import { ek, Img, T } from "./edit";
+import { AuthSwitch } from "./AuthSwitch";
 
 /** Navigation (Figma 30:7): a floating glass pill that stays on top while scrolling; every link is its own outlined pill. */
 export function Nav({ s }: { s: Section }) {
@@ -28,22 +29,20 @@ export function Nav({ s }: { s: Section }) {
           <T s={s} f="l3" as={Link} href={safeHref(p.l3Href)} className={pill} />
           <T s={s} f="l4" as={Link} href={safeHref(p.l4Href)} className={pill} />
         </nav>
-        <div className="flex items-center gap-2">
-          <T
-            s={s}
-            f="signIn"
-            as={Link}
-            href={safeHref(p.signInHref)}
-            className={`hidden sm:block ${pill}`}
-          />
-          <T
-            s={s}
-            f="cta"
-            as={Link}
-            href={safeHref(p.ctaHref)}
-            className="rounded-full border border-[#FF7A1A] bg-[#FF7A1A] px-[17px] py-[7px] text-[13px] font-bold leading-[18px] text-[#2B1400] transition-colors hover:bg-[#FF8F3D]"
-          />
-        </div>
+        <AuthSwitch
+          signedOut={
+            <>
+              <T s={s} f="signIn" as={Link} href={safeHref(p.signInHref)} className={`hidden sm:block ${pill}`} />
+              <T s={s} f="cta" as={Link} href={safeHref(p.ctaHref)} className="rounded-full border border-[#FF7A1A] bg-[#FF7A1A] px-[17px] py-[7px] text-[13px] font-bold leading-[18px] text-[#2B1400] transition-colors hover:bg-[#FF8F3D]" />
+            </>
+          }
+          signedIn={
+            <>
+              <Link href="/account" className={`hidden sm:block ${pill}`}>My account</Link>
+              <Link href="/studio/new" className="rounded-full border border-[#FF7A1A] bg-[#FF7A1A] px-[17px] py-[7px] text-[13px] font-bold leading-[18px] text-[#2B1400] transition-colors hover:bg-[#FF8F3D]">Open Studio</Link>
+            </>
+          }
+        />
       </div>
     </header>
   );

@@ -37,11 +37,13 @@ body:has(.home)::after {
 @keyframes h-rise {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translate3d(0, 16px, 0);
   }
 }
+/* A long, soft deceleration (ease-out-expo) on the compositor only (opacity and transform). */
 .h-rise {
-  animation: h-rise 0.75s cubic-bezier(0, 0, 0.58, 1) both;
+  animation: h-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
 }
 
 /* Gallery cards float up and down by 8px (30:60 ... 30:222). */

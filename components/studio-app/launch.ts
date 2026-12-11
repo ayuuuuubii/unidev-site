@@ -35,6 +35,7 @@ export function readPrompt() {
 
 /** Pick (or clear) the reference app; every prompt box on the page hears it. */
 export function setReference(ref: RefApp | null) {
+  if (ref) setAttachment(null);
   try {
     if (ref) sessionStorage.setItem(REF_KEY, ref.id);
     else sessionStorage.removeItem(REF_KEY);
@@ -51,4 +52,66 @@ export function launchStudio(prompt: string, ref: RefApp | null, fromEl: HTMLEle
     from = { x: b.left, y: b.top, w: b.width, h: b.height, r: parseFloat(getComputedStyle(fromEl).borderTopLeftRadius) || 24 };
   }
   window.dispatchEvent(new CustomEvent<LaunchDetail>(LAUNCH_EVENT, { detail: { prompt, ref, from } }));
+}
+
+/*
+ * The customer's own reference (a screenshot of a design they like, or a frame taken from a video). It is resized
+ * in the browser to a JPEG of at most 1280px, kept in this tab like the prompt, and sent to the AI as an image.
+ * One reference at a time: picking one of our designs clears it, and attaching one clears our design.
+ */
+export type Attachment = { name: string; kind: "image" | "video"; data: string; mediaType: "image/jpeg" };
+const ATTACH_KEY = "studio-attachment";
+export const ATTACH_EVENT = "unidev:attachment";
+let attachCache: { raw: string | null; value: Attachment | null } = { raw: null, value: null };
+
+export function readAttachment(): Attachment | null {
+  try {
+    const raw = sessionStorage.getItem(ATTACH_KEY);
+    if (raw !== attachCache.raw) attachCache = { raw, value: raw ? (JSON.parse(raw) as Attachment) : null };
+    return attachCache.value;
+  } catch { return null; }
+}
+
+export function setAttachment(a: Attachment | null) {
+  if (a && readReference()) setReference(null);
+  try {
+    if (a) sessionStorage.setItem(ATTACH_KEY, JSON.stringify(a));
+    else sessionStorage.removeItem(ATTACH_KEY);
+  } catch {}
+  window.dispatchEvent(new CustomEvent(ATTACH_EVENT, { detail: a }));
+}
+
+/** Turns an image or video file into a JPEG (max 1280px side); for a video, a frame from its first seconds. */
+export async function fileToAttachment(file: File): Promise<Attachment> {
+  const video = file.type.startsWith("video/");
+  if (!video && !file.type.startsWith("image/")) throw new Error("Choose an image or a video.");
+  if (file.size > (video ? 200 : 20) * 1024 * 1024) throw new Error(video ? "Videos up to 200 MB." : "Images up to 20 MB.");
+  const url = URL.createObjectURL(file);
+  try {
+    let source: CanvasImageSource, w: number, h: number;
+    if (video) {
+      const v = document.createElement("video");
+      v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+      await new Promise<void>((ok, ko) => { v.onloadedmetadata = () => ok(); v.onerror = () => ko(new Error("This video can't be read here. Try an MP4 or a screenshot.")); });
+      v.currentTime = Math.min(1, (v.duration || 2) / 2);
+      await new Promise<void>((ok) => { v.onseeked = () => ok(); });
+      source = v; w = v.videoWidth; h = v.videoHeight;
+    } else {
+      const img = new Image();
+      img.src = url;
+      await img.decode().catch(() => { throw new Error("This image can't be read. Try a PNG or JPEG."); });
+      source = img; w = img.naturalWidth; h = img.naturalHeight;
+    }
+    if (!w || !h) throw new Error("This file has no picture to use.");
+    const k = Math.min(1, 1280 / Math.max(w, h));
+    const c = document.createElement("canvas");
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
+    const g = c.getContext("2d")!;
+    g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(source, 0, 0, c.width, c.height);
+    const data = c.toDataURL("image/jpeg", 0.85).split(",")[1]!;
+    return { name: file.name.slice(0, 80), kind: video ? "video" : "image", data, mediaType: "image/jpeg" };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
