@@ -22,7 +22,7 @@ export const DEFAULT_TEXTS: Texts = {
   heroTitle: "Describe your app.\nSee it designed.",
   heroLead: "uniDev Studio designs mobile apps for iPhone and Android from your idea, with your own AI. Two free generations, changes are free.",
   heroPrimary: "Start your app", heroPrimaryHref: "/#prompt",
-  heroSecondary: "Use with Claude", heroSecondaryHref: "/claude",
+  heroSecondary: "Use with AI agents", heroSecondaryHref: "/claude",
   footerTitle: "Your next app starts with one sentence.",
   footerNote: "uniDev Studio designs mobile apps for iPhone and Android from your idea, with your own AI. Every app is saved in your account, with its versions.",
 };

@@ -1,42 +1,42 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Download } from "lucide-react";
-import { ClaudeIcon } from "@/components/market/ClaudeIcon";
 import { FigmaIcon } from "@/components/market/FigmaIcon";
-import { ClaudeGuide } from "@/components/market/ClaudeGuide";
+import { AgentGuide } from "@/components/market/AgentGuide";
+import { AgentStack } from "@/components/market/AgentIcons";
 import { mcpUrl } from "@/lib/mcp";
 
 export const metadata: Metadata = {
-  title: "Use your designs with Claude",
-  description: "Connect your own Claude to the uniDev designs you bought and let it rebrand them, fill them with your data and build on the code.",
+  title: "Use uniDev with your AI agent",
+  description: "Connect Claude, Codex, OpenCode, Cursor, Gemini CLI or GitHub Copilot to your uniDev account and let it rebrand your app designs, fill them with your data and build on the code.",
 };
 
-/** Public tutorial: what a buyer gets (ZIP, Figma, Claude) and how to connect Claude. */
-export default function ClaudePage() {
+/** Public guide: what a subscription gives you (code, Figma, your AI agent) and how to connect an agent. */
+export default function AgentsPage() {
   return (
-    <div className="mk-wrap" style={{ paddingBlock: "clamp(36px, 6vw, 88px)", maxWidth: 860, display: "grid", gap: 20 }}>
+    <div className="mk-wrap" style={{ paddingBlock: "clamp(36px, 6vw, 88px)", maxWidth: 860, display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 20 }}>
       <header style={{ display: "grid", gap: 12 }}>
-        <h1 className="mk-h2">Use your designs with Claude</h1>
-        <p style={{ color: "var(--mk-ink-2)", fontSize: 18, maxWidth: 640 }}>
-          Every design you buy on uniDev comes three ways. Download the code, open the Figma file, or connect your own Claude
-          and let it adapt the design to your brand and your data.
+        <h1 className="mk-h2">Use uniDev with your AI agent</h1>
+        <p style={{ color: "var(--mk-ink-2)", fontSize: 18, maxWidth: 660 }}>
+          With a Pro or Max plan, every app you make in uniDev Studio comes three ways. Download the code, export it to Figma,
+          or connect the AI agent you already use and let it adapt the design to your brand and your data.
         </p>
       </header>
 
       <div className="mk-ways">
-        <div className="mk-way"><Download aria-hidden="true" /><h2>Code</h2><p>A ZIP with the full project, ready to run and edit.</p></div>
-        <div className="mk-way"><FigmaIcon aria-hidden="true" /><h2>Figma</h2><p>The design file, to duplicate into your own Figma workspace.</p></div>
-        <div className="mk-way"><ClaudeIcon /><h2>Claude</h2><p>Claude reads your designs and rebuilds them for you, in chat or in Claude Code.</p></div>
+        <div className="mk-way"><Download aria-hidden="true" /><h2>Code</h2><p>A project that runs on localhost (Next.js and Expo), ready to edit.</p></div>
+        <div className="mk-way"><FigmaIcon aria-hidden="true" /><h2>Figma</h2><p>The screens as a Figma file, to keep designing in your own workspace.</p></div>
+        <div className="mk-way"><AgentStack className="mk-way-agents" /><h2>Your AI agent</h2><p>Claude, Codex, OpenCode, Cursor, Gemini or Copilot reads your designs and builds on them.</p></div>
       </div>
 
-      <ClaudeGuide url={mcpUrl()} example="your app design" />
+      <AgentGuide url={mcpUrl()} example="your app design" />
 
       <section className="mk-box" style={{ gap: 12 }}>
-        <h2>Already bought a design?</h2>
-        <p style={{ color: "var(--mk-ink-2)" }}>Your account has the same guide, with your own designs as examples, and the ZIP and Figma buttons next to each purchase.</p>
+        <h2>Not subscribed yet?</h2>
+        <p style={{ color: "var(--mk-ink-2)" }}>Start free with two generations. Pro and Max add the code download, the Figma export and saved projects your agent can work on.</p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Link className="mk-btn mk-btn-lime" href="/account/claude">Open my Claude guide</Link>
-          <Link className="mk-btn mk-btn-line" href="/#gallery">Browse designs</Link>
+          <Link className="mk-btn mk-btn-lime" href="/#pricing">See the plans</Link>
+          <Link className="mk-btn mk-btn-line" href="/account/claude">Open my agent guide</Link>
         </div>
       </section>
     </div>

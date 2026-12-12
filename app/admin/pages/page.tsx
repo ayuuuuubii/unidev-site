@@ -11,8 +11,8 @@ const href = (slug: string, kind: string) => (slug === "home" ? "/" : kind === "
 export default async function Pages({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const [{ supabase }, sp] = await Promise.all([requireAdmin(), searchParams]);
   const { data } = await supabase.from("pages").select("slug,title,kind,published,updated_at").order("updated_at", { ascending: false });
-  const pages = data ?? [];
-  const hasHome = pages.some((p) => p.slug === "home");
+  // The home page is edited in /editor; an old builder copy of it is not shown here.
+  const pages = (data ?? []).filter((p) => p.slug !== "home");
 
   return (
     <>
@@ -21,8 +21,8 @@ export default async function Pages({ searchParams }: { searchParams: Promise<{ 
 
       <section className="ad-card">
         <h2>Home page</h2>
-        <p className="ad-muted">{hasHome ? "Your home page is made in the builder." : "The home page uses the default layout. Open it in the builder to move, remove or add sections."}</p>
-        <div className="ad-actions"><Link className="mk-btn mk-btn-ink mk-btn-sm" href="/admin/pages/home">Edit the home page</Link></div>
+        <p className="ad-muted">The home page has its own live editor: click any text, photo or section on the real page, change it, then publish.</p>
+        <div className="ad-actions"><a className="mk-btn mk-btn-ink mk-btn-sm" href="/editor">Edit the home page</a></div>
       </section>
 
       <section className="ad-card">

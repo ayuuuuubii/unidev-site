@@ -4,12 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { ClaudeIcon } from "@/components/market/ClaudeIcon";
+import { AgentStack } from "@/components/market/AgentIcons";
 import { Grid2x2, Library, Menu, Smartphone, User, X } from "lucide-react";
 
 type Cat = { slug: string; name: string; summary: string; count: number };
 
-/** Desktop: logo, Studio, App designs, Library, Pricing, Use with Claude, My Account. Phones: logo, account and a menu sheet. */
+/** Desktop: logo, Studio, App designs, Library, Pricing, Use with AI, My Account. Phones: logo, account and a menu sheet. */
 // The path is only known at request time, so the static shell renders the header without it and the
 // path-aware copy streams in (Cache Components needs usePathname inside Suspense).
 export function Header({ categories }: { categories: Cat[] }) {
@@ -66,7 +66,7 @@ function HeaderView({ categories, path }: { categories: Cat[]; path: string | nu
           <Link href="/designs">App designs</Link>
           <Link href="/library" aria-current={path?.startsWith("/library") ? "page" : undefined} className="mk-nav-new">Library <span className="mk-new">New</span></Link>
           <Link href="/#pricing">Pricing</Link>
-          <Link href="/claude" aria-current={current("/claude")} className="mk-nav-claude"><ClaudeIcon /> Use with Claude</Link>
+          <Link href="/claude" aria-current={current("/claude")} className="mk-nav-claude"><AgentStack /> Use with AI</Link>
         </nav>
 
         <div className="mk-head-actions">
@@ -96,7 +96,7 @@ function HeaderView({ categories, path }: { categories: Cat[]; path: string | nu
             <Link href="/#prompt"><Grid2x2 aria-hidden="true" />Studio</Link>
             <Link href="/designs"><Smartphone aria-hidden="true" />App designs</Link>
             <Link href="/library"><Library aria-hidden="true" />Library <span className="mk-new">New</span></Link>
-            <Link href="/claude"><ClaudeIcon />Use with Claude</Link>
+            <Link href="/claude"><AgentStack />Use with AI</Link>
             <Link href="/account"><User aria-hidden="true" />My Account</Link>
           </div>
         )}

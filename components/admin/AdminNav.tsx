@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, ExternalLink, FileStack, LayoutGrid, Library, Package, Palette, Receipt } from "lucide-react";
+import { BookOpen, ExternalLink, FileStack, House, LayoutGrid, Library, Package, Palette, Receipt } from "lucide-react";
 
 const LINKS = [
   { href: "/admin", label: "Overview", icon: LayoutGrid },
+  { href: "/editor", label: "Home page editor", icon: House },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/pages", label: "Pages & builder", icon: FileStack },
   { href: "/admin/theme", label: "Theme & texts", icon: Palette },

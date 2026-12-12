@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Data } from "@puckeditor/core";
 import { requireAdmin } from "@/lib/admin";
 import { getCategories, getProducts } from "@/lib/market";
 import { getSettings } from "@/lib/site";
-import { DEFAULT_HOME } from "@/lib/blocks";
 import { fontVars } from "@/lib/fonts";
 import { PageEditor } from "@/components/admin/PageEditor";
 import { saveOther } from "../actions";
@@ -13,14 +12,16 @@ export const metadata = { title: "Edit page" };
 
 export default async function EditPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
   const [{ slug }, sp, { supabase }] = await Promise.all([params, searchParams, requireAdmin()]);
+  // The live home page is edited in /editor; the block builder only builds the other pages.
+  if (slug === "home") redirect("/editor");
   const { data: row } = await supabase.from("pages").select("slug,title,kind,data,url,html,published").eq("slug", slug).maybeSingle();
-  if (!row && slug !== "home") notFound();
-  const page = row ?? { slug: "home", title: "Home", kind: "blocks", data: DEFAULT_HOME, url: null, html: null, published: false };
+  if (!row) notFound();
+  const page = row;
 
   if (page.kind === "blocks") {
     const [products, categories, { texts }] = await Promise.all([getProducts(), getCategories(), getSettings()]);
-    const data = (page.data && (page.data as Data).content?.length ? page.data : slug === "home" ? DEFAULT_HOME : page.data ?? { root: { props: {} }, content: [] }) as Data;
-    return <PageEditor slug={page.slug} title={page.title} data={data} meta={{ products, categories, texts }} fontClass={fontVars} liveHref={slug === "home" ? "/" : `/p/${slug}`} />;
+    const data = (page.data ?? { root: { props: {} }, content: [] }) as Data;
+    return <PageEditor slug={page.slug} title={page.title} data={data} meta={{ products, categories, texts }} fontClass={fontVars} liveHref={`/p/${slug}`} />;
   }
 
   const external = page.kind === "external";

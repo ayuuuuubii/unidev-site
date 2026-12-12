@@ -131,7 +131,7 @@ export function Closing({ s }: { s: Section }) {
             </div>
             {[
               ["Product", [["Pricing", "#pricing"], ["How it works", "#how"], ["Mobile apps", "#mobile"]]],
-              ["Studio", [["Start your app", "#prompt"], ["My projects", "/account/projects"], ["Use with Claude", "/claude"]]],
+              ["Studio", [["Start your app", "#prompt"], ["My projects", "/account/projects"], ["Use with AI agents", "/claude"]]],
               ["Resources", [["FAQ", "#faq"], ["License", "/license"], ["Support", "/account/support"]]],
               ["Legal", [["Terms", "/terms"], ["Privacy", "/privacy"], ["Refunds", "/refunds"]]],
             ].map(([title, links]) => (
