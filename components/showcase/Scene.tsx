@@ -18,10 +18,13 @@ export function Sky({ enabled = true }: { enabled?: boolean }) {
     if (device.connection?.saveData || navigator.hardwareConcurrency <= 4 || !enabled) return;
     const mq = matchMedia("(min-width: 769px) and (prefers-reduced-motion: no-preference)");
     const node = box.current!;
+    const test = document.createElement("canvas").getContext("webgl2");
+    if (!test) return;
+    test.getExtension("WEBGL_lose_context")?.loseContext();
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting && mq.matches));
     const sync = () => {
       observer.disconnect();
-      if (mq.matches && !document.hidden && document.createElement("canvas").getContext("webgl2")) observer.observe(node);
+      if (mq.matches && !document.hidden) observer.observe(node);
       else setVisible(false);
     };
     sync();

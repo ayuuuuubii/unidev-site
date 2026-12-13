@@ -58,11 +58,15 @@ html:has(.ud-dialog[open]) { overflow:hidden }
 .ud-friend img { width:100%; height:auto; image-rendering:pixelated; display:block }
 
 /* The thumbnail, cover and gallery share a miniature version of each set. */
+.ud-nav.ud-light { --nav-bg:rgba(239,240,240,.93); color:var(--ink) }
+.ud-light .ud-rail a:is(:hover,[data-open=true]),.ud .ud-light .ud-round:hover { background:#151719; color:white }
+.ud .ud-flight { background:linear-gradient(150deg,#fff1d2,#c7e1fb 60%,#80add4) }
+.ud .ud-stride { background:linear-gradient(135deg,#e1f4a1,#c2e8c1) }
 .ud .ud-bank { background:radial-gradient(ellipse at 68% 12%,#f0fcff,transparent 58%),linear-gradient(145deg,#d9ebff 20%,#85b9fa 65%,#bdb2fa) }
 .ud .ud-vela { background:linear-gradient(116deg,#28150899 5%,transparent 42%,#321d1159 50%,transparent 53%,#23180988 83%,#13090266),url(/hero/walnut-1200.webp) center/cover }
 .ud .ud-kora { background:radial-gradient(ellipse at 78% 72%,#fdc8b9,transparent 42%),linear-gradient(140deg,#dcd4ff,#b9a2ff 55%,#fabdf8) }
 .ud .ud-food { background:radial-gradient(ellipse at 60% 10%,#fff5cd,transparent 60%),linear-gradient(145deg,#ffe4d5,#ff9959) }
-.ud-flight,.ud-tracking,.ud-wash,.ud-sky { position:absolute; inset:0; pointer-events:none }
+.ud-parallax,.ud-tracking,.ud-wash,.ud-sky { position:absolute; inset:0; pointer-events:none }
 .ud-hero { position:relative; height:calc(100svh - var(--gap) * 2); min-height:560px; isolation:isolate; border-radius:var(--r); overflow:hidden; touch-action:pan-y pinch-zoom }
 .ud-sky { overflow:hidden }
 .ud-sky canvas { animation:ud-appear 1.2s both }
@@ -71,7 +75,7 @@ html:has(.ud-dialog[open]) { overflow:hidden }
 .ud-wash { background:linear-gradient(110deg,#ffffff70 8%,transparent 51%),linear-gradient(170deg,transparent 64%,#ffffff66) }
 .ud-vela .ud-wash { background:linear-gradient(90deg,#140a0180,transparent 60%) }
 .ud-pair {
-  position:absolute; width:min(44vw,82svh); aspect-ratio:1; left:63%; top:51%; translate:-50% -50%;
+  position:absolute; width:min(43vw,74svh); aspect-ratio:1; left:64%; top:48%; translate:-50% -50%;
   display:flex; align-items:center; gap:5%; perspective:1600px;
 }
 .ud-angle { width:47.5%; transform:rotateX(22deg) rotateY(-20deg) rotateZ(18deg); flex:none }
@@ -98,10 +102,11 @@ html:has(.ud-dialog[open]) { overflow:hidden }
 .ud-intro h1 { font-size:clamp(36px,3.98vw,96px); line-height:.97; letter-spacing:-.065em }
 .ud-intro h1 span { display:block }
 .ud-intro h1 > span { overflow:hidden; padding:0 .08em .12em 0; margin-bottom:-.12em }
-.ud-intro h1 > span + span { opacity:.62 }
+.ud-intro h1 > span + span { opacity:.72 }
 .ud-scroll { margin-top:30px; font-size:15px; letter-spacing:-.02em }
 .ud-scroll:hover svg { transform:translateY(4px) }
 .ud-films,.ud-caption { position:absolute; bottom:var(--pad); z-index:2 }
+.ud-caption { right:var(--pad) }
 .ud-films { left:var(--pad); display:flex; gap:8px }
 .ud .ud-tile { width:clamp(74px,6.65vw,125px); aspect-ratio:1.48; border-radius:12px; position:relative; overflow:hidden; opacity:.64; box-shadow:inset 0 0 0 1px #ffffff40; transition:opacity .25s, transform .35s }
 .ud-tile[aria-pressed=true],.ud-tile:hover { opacity:1 }
@@ -123,6 +128,8 @@ html:has(.ud-dialog[open]) { overflow:hidden }
 .ud-slice { background-position:center; background-size:contain; background-repeat:no-repeat }
 .ud-rim { position:absolute; inset:-3.6% -7%; border:solid 1px #888; border-radius:19% / 9%; background:#232326; box-shadow:inset 0 0 0 3px #111, inset 0 0 0 4px #888; z-index:-1 }
 .ud-built { isolation:isolate }
+.ud-slice:nth-child(2) { border-radius:60px 60px 0 0 }
+.ud-slice:last-child { border-radius:0 0 40px 40px }
 .ud-rim::before { content:""; position:absolute; inset:3% 6%; background:#fdf3ea; border-radius:15% / 7% }
 .ud-sheet { padding:clamp(60px,7vw,130px) var(--pad); background:white; border-radius:var(--r); margin-top:var(--gap) }
 .ud-heading,.ud-meta,.ud-footer,.ud-options > div,.ud-studio header,.ud-tools { display:flex; align-items:center; justify-content:space-between; gap:12px }
@@ -200,7 +207,7 @@ html:has(.ud-dialog[open]) { overflow:hidden }
   .ud-hero .ud-intro { top:max(82px,12svh); left:0; width:100%; transform:none; text-align:center }
   .ud-intro h1 { font-size:clamp(33px,min(9.8vw,5.3svh),54px) }
   .ud-scroll { display:none }
-  .ud-pair { width:min(76vw,max(295px,46svh)); left:50%; top:53% }
+  .ud-pair { width:min(71vw,max(222px,40svh)); left:50%; top:50% }
   .ud-angle { transform:rotateX(19deg) rotateY(-16deg) rotateZ(14deg) }
   .ud-angle:last-child { transform:rotateX(19deg) rotateY(-16deg) rotateZ(14deg) }
   .ud-films { left:50%; translate:-50%; gap:8px }
@@ -240,4 +247,3 @@ html:has(.ud-dialog[open]) { overflow:hidden }
   .ud-intro h1 > span + span { opacity:1 }
   .ud-compose { background:white }
 }
-

@@ -40,7 +40,7 @@ function ShowcaseHero() {
     onTouchEnd={e => { const dx = e.changedTouches[0].clientX - start.current; if (Math.abs(dx) > 65) move(dx < 0 ? 1 : -1); }}>
     <Sky enabled={index === 0} />
     <div className="ud-wash" />
-    <div className="ud-flight">
+    <div className="ud-parallax">
       <div className="ud-tracking">
         <div className="ud-pair" key={current.app}>
           <div className="ud-angle"><Phone slug={current.slug} priority /></div>
@@ -74,7 +74,7 @@ function Story() {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const timeline = gsap.timeline({
-        scrollTrigger: { trigger: root.current, start: "top 78%", end: "bottom 74%", scrub: .42,
+        scrollTrigger: { trigger: root.current, start: "top 78%", end: "top 14%", scrub: .42,
           onUpdate: self => setPose(poses[Math.min(3, Math.floor(self.progress * 4))]) },
       });
       timeline.addLabel("assemble")
@@ -165,18 +165,22 @@ export function Showcase({pricing, faq}: { pricing: Content; faq: Content }) {
       gsap.timeline({defaults:{ease:"power4.out",duration:.85}})
         .from(".ud-nav > *", { y: -35, autoAlpha: 0, stagger: .035 })
         .from(".ud-intro h1 span span", { yPercent: 112, stagger: .09 }, .1)
-        .from(".ud-tile, .ud-scroll", { y: 18, autoAlpha: 0, stagger: .045 }, .29);
-      gsap.to(".ud-flight", { yPercent: 17, scale: .83, ease: "none", scrollTrigger: {trigger: ".ud-hero", start: "top top", end: "bottom top", scrub: true} });
+        .from(".ud-films, .ud-scroll", { y: 18, autoAlpha: 0, stagger: .045 }, .29);
+      gsap.to(".ud-parallax", { yPercent: 17, scale: .83, ease: "none", scrollTrigger: {trigger: ".ud-hero", start: "top top", end: "bottom top", scrub: true} });
       gsap.from(".ud-grid article", { y: 65, autoAlpha: 0, stagger: .07, duration: .78, ease: "power3.out",
         scrollTrigger: {trigger: ".ud-grid", start: "top 90%", once: true} });
       gsap.from(".ud-end .ud-friend", { rotate: -12, scale: .45, ease: "back.out(1.7)",
         scrollTrigger: {trigger: ".ud-end", start: "top 82%", end: "top 40%", scrub: .35} });
     }, el);
+    const theme = ScrollTrigger.create({
+      trigger: select(".ud-sheet")[0], start: "top 42px", endTrigger: select(".ud-end")[0], end: "top 42px",
+      toggleClass: { targets: select(".ud-nav"), className: "ud-light" },
+    });
     const jump = () => {
       const target = document.getElementById(location.hash.slice(1));
       if (target && el.contains(target)) {
         const smoother = ScrollSmoother.get();
-        if (smoother) smoother.scrollTo(target, true, "top 76px");
+        if (smoother) smoother.scrollTo(target, true, target.id === "how" ? "top top" : "top 76px");
         else target.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
       }
     };
@@ -185,7 +189,7 @@ export function Showcase({pricing, faq}: { pricing: Content; faq: Content }) {
     window.addEventListener("hashchange", jump);
     const observer = new ResizeObserver(() => ScrollTrigger.refresh());
     observer.observe(select(".ud-details")[0]);
-    return () => { cancelAnimationFrame(id); observer.disconnect(); window.removeEventListener("hashchange", jump); mm.revert(); };
+    return () => { cancelAnimationFrame(id); theme.kill(); observer.disconnect(); window.removeEventListener("hashchange", jump); mm.revert(); };
   }, {scope: root});
 
   return <div ref={root} className="ud">
