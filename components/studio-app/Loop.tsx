@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 export type LoopState = "hello" | "thinking" | "eureka" | "coding" | "bug" | "sleep" | "cool" | "victory";
 
 const LINES: Record<LoopState, string> = {
-  hello: "Hi! I'm LOOP.",
+  hello: "Welcome to Studio.",
   thinking: "Hmm… planning your app.",
   eureka: "Got an idea!",
   coding: "Coding, one line at a time.",
@@ -94,11 +94,10 @@ export function Loop({ state, className = "" }: { state: LoopState; className?: 
     <div className={`flex items-center gap-2.5 ${className}`} role="status" aria-live="polite">
       <picture className="block size-[64px] shrink-0">
         <source media="(prefers-reduced-motion: reduce)" srcSet={`/studio/loop/loop-${state}-still.webp`} />
-        {/* eslint-disable-next-line @next/next/no-img-element -- animated WebP; the optimiser would flatten it */}
         <img key={state} src={`/studio/loop/loop-${state}.webp`} alt="" width={64} height={64} className="size-[64px] object-contain [image-rendering:pixelated]" />
       </picture>
       <p className="text-[13px] font-semibold leading-[18px] text-[#2C4A3F]">
-        <span className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#0e7c61]">LOOP</span>
+        <span className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#0e7c61]">Parresseux</span>
         {LINES[state]}
       </p>
     </div>
@@ -127,7 +126,6 @@ export function PromptLoop({ typing }: { typing: boolean }) {
   return (
     <picture className="pointer-events-none -my-2 block size-[46px] shrink-0" title="LOOP">
       <source media="(prefers-reduced-motion: reduce)" srcSet={`/studio/loop/loop-${state}-still.webp`} />
-      {/* eslint-disable-next-line @next/next/no-img-element -- animated WebP; the optimiser would flatten it */}
       <img src={`/studio/loop/loop-${state}.webp`} alt="" width={46} height={46} className="size-[46px] object-contain" />
     </picture>
   );

@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { HomePage } from "@/components/home/HomePage";
-import { getHomeDoc } from "@/components/home/load";
+import { StartStudio } from "@/components/showcase/StartStudio";
 
 export const metadata: Metadata = {
-  title: { absolute: "uniDev Studio: build iPhone and Android apps with AI" },
-  alternates: { canonical: "/" },
+  title: { absolute: "New project · uniDev Studio" },
+  description: "Describe an app, choose a reference, and start designing with Parresseux.",
+  alternates: { canonical: "/studio" },
 };
 
-/** /studio shows the same page as the home page. */
-export default async function StudioPage() {
-  return <HomePage doc={await getHomeDoc()} />;
+export default function StudioPage() {
+  return <StartStudio />;
 }

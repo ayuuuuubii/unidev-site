@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Html, RoundedBox, useTexture } from "@react-three/drei";
 import * as THREE from "three";
@@ -44,13 +44,19 @@ type Props = {
 
 function Scene({ progress, pointer }: Props) {
   const group = useRef<THREE.Group>(null);
-  const tex = useTexture(LAYERS.screen.src);
+  const source = useTexture(LAYERS.screen.src);
+  const tex = useMemo(() => {
+    const screen = source.clone();
+    screen.colorSpace = THREE.SRGBColorSpace;
+    screen.anisotropy = 8;
+    screen.needsUpdate = true;
+    return screen;
+  }, [source]);
+  useEffect(() => () => tex.dispose(), [tex]);
   const full = useRef<THREE.MeshBasicMaterial>(null);
 
   // One cropped copy of the screen per layer, plus its box and outline.
   const layers = useMemo(() => {
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 8;
     return LAYERS.items.map((l, i) => {
       const t = tex.clone();
       t.colorSpace = THREE.SRGBColorSpace;

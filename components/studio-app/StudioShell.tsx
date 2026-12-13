@@ -238,7 +238,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
       {/* Top bar */}
       <header className="st-in flex h-14 shrink-0 items-center gap-3 border-b border-[#dcebe3] bg-white/85 px-4 backdrop-blur">
         <Link href="/" onClick={(e) => { if (onClose) { e.preventDefault(); onClose(); } }} className="flex items-center gap-2 rounded-full pr-2 focus-visible:outline-2 focus-visible:outline-[#0e7c61]">
-          <img src="/home/logo.png" alt="" width={22} height={22} className="size-[22px] object-contain" />
+          <Image unoptimized src="/home/logo.png" alt="" width={22} height={22} className="size-[22px] object-contain" />
           <span className="whitespace-nowrap text-[15px] font-bold tracking-[-0.03em]">uniDev Studio</span>
         </Link>
         <span className="hidden text-[#9fb8ad] sm:inline">/</span>
@@ -281,7 +281,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
         )}
         <div role="group" aria-label="Platform" className={`${saved ? "" : "ml-auto "}flex rounded-full border border-[#dcebe3] bg-[#eef7f2] p-1`}>
           {(["ios", "android"] as const).map((o) => (
-            <button key={o} type="button" aria-pressed={os === o} onClick={() => setOs(o)} className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${os === o ? "bg-[#0F2A22] text-white" : "text-[#2C4A3F] hover:text-[#0F2A22]"}`}>
+            <button key={o} type="button" aria-pressed={os === o} onClick={() => setOs(o)} className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${os === o ? "bg-[#161819] text-white" : "text-[#2C4A3F] hover:text-[#0F2A22]"}`}>
               {o === "ios" ? "iPhone" : "Android"}
             </button>
           ))}
@@ -340,7 +340,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
           <form onSubmit={send} className="m-3 flex items-center gap-2 rounded-full border border-[#cfe4d9] bg-white py-1.5 pl-4 pr-1.5 focus-within:ring-2 focus-within:ring-[#0e7c61]/40">
             <label htmlFor="st-chat" className="sr-only">{saved ? "Ask for a change" : "Add details to your idea"}</label>
             <input id="st-chat" value={draft} disabled={gen.busy} onChange={(e) => setDraft(e.target.value)} placeholder={saved ? (selScreen ? `Change ${target?.element ? "this element" : selScreen.title}…` : "Ask for a change, or a new page…") : "Add details: colours, screens, mood…"} className="min-w-0 flex-1 bg-transparent text-[14px] text-[#0F2A22] outline-none placeholder:text-[#7c958a]" />
-            <button type="submit" aria-label={saved ? "Send" : "Add"} disabled={gen.busy} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#FF7A1A] hover:bg-[#FF8F3D] disabled:opacity-50">
+            <button type="submit" aria-label={saved ? "Send" : "Add"} disabled={gen.busy} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#161819] hover:bg-[#343639] disabled:opacity-50">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2B1400" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
             </button>
           </form>
@@ -441,7 +441,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
       </div>
 
       <style>{`
-.st-board{background-color:#e9f6f0;background-image:radial-gradient(rgba(14,124,97,.16) 1px,transparent 1px),radial-gradient(60% 55% at 90% 0%,rgba(255,226,204,.5),transparent 70%),radial-gradient(70% 60% at 10% 100%,rgba(93,200,160,.25),transparent 70%);background-size:22px 22px,100% 100%,100% 100%}
+.st-board{background-color:#f2f5fc;background-image:radial-gradient(#25365121 1px,transparent 1px),linear-gradient(120deg,#f3f5ff,#f0faf8);background-size:20px 20px,100% 100%}
 .st-skel>span,.st-skel>span>span{background:linear-gradient(100deg,#e7f2ec 30%,#f5faf7 50%,#e7f2ec 70%);background-size:300% 100%;animation:st-shimmer 1.6s linear infinite}
 @keyframes st-shimmer{to{background-position:-300% 0}}
 .st-open:focus-visible{outline:3px solid #FF7A1A;outline-offset:4px}
@@ -574,7 +574,7 @@ const KEY_RE = /^sk-ant-[\w-]{20,}$/;
 function Bubble({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex max-w-[92%] gap-2.5">
-      <img src="/home/logo.png" alt="" width={26} height={26} className="mt-1 size-[26px] shrink-0 object-contain" />
+      <Image unoptimized src="/home/logo.png" alt="" width={26} height={26} className="mt-1 size-[26px] shrink-0 object-contain" />
       <div aria-live="polite" className="flex min-w-0 flex-1 flex-col gap-3 rounded-[18px] rounded-tl-[6px] bg-[#eef7f2] px-4 py-3 text-[14.5px] leading-[22px] text-[#2C4A3F]">
         {children}
       </div>
