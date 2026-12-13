@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import type { LoopState } from "../studio-app/Loop";
+
 import { WEB02_GRADIENT } from "../studio/gradients";
 
 const Shader = dynamic(() => import("../studio/LilacShader"), { ssr: false });
@@ -48,12 +48,7 @@ export function Sky({ enabled = true }: { enabled?: boolean }) {
   return <div ref={box} className="ud-sky" aria-hidden="true">{enabled && visible && <Shader settings={sky} />}</div>;
 }
 
-export function Friend({ pose }: { pose: LoopState }) {
-  return <picture className="ud-friend">
-    <source media="(prefers-reduced-motion: reduce)" srcSet={`/studio/loop/loop-${pose}-still.webp`} />
-    <img width="220" height="220" src={`/studio/loop/loop-${pose}.webp`} alt="" />
-  </picture>;
-}
+export { Friend } from "./Loop3D";
 
 export function Phone({ slug, frame = "cover", priority = false }: {slug: string; frame?: string; priority?: boolean}) {
   return <div className="ud-phone" aria-hidden="true">

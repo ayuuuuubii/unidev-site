@@ -52,7 +52,9 @@ export function Enter({ app, children, className }: { app?: string; children?: R
     pending.current = window.setTimeout(() => router.push(href), 560);
     const rect = anchor.current!.getBoundingClientRect();
     const origin = (rect.left + rect.width / 2) + "px " + (rect.top + rect.height / 2) + "px";
-    gsap.timeline({ defaults: { ease: "power3.inOut" } })
+    curtain.dispatchEvent(new Event("loop-launch"));
+    gsap.timeline({ defaults: { ease: "power3.inOut" },
+      onComplete: () => { curtain.dispatchEvent(new Event("loop-land")); } })
       .fromTo(curtain, { autoAlpha: 1, clipPath: "circle(0px at " + origin + ")" },
         { clipPath: "circle(" + Math.ceil(Math.hypot(innerWidth, innerHeight)) + "px at " + origin + ")", duration: .6, overwrite: true })
       .fromTo(curtain.firstElementChild, { scale: .6, y: 25 }, { scale: 1, y: 0, duration: .44, ease: "back.out(1.3)" }, .14)
@@ -117,6 +119,6 @@ export function Navigation() {
           <a href={url} key={title}>{title} <ArrowUpRight size={17} /></a>) : <p>No matches. Try “icons” or “banking”.</p>}
       </div>
     </dialog>
-    <div id="ud-curtain" aria-hidden="true"><Friend pose="victory" /></div>
+    <div id="ud-curtain" aria-hidden="true"><Friend pose="victory" curtain /></div>
   </>;
 }

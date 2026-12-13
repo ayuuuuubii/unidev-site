@@ -54,8 +54,15 @@ html:has(.ud-dialog[open]) { overflow:hidden }
 .ud-query input { flex:1; background:transparent; min-width:0; border:0; outline:0 }
 .ud-query button { display:grid; place-items:center; height:26px; width:26px }
 #ud-curtain { position:fixed; inset:0; z-index:100; background:#ebf3ff; display:grid; place-items:center; visibility:hidden; pointer-events:none }
-.ud-friend { display:block; width:155px }
-.ud-friend img { width:100%; height:auto; image-rendering:pixelated; display:block }
+.ud-play { display:block; position:relative; border-radius:28%; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+.ud-friend { display:block; position:relative; width:clamp(150px,17vw,235px); aspect-ratio:1.13; pointer-events:none }
+.ud-friend img { width:100%; height:100%; object-fit:contain; image-rendering:pixelated; display:block }
+.ud-friend canvas { position:absolute; width:142%; max-width:none; height:auto; left:50%; top:50%; translate:-50% -50%; filter:drop-shadow(0 6px 5px #3619111a) }
+.ud-friend[data-ready] img { visibility:hidden }
+.ud-intro .ud-play { position:absolute; bottom:calc(100% + 12px); left:-.45vw }
+.ud-intro .ud-friend { width:clamp(94px,min(14vw,21svh),250px) }
+.ud-story .ud-play { margin:0 0 16px -1vw }
+#ud-curtain .ud-friend { width:min(55vw,255px) }
 
 /* The thumbnail, cover and gallery share a miniature version of each set. */
 .ud-nav.ud-light { --nav-bg:rgba(239,240,240,.93); color:var(--ink) }
@@ -121,7 +128,7 @@ html:has(.ud-dialog[open]) { overflow:hidden }
 .ud-story { gap:12vw; min-height:94svh; text-align:left }
 .ud-story > div:first-child { width:48% }
 .ud-story p { font-size:clamp(20px,2.1vw,38px); line-height:1.16; letter-spacing:-.043em; color:#b9babc; margin:22px 0 32px; max-width:23em }
-.ud-pet { margin-left:-22px; display:block; transform-origin:50% 80% }
+
 .ud-pill { border-radius:60px; padding:14px 22px; background:var(--mint); color:var(--ink); width:fit-content; white-space:nowrap; font-size:16px; letter-spacing:-.015em }
 .ud-pill:hover { background:#cfffee }
 .ud-built { position:relative; width:min(30vw,32svh); aspect-ratio:390/844; background:#fff6ee; border-radius:14% / 6.5%; display:grid; grid-template-rows:50fr 58fr 60fr 180fr 162fr 200fr 78fr; padding-bottom:1%; gap:.7% }
@@ -219,7 +226,9 @@ html:has(.ud-dialog[open]) { overflow:hidden }
   .ud-story { flex-direction:column; padding:7svh 6vw 10svh; gap:60px }
   .ud-story > div:first-child { width:100%; text-align:center }
   .ud-story p { margin:20px auto 24px }
-  .ud-pet { margin:auto }
+  .ud-story .ud-play { margin:0 auto 16px }
+  .ud-intro .ud-play { top:calc(100% + 4svh); bottom:auto; left:2vw }
+  .ud-intro .ud-friend { width:clamp(68px,22vw,126px) }
   .ud-built { width:min(57vw,260px) }
   .ud-sheet { padding-inline:var(--pad) }
   .ud-heading h2,.ud-story h2 { font-size:clamp(32px,9vw,54px) }

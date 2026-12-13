@@ -53,6 +53,7 @@ function ShowcaseHero() {
       </div>
     </div>
     <div className="ud-intro">
+      <Friend pose={poses[index]} />
       <h1><span><span>Build your app</span></span><span><span>with uniDev Studio</span></span></h1>
       <a href="#how" className="ud-scroll">How it works <ArrowDown size={16} /></a>
     </div>
@@ -72,7 +73,7 @@ function ShowcaseHero() {
 
 function Story() {
   const [pose, setPose] = useState<LoopState>("hello");
-  const [awake, setAwake] = useState(false);
+
   const root = useRef<HTMLElement>(null);
   useGSAP(() => {
     const mm = gsap.matchMedia();
@@ -91,10 +92,7 @@ function Story() {
   }, { scope: root });
   return <section className="ud-story" id="how" ref={root}>
     <div>
-      <button className="ud-pet" onPointerEnter={() => setAwake(true)} onPointerLeave={() => setAwake(false)}
-        onClick={() => setAwake(v => !v)} aria-label="Surprise Parresseux">
-        <Friend pose={awake ? "eureka" : pose} />
-      </button>
+      <Friend pose={pose} />
       <h2>Meet Parresseux.</h2>
       <p>Describe your app. Parresseux turns your idea into screens you can edit by chat, preview on iPhone and Android, and export to Figma or React Native.</p>
       <Enter className="ud-pill" />
@@ -156,11 +154,11 @@ export function Showcase({pricing, faq}: { pricing: Content; faq: Content }) {
       const node = select(".ud-tracking")[0];
       const xTo = gsap.quickTo(node, "x", {duration: .8, ease: "power3.out"});
       const yTo = gsap.quickTo(node, "y", {duration: .8, ease: "power3.out"});
-      const tilt = gsap.quickTo(select(".ud-pet")[0], "rotation", {duration: .4, ease: "power2.out"});
+
       const track = (event: PointerEvent) => {
         xTo((event.clientX / innerWidth - .5) * 46);
         yTo((event.clientY / innerHeight - .5) * 34);
-        tilt((event.clientX / innerWidth - .4) * 24);
+
       };
       window.addEventListener("pointermove", track);
       return () => { window.removeEventListener("pointermove", track); smoother.kill(); };

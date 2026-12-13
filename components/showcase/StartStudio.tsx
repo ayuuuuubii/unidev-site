@@ -24,7 +24,7 @@ export function StartStudio() {
   const [picked, clear] = useReference();
   const [attachment, remove] = useAttachment();
   const [idea, setIdea] = useState("");
-  const [hover, setHover] = useState(false);
+
   const [active, setActive] = useState(false);
   useGSAP(() => {
     const design = refById(new URLSearchParams(location.search).get("design"));
@@ -34,11 +34,7 @@ export function StartStudio() {
       gsap.timeline({defaults: {duration: .78, ease: "power3.out"}})
         .from(".ud-welcome .ud-friend", {scale: .55, rotate: -10, ease: "back.out(1.6)"})
         .from(".ud-welcome h1, .ud-compose, .ud-options", { y: 25, autoAlpha: 0, stagger: .06 }, .03);
-      const mascot = root.current!.querySelector(".ud-welcome .ud-friend");
-      const x = gsap.quickTo(mascot, "x", {duration: .6, ease: "power3.out"});
-      const follow = (e: PointerEvent) => x((e.clientX / innerWidth - .5) * 55);
-      window.addEventListener("pointermove", follow);
-      return () => window.removeEventListener("pointermove", follow);
+
     }, root);
     return () => mm.revert();
   }, {scope: root});
@@ -48,9 +44,7 @@ export function StartStudio() {
       <Sky />
       <header><Brand /><Link href="/account/projects">My projects</Link><Account /></header>
       <main className="ud-welcome">
-        <div onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}>
-          <Friend pose={hover ? "victory" : active ? "thinking" : (picked || attachment) ? "eureka" : "hello"} />
-        </div>
+        <Friend pose={active ? (idea ? "coding" : "thinking") : (picked || attachment) ? "eureka" : "hello"} />
         <h1>What are we building?</h1>
         <form className="ud-compose" onSubmit={e => {
           e.preventDefault();
