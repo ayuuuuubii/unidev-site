@@ -7,8 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { Sky, Friend } from "../showcase/Scene";
-import type { FriendPose } from "../showcase/Loop3D";
+import { Friend, type FriendPose } from "../showcase/Loop3D";
 
 gsap.registerPlugin(useGSAP);
 const Reactions = createContext<(pose:FriendPose)=>void>(()=>{});
@@ -61,26 +60,9 @@ export function AuthStage({children}:{children:ReactNode}) {
       const box=actor.getBoundingClientRect();
       const dx=from?from[0]*innerWidth-box.left-box.width/2:0;
       const dy=from?from[1]*innerHeight-box.top-box.height/2:30;
-      const intro=gsap.timeline({defaults:{ease:"power3.out"}});
-      intro.from(actor,{x:dx,y:dy,scale:from?.length ? .3 : .78,rotation:-9,duration:.85,ease:"back.out(1.45)"})
-        .from(".ua-float",{opacity:0,y:42,scale:.8,stagger:.07,duration:.85},.14)
+      gsap.timeline({defaults:{ease:"power3.out"}})
+        .from(actor,{x:dx,y:dy,scale:from ? .3 : .78,rotation:-9,duration:.85,ease:"back.out(1.45)"})
         .from(".ua-line",{y:14,opacity:0,stagger:.07,duration:.56},.23);
-      const drift=gsap.to(".ua-float img",{yPercent:-4,repeat:-1,yoyo:true,duration:3.1,stagger:.7,ease:"sine.inOut"});
-      const x=gsap.quickTo(".ua-parallax","x",{duration:.65,ease:"power3.out"});
-      const y=gsap.quickTo(".ua-parallax","y",{duration:.65,ease:"power3.out"});
-      function track(e:PointerEvent) {
-        if(e.pointerType==="touch")return;
-        x(20*(e.clientX/innerWidth-.5));
-        y(16*(e.clientY/innerHeight-.5));
-      }
-      const visibility=()=>{drift.paused(document.hidden);if(document.hidden)intro.progress(1);};
-      visibility();
-      window.addEventListener("pointermove",track);
-      document.addEventListener("visibilitychange",visibility);
-      return ()=>{
-        window.removeEventListener("pointermove",track);
-        document.removeEventListener("visibilitychange",visibility);
-      };
     },root);
     return ()=>mm.revert();
   },{scope:root});
@@ -91,18 +73,8 @@ export function AuthStage({children}:{children:ReactNode}) {
       </Link>
       <Suspense fallback={null}><Back/></Suspense>
       <aside className="ua-scene" aria-label="LOOP, your Studio companion">
-        <Sky/>
         <div className="ua-composition">
-          <div className="ua-orbit">
-            <div className="ua-parallax" aria-hidden="true">
-              {["fennec-banking-app","wayfare-flight-booking-app"].map(slug=>
-                <div className="ua-float" key={slug}>
-                  <Image unoptimized draggable={false} src={`/previews/${slug}/cover.webp`} alt="" width={390} height={844}/>
-                </div>)}
-              <i/><i/><i/>
-            </div>
-            <div className="ua-actor"><Friend pose={pose}/></div>
-          </div>
+          <div className="ua-actor"><Friend pose={pose}/></div>
           <p><span className="ua-line">Your ideas.</span><span className="ua-line">Ready to build.</span></p>
         </div>
       </aside>
