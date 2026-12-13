@@ -38,6 +38,8 @@ export function Account() {
 export function Enter({ app, children, className }: { app?: string; children?: ReactNode; className?: string }) {
   const anchor = useRef<HTMLAnchorElement>(null);
   const router = useRouter();
+  const pending = useRef<number | undefined>(undefined);
+  useEffect(() => () => clearTimeout(pending.current), []);
   const { contextSafe } = useGSAP({ scope: anchor });
   const href = app ? "/studio?design=" + app : "/studio";
   return <Link ref={anchor} href={href} className={className ?? "ud-start"} onNavigate={event => contextSafe(() => {
@@ -45,13 +47,15 @@ export function Enter({ app, children, className }: { app?: string; children?: R
     const curtain = document.getElementById("ud-curtain");
     if (!curtain || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     event.preventDefault();
+    // A throttled animation clock must never block the route change.
+    clearTimeout(pending.current);
+    pending.current = window.setTimeout(() => router.push(href), 560);
     const rect = anchor.current!.getBoundingClientRect();
     const origin = (rect.left + rect.width / 2) + "px " + (rect.top + rect.height / 2) + "px";
     gsap.timeline({ defaults: { ease: "power3.inOut" } })
       .fromTo(curtain, { autoAlpha: 1, clipPath: "circle(0px at " + origin + ")" },
         { clipPath: "circle(" + Math.ceil(Math.hypot(innerWidth, innerHeight)) + "px at " + origin + ")", duration: .6, overwrite: true })
       .fromTo(curtain.firstElementChild, { scale: .6, y: 25 }, { scale: 1, y: 0, duration: .44, ease: "back.out(1.3)" }, .14)
-      .call(() => router.push(href))
       .to(curtain, { autoAlpha: 0, duration: .24 }, "+=1.5");
   })()}>{children ?? <>Get started <ArrowUpRight size={17} /></>}</Link>;
 }
