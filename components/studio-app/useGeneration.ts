@@ -61,6 +61,7 @@ export function useGeneration(initial?: Initial) {
   const [projectId, setProjectId] = useState(initial?.projectId ?? "");
   // Versions this tab has shown, newest last: undo restores the one before the current one.
   const [trail, setTrail] = useState<number[]>(initial ? (initial.n > 1 ? [initial.n - 1, initial.n] : [initial.n]) : []);
+  const [future, setFuture] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   const [chat, setChat] = useState<ChatLine[]>([]);
   const abort = useRef<AbortController | null>(null);
@@ -143,6 +144,7 @@ export function useGeneration(initial?: Initial) {
           const id = e.projectId as string;
           setProjectId(id);
           setTrail([1]);
+          setFuture([]);
           setState("done");
           setMe((m) => (m ? { ...m, left: Math.max(0, m.left - 1) } : m));
           // The app is saved: give it its own address, so a reload or a shared tab opens it again.
@@ -198,7 +200,10 @@ export function useGeneration(initial?: Initial) {
           finished = true;
           ok = true;
           const n = e.n as number;
-          setTrail((t) => (t.at(-1) === n ? t : [...t, n]));
+          if (n !== trail.at(-1)) {
+            setTrail((t) => [...t, n]);
+            setFuture([]);
+          }
         } else if (e.type === "error") {
           finished = true;
           say(e.message as string, true);
@@ -214,11 +219,11 @@ export function useGeneration(initial?: Initial) {
       setSteps([]);
       setBusy(false);
     }
-  }, [projectId, busy, apiKey, model, screens, onChunk, onFinal, stopLive]);
+  }, [projectId, busy, apiKey, model, screens, trail, onChunk, onFinal, stopLive]);
 
   /** Undo: brings back the version before the current one, saved as a new version (nothing is lost). */
-  const undo = useCallback(async () => {
-    const target = trail.at(-2);
+  const restore = useCallback(async (redo: boolean) => {
+    const target = redo ? future.at(-1) : trail.at(-2);
     if (!projectId || busy || target === undefined) return;
     setBusy(true);
     try {
@@ -230,17 +235,18 @@ export function useGeneration(initial?: Initial) {
       }
       setScreens(j.doc.screens);
       setAppName(j.doc.plan.appName);
-      setTrail((t) => [...t.slice(0, -2), j.n]);
-      setChat((c) => [...c, { role: "uni", text: "Undone: your screens are back to how they were." }]);
+      setTrail((t) => redo ? [...t, j.n] : [...t.slice(0, -2), j.n]);
+      setFuture((f) => redo ? f.slice(0, -1) : [...f, trail[trail.length-1]]);
+      setChat((c) => [...c, { role: "uni", text: redo ? "Change reapplied." : "Change undone." }]);
     } catch {
       setChat((c) => [...c, { role: "uni", text: "Could not reach uniDev. Try again.", error: true }]);
     } finally {
       setBusy(false);
     }
-  }, [projectId, busy, trail]);
+  }, [projectId, busy, trail, future]);
 
   return {
     me, apiKey, setApiKey, model, setModel, state, steps, error, appName, screens, projectId, generate,
-    edit, undo, busy, chat, shareId: initial?.shareId ?? null, canUndo: Boolean(projectId) && trail.length > 1 && !busy,
+    edit, undo: () => restore(false), redo: () => restore(true), canRedo: future.length > 0 && !busy, busy, chat, shareId: initial?.shareId ?? null, canUndo: Boolean(projectId) && trail.length > 1 && !busy,
   };
 }

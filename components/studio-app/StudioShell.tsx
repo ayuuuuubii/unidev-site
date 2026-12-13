@@ -11,8 +11,20 @@ import { SharePanel } from "./SharePanel";
 import { CreditsPanel } from "./CreditsPanel";
 import { useAttachment } from "./useAttachment";
 import type { Attachment } from "./launch";
-import { Loop, LoopPreload, useLoopState } from "./Loop";
+import { LINES, useLoopState } from "./Loop";
+import { Friend } from "../showcase/Loop3D";
+import { Geist } from "next/font/google";
+import { useReference } from "./useReference";
+import { AttachMenu } from "./AttachMenu";
+import { CopyText, exportFlow, Sheet, SourceView, Voice } from "./WorkspaceTools";
+import { draftNames, draftSource } from "./wireframes";
+import { useBoardMotion } from "./useBoardMotion";
+import { ArrowUp, ChevronDown, ChevronLeft, ChevronRight, CodeXml, Download, Hand,
+  Maximize, Minus, MousePointer2, Play, Plus, Redo2, RotateCcw, Share2, Undo2, X, Layers2, Smartphone, Info } from "lucide-react";
 import "./studio-app.css";
+import "./workspace.css";
+
+const geist = Geist({ subsets:["latin"], display:"swap" });
 
 /**
  * The studio workspace, stage 1 of canvas-plan.md ("the mix"): a chat on the left and a board on the right with every
@@ -36,7 +48,7 @@ const SCREEN_W = 236;
 const SCREEN_H = Math.round(SCREEN_W * (2532 / 1170));
 const GAP = 56;
 const GROUP_GAP = 140;
-const APP_SCREENS = ["Welcome", "Home", "Browse", "Detail", "Checkout", "Profile"];
+const APP_SCREENS = draftNames;
 const INNER_H = SCREEN_H - 14;
 const NL = String.fromCharCode(10);
 const DOC_SCALE = INNER_H / 844;
@@ -63,15 +75,21 @@ function layout(list: Frame[]) {
   });
 }
 
-export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: string; refApp: RefApp | null; onClose?: () => void; initial?: Initial }) {
+export function StudioShell({ prompt, refApp: originalRef, onClose, initial }: { prompt: string; refApp: RefApp | null; onClose?: () => void; initial?: Initial }) {
   const board = useRef<HTMLDivElement>(null);
   const [os, setOs] = useState<OS>("ios");
   const [view, setView] = useState({ x: 0, y: 0, k: 0.6 });
   const [animate, setAnimate] = useState(false);
   const [sel, setSel] = useState<string | null>(null);
   const [pick, setPick] = useState<Pick | null>(null);
-  const [sharing, setSharing] = useState(false);
-  const [crediting, setCrediting] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const feed = useRef<HTMLDivElement>(null);
+  const [panel,setPanel]=useState<"Code"|"Preview"|"Share"|"Credits"|null>(null);
+  const [hand,setHand]=useState(false);
+  const [replay,setReplay]=useState(0);
+  const [redoNotes,setRedoNotes]=useState<string[]>([]);
+  const [activeRef,removeRef]=useReference();
+  const refApp=initial?originalRef:activeRef;
   const docs = useRef(new Map<string, HTMLIFrameElement>());
   const [notes, setNotes] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
@@ -89,34 +107,54 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
     lastChatError: Boolean(lastChat?.role === "uni" && lastChat.error),
   });
   const saved = Boolean(gen.projectId);
-  const [att] = useAttachment();
+  const [att,removeAtt] = useAttachment();
   const own = initial ? null : att;
   const placed = layout(frames(refApp, gen.screens, own));
   const width = (placed.at(-1)?.x ?? 0) + SCREEN_W;
 
+  const working=gen.busy||gen.state==="running";
+  const active=gen.screens.find(s=>s.draft||s.working) ?? (working ? gen.screens.find(s=>!s.html) : undefined);
+  const brief=[prompt,...notes].join(NL);
+  const isDraft=!saved && !working && !gen.screens.length;
+  useBoardMotion(root,active ? "app-"+active.id : "",replay,isDraft);
+  useEffect(()=>{
+    const box=feed.current;
+    if(box && (notes.length||gen.chat.length||gen.steps.length)) box.scrollTop=box.scrollHeight;
+  },[notes.length,gen.chat.length,gen.steps.length]);
+  function changeNotes(list:string[]) {
+    setNotes(list);
+    try {sessionStorage.setItem("studio-prompt",[prompt,...list].join(NL));} catch {}
+  }
+  function historyStep(redo:boolean) {
+    if(saved){clearSelection();void (redo ? gen.redo() : gen.undo());return;}
+    const last=(redo?redoNotes:notes).at(-1);
+    if(!last)return;
+    setRedoNotes(redo?redoNotes.slice(0,-1):[...redoNotes,last]);
+    changeNotes(redo?[...notes,last]:notes.slice(0,-1));
+  }
+  const firstApp=Number(placed.find(f=>f.group==="app")?.x??0);
   // Fit every screen in the board.
   const fit = useCallback(() => {
     const el = board.current;
     if (!el) return;
     const { width: bw, height: bh } = el.getBoundingClientRect();
-    const k = Math.min((bw - 120) / width, (bh - 160) / SCREEN_H, 1);
+    const k = Math.max(.12,Math.min((bw - 72) / width, (bh - 185) / SCREEN_H, 1));
     setAnimate(true);
     // On a narrow board the whole row would be unreadable: show the first screens of the customer's app at a
     // readable size instead, and let them pan for the rest.
-    if (k < 0.32) {
-      const kk = Math.min(1, (bh - 110) / SCREEN_H);
-      const first = placed.find((f) => f.group === "app")?.x ?? 0;
-      setView({ k: kk, x: 24 - first * kk, y: (bh - SCREEN_H * kk) / 2 + 14 });
+    if (bw < 670 && k < .33) {
+      const kk = Math.max(.18,Math.min(.95, (bh - 150) / SCREEN_H));
+      const first = firstApp;
+      setView({ k: kk, x: 20 - first * kk, y: (bh - SCREEN_H * kk) / 2 - 3 });
       return;
     }
-    setView({ k, x: (bw - width * k) / 2, y: (bh - SCREEN_H * k) / 2 + 10 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [width]);
+    setView({ k, x: (bw - width * k) / 2, y: (bh - SCREEN_H * k) / 2 - 2 });
+  }, [width,firstApp]);
 
   useEffect(() => {
-    fit();
-    addEventListener("resize", fit);
-    return () => removeEventListener("resize", fit);
+    const observer=new ResizeObserver(fit);
+    observer.observe(board.current!);
+    return () => observer.disconnect();
   }, [fit]);
 
   // Zoom around a point of the board (wheel or buttons).
@@ -136,6 +174,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
     const el = board.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
+      if ((e.target as HTMLElement).closest(".ws-dock")) return;
       e.preventDefault();
       setAnimate(false);
       const r = el.getBoundingClientRect();
@@ -177,7 +216,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
         else setView((v) => ({ ...v, x: v.x - dx, y: v.y - dy }));
       }
     };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") clearSelection(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !panel) clearSelection(); };
     addEventListener("message", onMsg);
     addEventListener("keydown", onKey);
     return () => { removeEventListener("message", onMsg); removeEventListener("keydown", onKey); };
@@ -195,15 +234,15 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
     const el = board.current;
     if (!el) return;
     const { width: bw, height: bh } = el.getBoundingClientRect();
-    const k = Math.min(1, (bh - 120) / SCREEN_H);
+    const k = Math.max(.18, Math.min(1, (bh - 154) / SCREEN_H));
     if (sel !== f.id) clearPick();
     setSel(f.id);
     setAnimate(true);
-    setView({ k, x: bw / 2 - (f.x + SCREEN_W / 2) * k, y: (bh - SCREEN_H * k) / 2 + 10 });
+    setView({ k, x: bw / 2 - (f.x + SCREEN_W / 2) * k, y: (bh - SCREEN_H * k) / 2 - 2 });
   };
 
   const onDown = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest("[data-frame]")) return;
+    if ((e.target as HTMLElement).closest("button,.ws-dock,.ws-board-title")) return;
     setAnimate(false);
     drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -217,7 +256,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
   const send = (e: React.FormEvent) => {
     e.preventDefault();
     const t = draft.trim();
-    if (!t) return;
+    if (!t || working) return;
     // A saved app: the message is a change request for the AI (it needs the key, asked for in the chat).
     if (saved) {
       if (gen.busy || !KEY_RE.test(gen.apiKey.trim())) return;
@@ -226,86 +265,66 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
       clearPick();
       return;
     }
-    setNotes((n) => [...n, t]);
+    changeNotes([...notes,t]);
+    setRedoNotes([]);
     setDraft("");
-    try { sessionStorage.setItem("studio-prompt", [prompt, ...notes, t].join("\n")); } catch {}
+    setReplay(r=>r+1);
   };
 
   const android = os === "android";
 
+  const jump=(direction:number)=>{
+    const at=placed.findIndex(f=>f.id===sel);
+    open(placed[at<0?(direction>0?0:placed.length-1):(at+direction+placed.length)%placed.length]);
+  };
+  const displayPose=draft && !working?"thinking":loop;
   return (
-    <div className="st flex h-full w-full flex-col bg-[#eef7f2] text-[#0F2A22]">
-      {/* Top bar */}
-      <header className="st-in flex h-14 shrink-0 items-center gap-3 border-b border-[#dcebe3] bg-white/85 px-4 backdrop-blur">
-        <Link href="/" onClick={(e) => { if (onClose) { e.preventDefault(); onClose(); } }} className="flex items-center gap-2 rounded-full pr-2 focus-visible:outline-2 focus-visible:outline-[#0e7c61]">
-          <Image unoptimized src="/home/logo.png" alt="" width={22} height={22} className="size-[22px] object-contain" />
-          <span className="whitespace-nowrap text-[15px] font-bold tracking-[-0.03em]">uniDev Studio</span>
-        </Link>
-        <span className="hidden text-[#9fb8ad] sm:inline">/</span>
-        <span className="hidden truncate text-[14px] text-[#2C4A3F] sm:inline">{gen.appName || "Untitled app"}</span>
-        {saved && (
-          <div className="ml-auto flex items-center gap-1">
-            <Link href={`/studio/p/${gen.projectId}/play`} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#2C4A3F] hover:bg-[#eef7f2] hover:text-[#0F2A22]">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>
-              Preview
-            </Link>
-            <div className="relative">
-              <button type="button" aria-expanded={crediting} onClick={() => { setCrediting((v) => !v); setSharing(false); }} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#2C4A3F] hover:bg-[#eef7f2] hover:text-[#0F2A22]">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M14.5 9.5a3.5 3.5 0 1 0 0 5" /></svg>
-                Credits
-              </button>
-              {crediting && (
-                <div role="dialog" aria-label="Credits and licences" className="absolute right-0 top-11 z-40 w-[320px] rounded-2xl border border-[#dcebe3] bg-white p-4 shadow-[0_24px_50px_-20px_rgba(6,40,30,.45)]">
-                  <CreditsPanel key={`${gen.projectId}-${gen.screens.map((x) => x.html?.length ?? 0).join(".")}`} projectId={gen.projectId} />
-                </div>
-              )}
-            </div>
-            <div className="relative">
-              <button type="button" aria-expanded={sharing} onClick={() => { setSharing((v) => !v); setCrediting(false); }} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#2C4A3F] hover:bg-[#eef7f2] hover:text-[#0F2A22]">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h3v-3" /></svg>
-                Open on phone
-              </button>
-              {sharing && (
-                <div role="dialog" aria-label="Open on your phone" className="absolute right-0 top-11 z-40 w-[280px] rounded-2xl border border-[#dcebe3] bg-white p-4 shadow-[0_24px_50px_-20px_rgba(6,40,30,.45)]">
-                  <SharePanel projectId={gen.projectId} initial={gen.shareId} />
-                </div>
-              )}
-            </div>
+    <div ref={root} className={`st st-workspace ${geist.className}`}>
+      <header className="st-in ws-top">
+        <div className="ws-identity">
+          <Link href="/studio" aria-label="Back to Studio" onClick={e=>{if(onClose){e.preventDefault();onClose();}}}>
+            <Image unoptimized src="/home/logo.png" alt="" width={24} height={24} /> <b>uniDev Studio</b>
+          </Link>
+          <span>/</span><strong>{gen.appName||"Untitled app"}</strong>
+          <div className="ws-history">
+            <button type="button" aria-label="Undo" title="Undo" disabled={saved?!gen.canUndo:working||!notes.length} onClick={()=>historyStep(false)}><Undo2/></button>
+            <button type="button" aria-label="Redo" title="Redo" disabled={saved?!gen.canRedo:working||!redoNotes.length} onClick={()=>historyStep(true)}><Redo2/></button>
           </div>
-        )}
-        {saved && (
-          <button type="button" onClick={() => void gen.undo()} disabled={!gen.canUndo} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#2C4A3F] hover:bg-[#eef7f2] hover:text-[#0F2A22] disabled:cursor-not-allowed disabled:opacity-40">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>
-            Undo
-          </button>
-        )}
-        <div role="group" aria-label="Platform" className={`${saved ? "" : "ml-auto "}flex rounded-full border border-[#dcebe3] bg-[#eef7f2] p-1`}>
-          {(["ios", "android"] as const).map((o) => (
-            <button key={o} type="button" aria-pressed={os === o} onClick={() => setOs(o)} className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${os === o ? "bg-[#161819] text-white" : "text-[#2C4A3F] hover:text-[#0F2A22]"}`}>
-              {o === "ios" ? "iPhone" : "Android"}
-            </button>
-          ))}
+        </div>
+        <div className="ws-platform" role="group" aria-label="Platform" data-android={android}>
+          {(["ios","android"] as const).map(o=><button type="button" aria-pressed={os===o} key={o} onClick={()=>setOs(o)}>{o==="ios"?"iPhone":"Android"}</button>)}
+        </div>
+        <div className="ws-actions">
+          {saved && <button aria-label="Credits" title="Credits and licences" onClick={()=>setPanel("Credits")}><Info/></button>}
+          {saved?<Link aria-label="Preview" title="Preview" href={`/studio/p/${gen.projectId}/play`}><Play/><span>Preview</span></Link>:
+            <button aria-label="Preview" title="Preview wireframes" disabled={!isDraft} onClick={()=>setPanel("Preview")}><Play/><span>Preview</span></button>}
+          <button aria-label="Code" title="View source" onClick={()=>setPanel("Code")}><CodeXml/><span>Code</span></button>
+          <button aria-label="Share" title="Share" onClick={()=>setPanel("Share")}><Share2/><span>Share</span></button>
+          {saved?<a className="ws-primary" aria-label="Export" title="Export ZIP" href={`/api/studio/export/${gen.projectId}`} download><Download/><span>Export</span></a>:
+            <button aria-label="Export" disabled={!isDraft} className="ws-primary" title="Export wireframes as SVG" onClick={exportFlow}><Download/><span>Export</span></button>}
         </div>
       </header>
-
-      <div className="flex min-h-0 flex-1 flex-col-reverse md:flex-row">
-        {/* Chat */}
-        <aside aria-label="Chat" className="st-in flex h-[44%] min-h-0 shrink-0 flex-col border-t border-[#dcebe3] bg-white/90 md:h-auto md:w-[360px] md:border-r md:border-t-0">
-          <Loop state={loop} className="border-b border-[#e3efe8] px-4 py-1.5" />
-          <LoopPreload />
-          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
-            <div className="ml-auto flex max-w-[88%] flex-col items-end gap-2">
-              <p className="rounded-[18px] rounded-br-[6px] bg-[#0F2A22] px-4 py-2.5 text-[14.5px] leading-[21px] text-white">{prompt}</p>
-              {refApp && <span className="rounded-full bg-[#e3f4ec] px-3 py-1 text-[12.5px] font-semibold text-[#0e7c61]">Reference: {refApp.name}</span>}
-              {own && <span className="rounded-full bg-[#e3f4ec] px-3 py-1 text-[12.5px] font-semibold text-[#0e7c61]">Reference: your {own.kind === "video" ? "video" : "image"}</span>}
-            </div>
-            {notes.map((n, i) => (
-              <p key={i} className="ml-auto max-w-[88%] rounded-[18px] rounded-br-[6px] bg-[#0F2A22] px-4 py-2.5 text-[14.5px] leading-[21px] text-white">{n}</p>
-            ))}
-            <UniMessage gen={gen} refApp={refApp} onGenerate={() => gen.generate([prompt, ...notes].join(NL), refApp?.id ?? null, own)} />
+      {panel && <Sheet title={panel==="Code"?(gen.screens.length?"Screen code":"Wireframe SVG"):panel==="Preview"?"Wireframe preview":panel==="Share"&&!saved?"Share your brief":panel} close={()=>setPanel(null)}>
+        {panel==="Credits"?<CreditsPanel projectId={gen.projectId}/>:
+          panel==="Share"?(saved?<SharePanel projectId={gen.projectId} initial={gen.shareId}/>:<div className="ws-brief">
+            <p>Copy your idea and notes. A live preview link will be available once you generate the app.</p>
+            <pre>{brief}</pre><CopyText value={brief} label="Copy brief"/></div>):
+          <SourceView screens={gen.screens} selected={sel} preview={panel==="Preview"} android={android}/>}
+      </Sheet>}
+      <div className="ws-main">
+        <aside aria-label="Chat" className="st-in ws-chat">
+          <div className="ws-status">
+            <div className="ws-home"><div className="ws-actor"><Friend pose={displayPose}/></div></div>
+            <div><strong>Parresseux <i/></strong><p role="status">{draft&&!working?"Listening…":LINES[loop]}</p></div>
+          </div>
+          <div ref={feed} className="ws-feed">
+            <div className="ws-user">{prompt}</div>
+            <UniMessage gen={gen} refApp={refApp} onGenerate={() => gen.generate(brief,refApp?.id??null,own)} />
+            {notes.map((n,i)=><div key={i} className="ws-user">{n}</div>)}
+            {notes.length>0&&!saved&&!working&&<small>Added to your brief</small>}
             {gen.chat.map((m, i) =>
               m.role === "user" ? (
-                <p key={i} className="ml-auto max-w-[88%] rounded-[18px] rounded-br-[6px] bg-[#0F2A22] px-4 py-2.5 text-[14.5px] leading-[21px] text-white">{m.text}</p>
+                <div key={i} className="ws-user">{m.text}</div>
               ) : (
                 <Bubble key={i}><p role={m.error ? "alert" : undefined} className={m.error ? "rounded-xl bg-[#fff1e8] px-3 py-2 text-[#8a3a00]" : undefined}>{m.text}</p></Bubble>
               ),
@@ -315,7 +334,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
                 <ol className="flex flex-col gap-1.5">
                   {gen.steps.map((t, i) => (
                     <li key={i} className="flex items-center gap-2">
-                      {i === gen.steps.length - 1 ? <span aria-hidden="true" className="st-spin size-3.5 shrink-0 rounded-full border-2 border-[#0e7c61] border-t-transparent" /> : <span aria-hidden="true" className="text-[#0e7c61]">✓</span>}
+                      {i === gen.steps.length - 1 ? <span aria-hidden="true" className="st-spin size-3.5 shrink-0 rounded-full border-2 border-[#6043d6] border-t-transparent" /> : <span aria-hidden="true" className="text-[#6043d6]">✓</span>}
                       {t}
                     </li>
                   ))}
@@ -323,26 +342,26 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
               </Bubble>
             )}
           </div>
-          {saved && (
-            <div className="mx-3 -mb-1 mt-2 flex min-h-[30px] flex-wrap items-center gap-2 text-[12.5px]">
-              {selScreen ? (
-                <span className="flex max-w-full items-center gap-1.5 rounded-full bg-[#fff1e6] py-1 pl-3 pr-1 font-semibold text-[#8a3a00]">
-                  <span className="truncate">Editing: {targetLabel}</span>
-                  <button type="button" aria-label="Clear selection" onClick={() => (pick ? clearPick() : clearSelection())} className="flex size-5 shrink-0 items-center justify-center rounded-full hover:bg-[#ffe0c8]">×</button>
-                </span>
-              ) : (
-                <span className="text-[#5f7a6d]">Click a screen, then any element in it, to change just that. Or ask for new pages.</span>
-              )}
-              {selScreen && !pick && <span className="text-[#5f7a6d]">Click any element in the screen to target it.</span>}
-              {pick && <span className="text-[#5f7a6d]">Click again to select what contains it.</span>}
+          {saved && selScreen && <div className="ws-selection"><span>Editing {targetLabel}</span><button aria-label="Clear selection" onClick={()=>pick?clearPick():clearSelection()}><X/></button></div>}
+          <form onSubmit={send} className="ws-compose">
+            {!saved && (refApp||own) && <div className="ws-selection"><span>{refApp?.name ?? "Your "+own?.kind}</span>
+              <button type="button" disabled={working} aria-label="Remove reference" onClick={refApp?removeRef:removeAtt}><X/></button></div>}
+            <textarea id="st-chat" rows={2} value={draft} disabled={working}
+              aria-label={saved?"Ask for a change":"Add details to your idea"}
+              placeholder={saved?(selScreen?"Describe a change to this selection…":"Ask for a change or a new page…"):"Add details, colours or a style…"}
+              onChange={e=>setDraft(e.target.value)}
+              onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();e.currentTarget.form?.requestSubmit();}}}/>
+            <div className="ws-compose-actions">
+              {!saved && !working && <AttachMenu up/>}
+              <label className="ws-model">
+                <span>{STUDIO_MODELS.find(m=>m.id===gen.model)?.label.split(" (")[0]??"Model"}</span><ChevronDown/>
+                <select aria-label="AI model" value={gen.model} disabled={working} onChange={e=>gen.setModel(e.target.value)}>
+                  {STUDIO_MODELS.map(m=><option key={m.id} value={m.id}>{m.label}</option>)}
+                </select>
+              </label>
+              {!working && <Voice append={words=>setDraft(d=>[d,words].filter(Boolean).join(" "))}/>}
+              <button className="ws-send" type="submit" disabled={!draft.trim()||working||(saved&&!KEY_RE.test(gen.apiKey.trim()))} aria-label={saved?"Send":"Add to brief"}><ArrowUp/></button>
             </div>
-          )}
-          <form onSubmit={send} className="m-3 flex items-center gap-2 rounded-full border border-[#cfe4d9] bg-white py-1.5 pl-4 pr-1.5 focus-within:ring-2 focus-within:ring-[#0e7c61]/40">
-            <label htmlFor="st-chat" className="sr-only">{saved ? "Ask for a change" : "Add details to your idea"}</label>
-            <input id="st-chat" value={draft} disabled={gen.busy} onChange={(e) => setDraft(e.target.value)} placeholder={saved ? (selScreen ? `Change ${target?.element ? "this element" : selScreen.title}…` : "Ask for a change, or a new page…") : "Add details: colours, screens, mood…"} className="min-w-0 flex-1 bg-transparent text-[14px] text-[#0F2A22] outline-none placeholder:text-[#7c958a]" />
-            <button type="submit" aria-label={saved ? "Send" : "Add"} disabled={gen.busy} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#161819] hover:bg-[#343639] disabled:opacity-50">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
-            </button>
           </form>
         </aside>
 
@@ -356,6 +375,10 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
           onPointerCancel={onUp}
           className="st-board relative min-h-0 flex-1 cursor-grab touch-none overflow-hidden active:cursor-grabbing"
         >
+          <div className="ws-board-title">
+            <div><Layers2/><strong>{saved?"App flow":isDraft?"Wireframes":"Designing"}</strong><span>{gen.screens.length||6} screens</span></div>
+            {isDraft && <button title="Replay LOOP’s tour" aria-label="Replay LOOP’s tour" onClick={()=>setReplay(r=>r+1)}><RotateCcw/>Replay</button>}
+          </div>
           <div
             className="absolute left-0 top-0 origin-top-left"
             style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})`, transition: animate ? "transform .6s cubic-bezier(.2,.8,.2,1)" : "none" }}
@@ -364,20 +387,16 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
               const firstOfGroup = i === 0 || placed[i - 1]!.group !== f.group;
               const live = Boolean(f.draft) || Boolean(f.working);
               // The selected screen of a saved app takes clicks itself (element picking); the others open on click.
-              const picking = saved && !gen.busy && sel === f.id && Boolean(f.html) && !live;
+              const picking = !hand && saved && !gen.busy && sel === f.id && Boolean(f.html) && !live;
               return (
-                <div key={f.id} className="absolute" style={{ left: f.x, top: f.y, width: SCREEN_W }}>
-                  {firstOfGroup && (
-                    <p className="absolute -top-[64px] left-0 whitespace-nowrap text-[20px] font-bold tracking-[-0.02em] text-[#0F2A22]">
-                      {f.group === "ref" ? `Reference · ${refApp?.name}` : "Your app"}
-                    </p>
-                  )}
-                  <p className="mb-2 flex items-center gap-2 truncate text-[14px] font-medium text-[#5f7a6d]">
-                    {f.label}
-                    {live && <span className="flex items-center gap-1.5 rounded-full bg-[#fff1e6] px-2 py-0.5 text-[11px] font-bold text-[#c25400]"><span aria-hidden="true" className="st-dot size-1.5 rounded-full bg-[#FF7A1A]" />{f.html && !f.draft ? "Updating" : "Designing"}</span>}
-                  </p>
-                  <div
-                    className={`st-frame relative block w-full overflow-hidden bg-[#111] p-[7px] transition-[border-radius,box-shadow] duration-500 ${android ? "rounded-[30px]" : "rounded-[40px]"} ${live ? "st-live" : sel === f.id ? "shadow-[0_0_0_4px_#5DC8A0,0_30px_60px_-30px_rgba(6,40,30,.55)]" : "shadow-[0_30px_60px_-30px_rgba(6,40,30,.55)]"}`}
+                <div key={f.id} data-app-screen={f.group==="app"?f.id:undefined} className="absolute ws-unit"
+                  style={{ left: f.x, top: f.y, width: SCREEN_W }}>
+                  <div className="ws-label" style={{transform:`scale(${1/view.k})`,width:SCREEN_W*view.k}}>
+                    <Smartphone/><span>{firstOfGroup&&f.group==="ref"?"Reference":f.label}</span>
+                    {live && <i title={f.html && !f.draft ? "Updating" : "Designing"}/>}
+                  </div>
+                  <div data-selected={sel===f.id}
+                    className={`st-frame relative block w-full overflow-hidden bg-[#111] p-[7px] transition-[border-radius,box-shadow] duration-500 ${android?"rounded-[30px]":"rounded-[40px]"} ${live?"st-live":""}`}
                     style={{ height: SCREEN_H }}
                   >
                     <span className={`relative block size-full overflow-hidden bg-white transition-[border-radius] duration-500 ${android ? "rounded-[24px]" : "rounded-[33px]"}`}>
@@ -404,19 +423,11 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
                           style={{ width: 390, height: 844, transform: `translateX(-50%) scale(${DOC_SCALE})`, transformOrigin: "top center" }}
                         />
                       ) : (
-                        <span className="st-skel absolute inset-0 flex flex-col gap-3 p-4 pt-12" aria-hidden="true">
-                          <span className="h-5 w-2/3 rounded-md" />
-                          <span className="h-28 w-full rounded-2xl" />
-                          <span className="h-4 w-1/2 rounded-md" />
-                          <span className="flex gap-2"><span className="h-16 flex-1 rounded-xl" /><span className="h-16 flex-1 rounded-xl" /></span>
-                          <span className="h-4 w-3/4 rounded-md" />
-                          <span className="h-4 w-2/5 rounded-md" />
-                          <span className="mt-auto h-10 w-full rounded-full" />
-                        </span>
+                        <Image unoptimized draggable={false} src={draftSource(f.label)} width={222} height={497} alt="" className="size-full"/>
                       )}
                       {!f.html && !f.draft && <span aria-hidden="true" className={`absolute left-1/2 z-10 -translate-x-1/2 rounded-full bg-black ${android ? "top-2.5 size-2.5" : "top-2 h-[18px] w-[70px]"}`} />}
                     </span>
-                    {!picking && <button
+                    {!picking && !hand && <button
                       type="button"
                       data-frame
                       onClick={() => open(f)}
@@ -430,31 +441,20 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
             })}
           </div>
 
-          {/* Zoom controls */}
-          <div className="absolute bottom-4 right-4 flex items-center gap-1 rounded-full border border-[#dcebe3] bg-white/90 p-1 text-[13px] font-semibold text-[#0F2A22] shadow-[0_14px_30px_-20px_rgba(6,40,30,.5)] backdrop-blur">
-            <button type="button" aria-label="Zoom out" onClick={() => { setAnimate(true); zoomAt(1 / 1.25); }} className="flex size-8 items-center justify-center rounded-full hover:bg-[#eef7f2]">−</button>
-            <span className="w-12 text-center tabular-nums text-[#2C4A3F]" aria-live="polite">{Math.round(view.k * 100)}%</span>
-            <button type="button" aria-label="Zoom in" onClick={() => { setAnimate(true); zoomAt(1.25); }} className="flex size-8 items-center justify-center rounded-full hover:bg-[#eef7f2]">+</button>
-            <button type="button" onClick={() => { clearSelection(); fit(); }} className="rounded-full px-3 py-1.5 hover:bg-[#eef7f2]">Fit</button>
+          <div className="ws-dock" role="group" aria-label="Canvas tools">
+            <button title="Select" aria-label="Select" aria-pressed={!hand} onClick={()=>setHand(false)}><MousePointer2/></button>
+            <button title="Pan" aria-label="Pan" aria-pressed={hand} onClick={()=>setHand(true)}><Hand/></button>
+            <span/>
+            <button title="Zoom out" aria-label="Zoom out" onClick={()=>{setAnimate(true);zoomAt(.8);}}><Minus/></button>
+            <output>{Math.round(view.k*100)}%</output>
+            <button title="Zoom in" aria-label="Zoom in" onClick={()=>{setAnimate(true);zoomAt(1.25);}}><Plus/></button>
+            <button title="Fit to view" aria-label="Fit to view" onClick={()=>{clearSelection();fit();}}><Maximize/></button>
+            <span/>
+            <button title="Previous screen" aria-label="Previous screen" onClick={()=>jump(-1)}><ChevronLeft/></button>
+            <button title="Next screen" aria-label="Next screen" onClick={()=>jump(1)}><ChevronRight/></button>
           </div>
         </section>
       </div>
-
-      <style>{`
-.st-board{background-color:#f2f5fc;background-image:radial-gradient(#25365121 1px,transparent 1px),linear-gradient(120deg,#f3f5ff,#f0faf8);background-size:20px 20px,100% 100%}
-.st-skel>span,.st-skel>span>span{background:linear-gradient(100deg,#e7f2ec 30%,#f5faf7 50%,#e7f2ec 70%);background-size:300% 100%;animation:st-shimmer 1.6s linear infinite}
-@keyframes st-shimmer{to{background-position:-300% 0}}
-.st-open:focus-visible{outline:3px solid #FF7A1A;outline-offset:4px}
-.st-doc{animation:st-in .5s ease-out}
-@keyframes st-in{from{opacity:0}}
-.st-spin{animation:st-rot .8s linear infinite}
-.st-live{box-shadow:0 0 0 3px #FF7A1A,0 0 38px 4px rgba(255,122,26,.45),0 30px 60px -30px rgba(6,40,30,.55);animation:st-glow 1.6s ease-in-out infinite}
-@keyframes st-glow{50%{box-shadow:0 0 0 3px #FFB27A,0 0 18px 0 rgba(255,122,26,.25),0 30px 60px -30px rgba(6,40,30,.55)}}
-.st-dot{animation:st-blink 1s ease-in-out infinite}
-@keyframes st-blink{50%{opacity:.3}}
-@keyframes st-rot{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.st-skel>span,.st-skel>span>span,.st-doc,.st-spin,.st-live,.st-dot{animation:none}.st *{transition:none!important}}
-`}</style>
     </div>
   );
 }
@@ -480,7 +480,7 @@ function kindOf(tag: string) {
  * HTML. Clicking the selected element again selects its container. The wheel is passed on so the board still zooms.
  */
 const PICKER = String.raw`<script>(()=>{let h=null,s=null;
-const st=document.createElement("style");st.textContent="[data-uh]{outline:2px dashed #FF7A1A!important;outline-offset:2px;cursor:pointer!important}[data-us]{outline:3px solid #FF7A1A!important;outline-offset:2px}";document.head.appendChild(st);
+const st=document.createElement("style");st.textContent="[data-uh]{outline:2px dashed #705cff!important;outline-offset:2px;cursor:pointer!important}[data-us]{outline:3px solid #705cff!important;outline-offset:2px}";document.head.appendChild(st);
 const path=e=>{const p=[];for(;e&&e.nodeType===1&&e!==document.documentElement;e=e.parentElement){let i=1,x=e;while((x=x.previousElementSibling))if(x.tagName===e.tagName)i++;p.unshift(e.tagName.toLowerCase()+":nth-of-type("+i+")")}return p.join(" > ")};
 const near=t=>{if(!(t instanceof Element))return null;const c=t.closest("button,a,[role=button],input,select,textarea,svg,img");return c||t};
 document.addEventListener("mouseover",e=>{const t=near(e.target);if(h)h.removeAttribute("data-uh");h=t&&t!==document.body?t:null;if(h)h.setAttribute("data-uh","")});
@@ -496,7 +496,7 @@ function withPicker(html: string) {
   return withScript(html, PICKER);
 }
 
-const btn = "rounded-full bg-[#FF7A1A] px-4 py-2 text-[14px] font-bold text-[#2B1400] transition-colors hover:bg-[#FF8F3D] disabled:cursor-not-allowed disabled:opacity-50";
+const btn = "ws-primary";
 
 /** uniDev's message in the chat: sign-up, the key form, the live steps or the result, depending on where the customer is. */
 function UniMessage({ gen, refApp, onGenerate }: { gen: ReturnType<typeof useGeneration>; refApp: RefApp | null; onGenerate: () => void }) {
@@ -510,12 +510,12 @@ function UniMessage({ gen, refApp, onGenerate }: { gen: ReturnType<typeof useGen
     body = (
       <>
         <p>
-          Got your idea{refApp ? <> and <b className="text-[#0F2A22]">{refApp.name}</b> as the reference</> : null}. I&rsquo;ve set up the board with the screens your app needs.
+          I&rsquo;ve laid out six starter screens{refApp?<> with <b>{refApp.name}</b> as a reference</>:null}. Tap one to take a closer look.
         </p>
-        <p>Create a free account to generate them with your own AI. Your first 2 generations are free, and your idea is kept.</p>
+        <p>Sign up to turn your brief into an app with your own AI key. Your first two generations are free on uniDev.</p>
         <div className="flex flex-wrap gap-2">
           <Link href="/register?next=%2Fstudio%2Fnew" className={btn}>Create free account</Link>
-          <Link href="/login?next=%2Fstudio%2Fnew" className="rounded-full px-3 py-2 text-[14px] font-semibold text-[#0e7c61] hover:text-[#0F2A22]">Sign in</Link>
+          <Link href="/login?next=%2Fstudio%2Fnew" className="rounded-full px-3 py-2 text-[14px] font-semibold text-[#6043d6] hover:text-[#17171a]">Sign in</Link>
         </div>
       </>
     );
@@ -525,22 +525,22 @@ function UniMessage({ gen, refApp, onGenerate }: { gen: ReturnType<typeof useGen
         <ol className="flex flex-col gap-1.5">
           {gen.steps.map((t, i) => (
             <li key={i} className="flex items-center gap-2">
-              {i === gen.steps.length - 1 ? <span aria-hidden="true" className="st-spin size-3.5 shrink-0 rounded-full border-2 border-[#0e7c61] border-t-transparent" /> : <span aria-hidden="true" className="text-[#0e7c61]">✓</span>}
+              {i === gen.steps.length - 1 ? <span aria-hidden="true" className="st-spin size-3.5 shrink-0 rounded-full border-2 border-[#6043d6] border-t-transparent" /> : <span aria-hidden="true" className="text-[#6043d6]">✓</span>}
               {t}
             </li>
           ))}
         </ol>
-        {gen.screens.length > 0 && <p className="text-[13px] font-semibold text-[#0e7c61]">{ready} of {gen.screens.length} screens ready</p>}
-        <p className="text-[13px] text-[#5f7a6d]">This takes a few minutes. Keep this tab open.</p>
+        {gen.screens.length > 0 && <p className="text-[13px] font-semibold text-[#6043d6]">{ready} of {gen.screens.length} screens ready</p>}
+        <p className="text-[13px] text-[#686774]">This takes a few minutes. Keep this tab open.</p>
       </>
     );
   else if (state === "done")
     body = (
       <>
-        <p><b className="text-[#0F2A22]">{gen.appName}</b> is ready: {gen.screens.length} screens, for iPhone and Android. Click a screen to open it, or switch the platform at the top.</p>
+        <p><b className="text-[#17171a]">{gen.appName}</b> is ready: {gen.screens.length} screens, for iPhone and Android. Click a screen to open it, or switch the platform at the top.</p>
         <p>Ask me for changes below. Each change is saved as a new version, and Undo brings back the one before. Changes are free.</p>
         {!keyOk && <KeyFields gen={gen} />}
-        <p className="text-[13px] text-[#5f7a6d]">{me.left > 0 ? `${me.left} free generation${me.left === 1 ? "" : "s"} left.` : "No free generations left. Plans are coming soon."}</p>
+        <p className="text-[13px] text-[#686774]">{me.left > 0 ? `${me.left} free generation${me.left === 1 ? "" : "s"} left.` : "No free generations left. Plans are coming soon."}</p>
       </>
     );
   else if (me.left <= 0)
@@ -552,14 +552,14 @@ function UniMessage({ gen, refApp, onGenerate }: { gen: ReturnType<typeof useGen
           <p role="alert" className="rounded-xl bg-[#fff1e8] px-3 py-2 text-[#8a3a00]">{gen.error}</p>
         ) : (
           <p>
-            Got your idea{refApp ? <> and <b className="text-[#0F2A22]">{refApp.name}</b> as the reference</> : null}. Add your Anthropic API key and I&rsquo;ll design 6 screens for iPhone and Android.
+            Got your idea{refApp ? <> and <b className="text-[#17171a]">{refApp.name}</b> as the reference</> : null}. Add your Anthropic API key and I&rsquo;ll design 6 screens for iPhone and Android.
           </p>
         )}
         <form onSubmit={(e) => { e.preventDefault(); if (keyOk) onGenerate(); }} className="flex flex-col gap-2.5">
           <KeyFields gen={gen} />
           <div className="flex flex-wrap items-center gap-3">
             <button type="submit" disabled={!keyOk} className={btn}>{state === "error" ? "Try again" : "Generate my app"}</button>
-            <span className="text-[13px] font-semibold text-[#0e7c61]">{me.left} of 2 free generations left</span>
+            <span className="text-[13px] font-semibold text-[#6043d6]">{me.left} of 2 free generations left</span>
           </div>
         </form>
       </>
@@ -573,11 +573,8 @@ const KEY_RE = /^sk-ant-[\w-]{20,}$/;
 /** A message from uniDev in the chat. */
 function Bubble({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex max-w-[92%] gap-2.5">
-      <Image unoptimized src="/home/logo.png" alt="" width={26} height={26} className="mt-1 size-[26px] shrink-0 object-contain" />
-      <div aria-live="polite" className="flex min-w-0 flex-1 flex-col gap-3 rounded-[18px] rounded-tl-[6px] bg-[#eef7f2] px-4 py-3 text-[14.5px] leading-[22px] text-[#2C4A3F]">
-        {children}
-      </div>
+    <div className="ws-assistant">
+      <div aria-live="polite" className="ws-message">{children}</div>
     </div>
   );
 }
@@ -586,7 +583,7 @@ function Bubble({ children }: { children: React.ReactNode }) {
 function KeyFields({ gen }: { gen: ReturnType<typeof useGeneration> }) {
   return (
     <>
-          <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#0F2A22]">
+          <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#17171a]">
             Anthropic API key
             <input
               type="password"
@@ -595,18 +592,12 @@ function KeyFields({ gen }: { gen: ReturnType<typeof useGeneration> }) {
               value={gen.apiKey}
               onChange={(e) => gen.setApiKey(e.target.value)}
               placeholder="sk-ant-…"
-              className="rounded-xl border border-[#cfe4d9] bg-white px-3 py-2 text-[14px] font-normal text-[#0F2A22] outline-none focus:ring-2 focus:ring-[#0e7c61]/40"
+              className="rounded-xl border border-[#dddce6] bg-white px-3 py-2 text-[14px] font-normal text-[#17171a] outline-none focus:ring-2 focus:ring-[#6043d6]/40"
             />
           </label>
-          <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#0F2A22]">
-            Model
-            <select value={gen.model} onChange={(e) => gen.setModel(e.target.value)} className="rounded-xl border border-[#cfe4d9] bg-white px-3 py-2 text-[14px] font-normal text-[#0F2A22] outline-none focus:ring-2 focus:ring-[#0e7c61]/40">
-              {STUDIO_MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-            </select>
-          </label>
-          <p className="text-[12.5px] leading-[18px] text-[#5f7a6d]">
+          <p className="text-[12.5px] leading-[18px] text-[#686774]">
             Your key stays in this browser; uniDev never stores it. The AI is billed to your Anthropic account. No key yet?{" "}
-            <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer" className="font-semibold text-[#0e7c61] underline">Create one</a>.
+            <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer" className="font-semibold text-[#6043d6] underline">Create one</a>.
           </p>
     </>
   );

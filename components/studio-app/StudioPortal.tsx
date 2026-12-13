@@ -35,7 +35,9 @@ export function StudioPortal() {
     tl.to(s, { p: 1, duration: 0.75, ease: "power3.inOut", onUpdate: () => { el.style.clipPath = clip(s.p); } })
       .set(el, { clipPath: "none" })
       .to(parts, { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.08, ease: "power2.out" }, "-=0.2");
-    const t = setTimeout(() => (document.getElementById("st-chat") as HTMLInputElement | null)?.focus({ preventScroll: true }), 900);
+    const t = setTimeout(() => {
+      if (matchMedia("(pointer:fine)").matches) el.querySelector<HTMLTextAreaElement>("#st-chat")?.focus({ preventScroll: true });
+    }, 900);
     return () => { tl.kill(); clearTimeout(t); };
   }, [launch]);
 

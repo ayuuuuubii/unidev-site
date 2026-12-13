@@ -5,15 +5,15 @@ import { useEffect, useRef, useState } from "react";
 /** LOOP, the uniDev Studio mascot: 8 animated states cut from the brand video (public/studio/loop). */
 export type LoopState = "hello" | "thinking" | "eureka" | "coding" | "bug" | "sleep" | "cool" | "victory";
 
-const LINES: Record<LoopState, string> = {
+export const LINES: Record<LoopState, string> = {
   hello: "Welcome to Studio.",
   thinking: "Hmm… planning your app.",
   eureka: "Got an idea!",
-  coding: "Coding, one line at a time.",
-  bug: "Oops, something went wrong.",
+  coding: "Building your screens…",
+  bug: "Let’s try that again.",
   sleep: "Zzz… type anything to wake me.",
   cool: "Ready when you are.",
-  victory: "Done!",
+  victory: "Your changes are ready!",
 };
 
 /** What the agent is doing, from the Studio's generation state. */
@@ -81,7 +81,7 @@ export function useLoopState(s: Signals): LoopState {
   }, [s.running, s.busy]);
 
   if (s.error || (s.lastChatError && !s.busy)) return "bug";
-  if (flash) return flash;
+  if (flash && (flash !== "hello" || (!s.busy && !s.running))) return flash;
   if (s.running) return s.screens > 0 ? "coding" : "thinking";
   if (s.busy) return "coding";
   if (asleep) return "sleep"; // never while working: the checks above return first

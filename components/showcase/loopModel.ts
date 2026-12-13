@@ -71,8 +71,8 @@ export function loopModel(ctx: CanvasRenderingContext2D, size: number) {
     }
 
     const typing = p.code*Math.sin(19*t);
-    const raised = joint(body,6,2,4.8, .14+.25*p.code, -.12-.41*p.code,
-      -.78+p.wave*.46-.55*p.cheer+1.25*p.think+3.44*p.code+.07*typing+.06*Math.sin(3*t));
+    const raised = joint(body,6,2,4.8, .14+.25*p.code, -.12-.41*p.code-.4*p.think,
+      -.78+p.wave*.46-.55*p.cheer+(-1.85+.11*Math.sin(13*t))*p.think+3.44*p.code+.07*typing+.06*Math.sin(3*t));
     box(raised,gold,2.5,0,0,6,2.05,2.35);
     box(raised,honey,6.1,0,0,2.4,2.42,2.55);
     box(raised,honey,7.36,0,0,.75,1.4,1.65);

@@ -58,7 +58,7 @@ export function Friend({pose, curtain=false}: {pose: LoopState; curtain?: boolea
       draw({...action, gazeX:state.gazeX, gazeY:state.gazeY,
         wave:state.wave*(1-action.cheer), think:state.think*(1-action.cheer),
         code:state.code*(1-action.cheer), cheer:Math.max(state.cheer,action.cheer),
-        shades:Math.max(state.shades,action.shades)},clock);
+        wink:state.wink, shades:Math.abs(state.shades-action.shades)},clock);
       node.dataset.ready = "true";
     };
     function tick(time: number) {
@@ -96,13 +96,14 @@ export function Friend({pose, curtain=false}: {pose: LoopState; curtain?: boolea
     }
     function update(next: LoopState, instant=false) {
       current = next;
-      const pose = {think:+(next==="thinking"),code:+(next==="coding"),
+      const pose = {wink:+(next==="bug"||next==="sleep"),think:+(next==="thinking"||next==="bug"||next==="sleep"),code:+(next==="coding"),
         cheer:+(next==="victory"||next==="eureka"),shades:+(next==="cool")};
       reaction?.kill();
       if (instant || reduce.matches || !visible) { Object.assign(state,pose); paint(); }
       else {
         reaction=gsap.to(state,{...pose,duration:.34,ease:"power2.out"});
         if (next==="hello" || next==="victory") greet();
+        if (next==="victory" && node.closest(".st-workspace") && !active) { move=0; play(); }
       }
     }
     function track(event: PointerEvent) {
