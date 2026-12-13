@@ -163,3 +163,13 @@
 @media (prefers-reduced-motion:reduce) {
   .st-workspace *,.st-workspace *:before {transition:none!important;animation:none!important}
 }
+
+/* Keep project history reachable on phones without crowding the device switch. */
+@media(max-width:760px) {
+  .ws-status .ws-history {display:flex;margin-left:auto;border:0;gap:4px}
+  .ws-status .ws-history button {display:grid;place-items:center;width:32px;height:32px;border-radius:9px}
+  .ws-status .ws-history button:hover {background:#f2f2f6}
+}
+@media(min-width:761px) {
+  .ws-status .ws-history {display:none}
+}

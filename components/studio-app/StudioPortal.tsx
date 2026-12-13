@@ -35,10 +35,12 @@ export function StudioPortal() {
     tl.to(s, { p: 1, duration: 0.75, ease: "power3.inOut", onUpdate: () => { el.style.clipPath = clip(s.p); } })
       .set(el, { clipPath: "none" })
       .to(parts, { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.08, ease: "power2.out" }, "-=0.2");
+    // Background tabs can throttle the GSAP clock. Never leave the composer covered.
+    const finish = window.setTimeout(() => { if (tl.progress()<1) tl.progress(1); }, 1650);
     const t = setTimeout(() => {
       if (matchMedia("(pointer:fine)").matches) el.querySelector<HTMLTextAreaElement>("#st-chat")?.focus({ preventScroll: true });
     }, 900);
-    return () => { tl.kill(); clearTimeout(t); };
+    return () => { tl.kill(); clearTimeout(t); clearTimeout(finish); };
   }, [launch]);
 
   // Close: shrink back into the prompt box, then remove the layer.

@@ -9,7 +9,7 @@ gsap.registerPlugin(useGSAP);
 // Animate the actual mascot. Its fixed-size home stays in the chat and
 // provides an untransformed origin even during a flight.
 export function useBoardMotion(root:RefObject<HTMLDivElement|null>, activeId:string, replay:number, draft:boolean) {
-  const started=useRef(false);
+  const last=useRef({x:0,y:0,scale:1});
   useGSAP(()=>{
     const el=root.current!;
     const actor=el.querySelector<HTMLElement>(".ws-actor")!;
@@ -18,7 +18,8 @@ export function useBoardMotion(root:RefObject<HTMLDivElement|null>, activeId:str
     const mm=gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)",()=>{
       const tour=draft && !activeId;
-      if(!tour && !activeId && !started.current)return;
+      if(!tour && !activeId && !last.current.x && !last.current.y)return;
+      gsap.set(actor,{...last.current});
       const tl=gsap.timeline({paused:true});
       const travel=()=>{
         const h=home.getBoundingClientRect(), b=board.getBoundingClientRect();
@@ -40,20 +41,23 @@ export function useBoardMotion(root:RefObject<HTMLDivElement|null>, activeId:str
           if(tour) tl.fromTo(n,{y:10,opacity:.6},{y:0,opacity:1,duration:.32,clearProps:"transform,opacity"},"-=.09");
         });
         if(!activeId||!dests.length) hop(0,0,.57,1);
+        tl.eventCallback("onUpdate",()=>{
+          last.current={x:Number(gsap.getProperty(actor,"x")),y:Number(gsap.getProperty(actor,"y")),scale:Number(gsap.getProperty(actor,"scaleX"))};
+        });
         tl.play(0);
-        started.current=Boolean(activeId&&dests.length);
       };
       // Wait until the initial fit transform is settled before measuring.
-      const timer=gsap.delayedCall(tour && !replay ? .84 : activeId?.length ? .22 : 0,travel);
+      const timer=gsap.delayedCall(tour && !replay ? .95 : activeId ? .22 : 0,travel);
       const reset=()=>{
         timer.kill();tl.kill();
         gsap.set([actor,actor.firstElementChild,...el.querySelectorAll("[data-app-screen]")],{clearProps:"transform,opacity"});
-        started.current=false;
+        last.current={x:0,y:0,scale:1};
       };
       board.addEventListener("pointerdown",reset,{once:true});
       board.addEventListener("wheel",reset,{once:true});
       window.addEventListener("resize",reset);
       return ()=>{
+        if(matchMedia("(prefers-reduced-motion: reduce)").matches) last.current={x:0,y:0,scale:1};
         timer.kill();tl.kill();
         board.removeEventListener("pointerdown",reset);
         board.removeEventListener("wheel",reset);

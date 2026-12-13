@@ -277,6 +277,10 @@ export function StudioShell({ prompt, refApp: originalRef, onClose, initial }: {
     const at=placed.findIndex(f=>f.id===sel);
     open(placed[at<0?(direction>0?0:placed.length-1):(at+direction+placed.length)%placed.length]);
   };
+  const historyButtons=(<div className="ws-history">
+            <button type="button" aria-label="Undo" title="Undo" disabled={saved?!gen.canUndo:working||!notes.length} onClick={()=>historyStep(false)}><Undo2/></button>
+            <button type="button" aria-label="Redo" title="Redo" disabled={saved?!gen.canRedo:working||!redoNotes.length} onClick={()=>historyStep(true)}><Redo2/></button>
+          </div>);
   const displayPose=draft && !working?"thinking":loop;
   return (
     <div ref={root} className={`st st-workspace ${geist.className}`}>
@@ -286,10 +290,7 @@ export function StudioShell({ prompt, refApp: originalRef, onClose, initial }: {
             <Image unoptimized src="/home/logo.png" alt="" width={24} height={24} /> <b>uniDev Studio</b>
           </Link>
           <span>/</span><strong>{gen.appName||"Untitled app"}</strong>
-          <div className="ws-history">
-            <button type="button" aria-label="Undo" title="Undo" disabled={saved?!gen.canUndo:working||!notes.length} onClick={()=>historyStep(false)}><Undo2/></button>
-            <button type="button" aria-label="Redo" title="Redo" disabled={saved?!gen.canRedo:working||!redoNotes.length} onClick={()=>historyStep(true)}><Redo2/></button>
-          </div>
+          {historyButtons}
         </div>
         <div className="ws-platform" role="group" aria-label="Platform" data-android={android}>
           {(["ios","android"] as const).map(o=><button type="button" aria-pressed={os===o} key={o} onClick={()=>setOs(o)}>{o==="ios"?"iPhone":"Android"}</button>)}
@@ -316,6 +317,7 @@ export function StudioShell({ prompt, refApp: originalRef, onClose, initial }: {
           <div className="ws-status">
             <div className="ws-home"><div className="ws-actor"><Friend pose={displayPose}/></div></div>
             <div><strong>Parresseux <i/></strong><p role="status">{draft&&!working?"Listening…":LINES[loop]}</p></div>
+            {historyButtons}
           </div>
           <div ref={feed} className="ws-feed">
             <div className="ws-user">{prompt}</div>
