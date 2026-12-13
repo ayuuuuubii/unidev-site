@@ -94,12 +94,12 @@ export function Friend({pose, curtain=false}: {pose: LoopState; curtain?: boolea
         .to(state,{wave:-1,duration:.19,repeat:3,yoyo:true,ease:"sine.inOut"})
         .to(state,{wave:0,duration:.18});
     }
-    function update(next: LoopState) {
+    function update(next: LoopState, instant=false) {
       current = next;
       const pose = {think:+(next==="thinking"),code:+(next==="coding"),
         cheer:+(next==="victory"||next==="eureka"),shades:+(next==="cool")};
       reaction?.kill();
-      if (reduce.matches || !visible) { Object.assign(state,pose); paint(); }
+      if (instant || reduce.matches || !visible) { Object.assign(state,pose); paint(); }
       else {
         reaction=gsap.to(state,{...pose,duration:.34,ease:"power2.out"});
         if (next==="hello" || next==="victory") greet();
@@ -122,10 +122,7 @@ export function Friend({pose, curtain=false}: {pose: LoopState; curtain?: boolea
       Object.assign(action,resting);
       Object.assign(state,resting);
       const animate = visible && !document.hidden && !reduce.matches;
-      const wasVisible=visible;
-      visible=false;
-      update(current);
-      visible=wasVisible;
+      update(current,true);
       if (animate) {
         last=gsap.ticker.time;
         gsap.ticker.add(tick);
@@ -140,7 +137,11 @@ export function Friend({pose, curtain=false}: {pose: LoopState; curtain?: boolea
     function launch() {
       visible=true;
       sync();
-      play();
+      // Finish the welcome before the 560 ms navigation deadline.
+      if (!reduce.matches) active=gsap.timeline()
+        .to(action,{lift:1.75,duration:.19,ease:"power2.out"})
+        .to(action,{lift:0,duration:.25,ease:"bounce.out"})
+        .to(action,{burst:1,duration:.45,ease:"none"},.08);
     }
     function land() { visible=false; sync(); }
     const curtainNode = node.parentElement!;

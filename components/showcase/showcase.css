@@ -217,7 +217,7 @@ html:has(.ud-dialog[open]) { overflow:hidden }
   .ud-pair { width:min(71vw,max(222px,40svh)); left:50%; top:50% }
   .ud-angle { transform:rotateX(19deg) rotateY(-16deg) rotateZ(14deg) }
   .ud-angle:last-child { transform:rotateX(19deg) rotateY(-16deg) rotateZ(14deg) }
-  .ud-films { left:50%; translate:-50%; gap:8px }
+  .ud-films { left:0; right:0; width:max-content; margin-inline:auto; gap:8px }
   .ud .ud-tile { width:min(19vw,84px); border-radius:9px }
   .ud-caption { left:0; right:0; text-align:center; bottom:calc(var(--pad) + min(13vw,58px) + 18px) }
   .ud-use { gap:5px; font-size:15px; letter-spacing:-.02em }
