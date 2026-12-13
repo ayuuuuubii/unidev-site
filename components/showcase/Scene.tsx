@@ -18,19 +18,28 @@ export function Sky({ enabled = true }: { enabled?: boolean }) {
     if (device.connection?.saveData || navigator.hardwareConcurrency <= 4 || !enabled) return;
     const mq = matchMedia("(min-width: 769px) and (prefers-reduced-motion: no-preference)");
     const node = box.current!;
-    const test = document.createElement("canvas").getContext("webgl2");
-    if (!test) return;
-    test.getExtension("WEBGL_lose_context")?.loseContext();
+    let supported: boolean | undefined;
+    let timer: number;
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting && mq.matches));
     const sync = () => {
       observer.disconnect();
-      if (mq.matches && !document.hidden) observer.observe(node);
-      else setVisible(false);
+      clearTimeout(timer);
+      if (!mq.matches || document.hidden) { setVisible(false); return; }
+      // Let the entrance finish before asking the GPU to compile the plane.
+      timer = window.setTimeout(() => {
+        if (supported === undefined) {
+          const test = document.createElement("canvas").getContext("webgl2");
+          supported = !!test;
+          test?.getExtension("WEBGL_lose_context")?.loseContext();
+        }
+        if (supported) observer.observe(node);
+      }, 1200);
     };
     sync();
     mq.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
     return () => {
+      clearTimeout(timer);
       observer.disconnect();
       mq.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);

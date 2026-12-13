@@ -77,7 +77,7 @@ export function StartStudio() {
           <div><p>Start from a design</p><Link href="/designs">Browse all <ArrowUpRight size={16}/></Link></div>
           <div>{DESIGNS.map(d => <button key={d.app} aria-pressed={picked?.id === d.app} onClick={() => {
             setReference(refById(d.app)); input.current?.focus();
-          }}><span className={"ud-swatch ud-" + d.app}><Phone slug={d.slug} /></span>{d.name}</button>)}</div>
+          }}><div className={"ud-swatch ud-" + d.app}><Phone slug={d.slug} /></div>{d.name}</button>)}</div>
         </section>
       </main>
     </div>

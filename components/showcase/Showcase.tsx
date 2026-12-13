@@ -22,7 +22,7 @@ const poses: LoopState[] = ["hello", "thinking", "coding", "victory"];
 function ShowcaseHero() {
   const [index, setIndex] = useState(0);
   const scope = useRef<HTMLElement>(null);
-  const start = useRef(0);
+  const start = useRef({ x: 0, y: 0 });
   const current = slides[index];
   useGSAP(() => {
     const mm = gsap.matchMedia();
@@ -36,8 +36,12 @@ function ShowcaseHero() {
   const move = (delta: number) => setIndex(i => gsap.utils.wrap(0, slides.length, i + delta));
   return <section ref={scope} className={"ud-hero ud-" + current.app} aria-label="Featured apps" aria-roledescription="carousel"
     onKeyDown={e => { if (e.key === "ArrowRight") move(1); if (e.key === "ArrowLeft") move(-1); }}
-    onTouchStart={e => { start.current = e.touches[0].clientX; }}
-    onTouchEnd={e => { const dx = e.changedTouches[0].clientX - start.current; if (Math.abs(dx) > 65) move(dx < 0 ? 1 : -1); }}>
+    onTouchStart={e => { start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
+    onTouchEnd={e => {
+      const touch = e.changedTouches[0];
+      const dx = touch.clientX - start.current.x;
+      if (Math.abs(dx) > Math.max(65, Math.abs(touch.clientY - start.current.y))) move(dx < 0 ? 1 : -1);
+    }}>
     <Sky enabled={index === 0} />
     <div className="ud-wash" />
     <div className="ud-parallax">

@@ -341,7 +341,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
             <label htmlFor="st-chat" className="sr-only">{saved ? "Ask for a change" : "Add details to your idea"}</label>
             <input id="st-chat" value={draft} disabled={gen.busy} onChange={(e) => setDraft(e.target.value)} placeholder={saved ? (selScreen ? `Change ${target?.element ? "this element" : selScreen.title}…` : "Ask for a change, or a new page…") : "Add details: colours, screens, mood…"} className="min-w-0 flex-1 bg-transparent text-[14px] text-[#0F2A22] outline-none placeholder:text-[#7c958a]" />
             <button type="submit" aria-label={saved ? "Send" : "Add"} disabled={gen.busy} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#161819] hover:bg-[#343639] disabled:opacity-50">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2B1400" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
             </button>
           </form>
         </aside>

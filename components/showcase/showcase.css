@@ -247,3 +247,17 @@ html:has(.ud-dialog[open]) { overflow:hidden }
   .ud-intro h1 > span + span { opacity:1 }
   .ud-compose { background:white }
 }
+
+.ud-tile .ud-phone { pointer-events:none }
+.ud-hero.ud-vela .ud-caption { text-shadow:0 1px 5px #000 }
+.ud-hero.ud-vela .ud-wash { background:linear-gradient(90deg,#140a0180,transparent 60%),linear-gradient(0deg,#1408009c,transparent 25%) }
+@media (max-width:700px) and (max-height:720px) {
+  .ud-pair { top:49%; width:min(66vw,35svh) }
+  .ud-hero .ud-intro { top:78px }
+  .ud-caption { bottom:calc(var(--pad) + min(13vw,58px) + 10px) }
+}
+@media (max-width:350px) {
+  .ud-nav .ud-brand,.ud-nav .ud-start { padding-inline:10px }
+  .ud-hero .ud-intro h1 { font-size:30px }
+}
+
