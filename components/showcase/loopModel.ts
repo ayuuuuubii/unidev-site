@@ -5,7 +5,7 @@ const milk = 0xffe6b9, mocha = 0xa57964, ink = 0x281e25;
 const pi = Math.PI;
 export const resting = {
   yaw: 0, pitch: 0, roll: 0, lift: 0, stretch: 1, cheer: 0, toss: 0, lid: 0,
-  wave: 0, think: 0, code: 0, shades: 0, gazeX: 0, gazeY: 0, burst: 0, wink: 0,
+  cover:0, peek:0, approve:0, wave: 0, think: 0, code: 0, shades: 0, gazeX: 0, gazeY: 0, burst: 0, wink: 0,
 };
 export type Pose = typeof resting;
 
@@ -70,15 +70,46 @@ export function loopModel(ctx: CanvasRenderingContext2D, size: number) {
       }
     }
 
-    const typing = p.code*Math.sin(19*t);
-    const raised = joint(body,6,2,4.8, .14+.25*p.code, -.12-.41*p.code-.4*p.think,
-      -.78+p.wave*.46-.55*p.cheer+(-1.85+.11*Math.sin(13*t))*p.think+3.44*p.code+.07*typing+.06*Math.sin(3*t));
-    box(raised,gold,2.5,0,0,6,2.05,2.35);
-    box(raised,honey,6.1,0,0,2.4,2.42,2.55);
-    box(raised,honey,7.36,0,0,.75,1.4,1.65);
-    const paw = joint(body,-6,2.15,4.05,-.28+.65*p.cheer+.12*typing,-.19,-.1);
-    box(paw,gold,0,.25,1,2.24,2.25,3.9);
-    box(paw,honey,0,.1,3.18,2.6,2.25,2.4);
+    // Hinged forearms move over the eyes. Separate fingers open a gap on reveal.
+    const blend=p.cover;
+    if (blend>0) {
+      for(const side of [-1,1]) {
+        const peek=side>0?p.peek:0;
+        const shoulder=joint(body,side*5.8,2.1,5.25,0,0,side*(.29+blend*2.15));
+        const hand=joint(body,side*(6.1-3.1*blend),2.3-4.25*blend,7.3);
+        box(shoulder,gold,0,2.25,1.05,2.15,5.3,1.8);
+        box(hand,honey,0,1.05+.6*peek,0,3.8,1.46,1.75);
+        box(hand,honey,0,-.32-.38*peek,0,3.85,1.33,1.76);
+        box(hand,gold,0,-1.44-.38*peek,0,3.12,.98,1.7);
+        box(hand,gold,side*1.68,.37,0,.73,2.65,1.68);
+      }
+    }
+    if(blend<1) {
+      const typing = p.code*Math.sin(19*t);
+      const raised = joint(body,6,2,4.8, .14+.25*p.code, -.12-.41*p.code-.4*p.think,
+        -.78+p.wave*.46-.55*p.cheer+(-1.85+.11*Math.sin(13*t))*p.think+3.44*p.code+.07*typing+.06*Math.sin(3*t));
+      // Retract the waving arm as the hands rise or the thumb turns up.
+      for(let i=1;i<=3;i++) {
+        const k=(1-blend)*(1-.99*p.approve);
+        raised[i]=[raised[i][0]*k,raised[i][1]*k,raised[i][2]*k];
+      }
+      box(raised,gold,2.5,0,0,6,2.05,2.35);
+      box(raised,honey,6.1,0,0,2.4,2.42,2.55);
+      box(raised,honey,7.36,0,0,.75,1.4,1.65);
+      const paw = joint(body,-6,2.15,4.05,-.28+.65*p.cheer+.12*typing,-.19,-.1);
+      for(let i=1;i<=3;i++) paw[i]=[paw[i][0]*(1-blend),paw[i][1]*(1-blend),paw[i][2]*(1-blend)];
+      box(paw,gold,0,.25,1,2.24,2.25,3.9);
+      box(paw,honey,0,.1,3.18,2.6,2.25,2.4);
+      if(p.approve>0) {
+        const up=joint(body,6,2,5.2,0,0,-.23);
+        const k=p.approve;
+        for(let i=1;i<=3;i++) up[i]=[up[i][0]*k,up[i][1]*k,up[i][2]*k];
+        box(up,gold,1.7,0,0,4.5,2.25,2.25);
+        box(up,honey,5,-.05,0,3.6,3.3,2.6);
+        box(up,honey,4.25,-2,0,1.5,3.3,2.1);
+        box(up,honey,6.65,-.2,0,1.18,2.3,2.25);
+      }
+    }
 
     // Independent hinge and spin axis let the laptop kickflip while LOOP stays put.
     const laptop = joint(camera,-3.35+3.1*p.toss,7.22-9*p.toss,7.55,0,0,-.22*p.toss);

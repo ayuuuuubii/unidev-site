@@ -14,8 +14,8 @@ export default function LoginPage({ searchParams }: { searchParams: Search }) {
   return (
     <AuthShell>
       <header>
-        <h1>Sign in</h1>
-        <p style={{ color: "var(--mk-ink-2)" }}>Get back to your apps, your projects and the studio.</p>
+        <h1>Welcome back</h1>
+        <p style={{ color: "var(--mk-ink-2)" }}>Pick up where you left off in uniDev Studio.</p>
       </header>
       <Suspense fallback={<div style={{ minHeight: 320 }} />}>
         <Form searchParams={searchParams} />

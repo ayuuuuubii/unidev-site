@@ -34,10 +34,11 @@ function stunt(p: Pose, index: number) {
   return tl;
 }
 
-export function Friend({pose, curtain=false}: {pose: LoopState; curtain?: boolean}) {
+export type FriendPose = LoopState | "look" | "cover" | "peek" | "approve";
+export function Friend({pose, curtain=false}: {pose: FriendPose; curtain?: boolean}) {
   const root = useRef<HTMLSpanElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const interact = useRef<{play:()=>void; greet:()=>void; update:(pose:LoopState)=>void} | null>(null);
+  const interact = useRef<{play:()=>void; greet:()=>void; update:(pose:FriendPose)=>void} | null>(null);
   useGSAP(() => {
     const node = root.current!, surface = canvas.current!;
     const ctx = surface.getContext("2d");
@@ -48,14 +49,15 @@ export function Friend({pose, curtain=false}: {pose: LoopState; curtain?: boolea
     surface.width = surface.height = size;
     const draw = loopModel(ctx,size);
     const action = {...resting}, state = {...resting};
-    let current: LoopState = "hello";
+    let current: FriendPose = "hello";
     let move = 0, queued = false, visible = false, last = 0, clock = 0;
     let active: gsap.core.Timeline | undefined;
     let wave: gsap.core.Timeline | undefined;
     let reaction: gsap.core.Tween | undefined;
     let targetX = 0, targetY = 0;
     const paint = () => {
-      draw({...action, gazeX:state.gazeX, gazeY:state.gazeY,
+      draw({...action, gazeX:current==="look"?1:state.gazeX, gazeY:current==="look" ? .16:state.gazeY,
+        cover:state.cover, peek:state.peek, approve:state.approve,
         wave:state.wave*(1-action.cheer), think:state.think*(1-action.cheer),
         code:state.code*(1-action.cheer), cheer:Math.max(state.cheer,action.cheer),
         wink:state.wink, shades:Math.abs(state.shades-action.shades)},clock);
@@ -94,16 +96,16 @@ export function Friend({pose, curtain=false}: {pose: LoopState; curtain?: boolea
         .to(state,{wave:-1,duration:.19,repeat:3,yoyo:true,ease:"sine.inOut"})
         .to(state,{wave:0,duration:.18});
     }
-    function update(next: LoopState, instant=false) {
+    function update(next: FriendPose, instant=false) {
       current = next;
-      const pose = {wink:+(next==="bug"||next==="sleep"),think:+(next==="thinking"||next==="bug"||next==="sleep"),code:+(next==="coding"),
+      const pose = {cover:+(next==="cover"||next==="peek"),peek:+(next==="peek"),approve:+(next==="approve"),wink:+(next==="bug"||next==="sleep"),think:+(next==="thinking"||next==="bug"||next==="sleep"),code:+(next==="coding"),
         cheer:+(next==="victory"||next==="eureka"),shades:+(next==="cool")};
       reaction?.kill();
       if (instant || reduce.matches || !visible) { Object.assign(state,pose); paint(); }
       else {
         reaction=gsap.to(state,{...pose,duration:.34,ease:"power2.out"});
         if (next==="hello" || next==="victory") greet();
-        if (next==="victory" && node.closest(".st-workspace") && !active) { move=0; play(); }
+        if (next==="victory" && node.closest(".st-workspace,.ua") && !active) { move=0; play(); }
       }
     }
     function track(event: PointerEvent) {
@@ -170,8 +172,9 @@ export function Friend({pose, curtain=false}: {pose: LoopState; curtain?: boolea
     };
   },{scope:root});
   useGSAP(()=>{ interact.current?.update(pose); },{dependencies:[pose],scope:root});
+  const still = ["look","cover","peek","approve"].includes(pose) ? "hello" : pose;
   const figure = <span className="ud-friend" ref={root} aria-hidden="true">
-    <Image unoptimized width="220" height="220" src={`/studio/loop/loop-${pose}-still.webp`} alt="" />
+    <Image unoptimized width="220" height="220" src={`/studio/loop/loop-${still}-still.webp`} alt="" />
     <canvas ref={canvas} />
   </span>;
   return curtain ? figure : <button type="button" className="ud-play" aria-label="Play a trick with LOOP"

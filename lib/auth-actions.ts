@@ -58,10 +58,10 @@ export async function signUp(_: AuthState, f: FormData): Promise<AuthState> {
   return { ok: `We sent a confirmation link to ${email}. Open it to activate your account.`, email };
 }
 
-export async function resendConfirmation(email: string): Promise<AuthState> {
+export async function resendConfirmation(email: string, next = "/account"): Promise<AuthState> {
   if (!EMAIL.test(email)) return { error: "Enter a valid email address." };
   const supabase = await supabaseServer();
-  const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${await origin()}/auth/callback?next=/account` } });
+  const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(safeNext(next))}` } });
   if (error?.status === 429) return { error: "Please wait a minute before asking for another email.", email };
   return { ok: `If ${email} is waiting for confirmation, a new link is on its way.`, email };
 }

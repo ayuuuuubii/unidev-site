@@ -15,7 +15,7 @@ export default function RegisterPage({ searchParams }: { searchParams: Search })
     <AuthShell>
       <header>
         <h1>Create your account</h1>
-        <p style={{ color: "var(--mk-ink-2)" }}>One account keeps every app you design, with its versions. Your first 2 generations are free.</p>
+        <p style={{ color: "var(--mk-ink-2)" }}>Save your projects and get two free generations.</p>
       </header>
       <Suspense fallback={<div style={{ minHeight: 420 }} />}>
         <Form searchParams={searchParams} />

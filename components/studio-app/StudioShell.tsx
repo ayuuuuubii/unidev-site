@@ -281,7 +281,20 @@ export function StudioShell({ prompt, refApp: originalRef, onClose, initial }: {
             <button type="button" aria-label="Undo" title="Undo" disabled={saved?!gen.canUndo:working||!notes.length} onClick={()=>historyStep(false)}><Undo2/></button>
             <button type="button" aria-label="Redo" title="Redo" disabled={saved?!gen.canRedo:working||!redoNotes.length} onClick={()=>historyStep(true)}><Redo2/></button>
           </div>);
-  const displayPose=draft && !working?"thinking":loop;
+  const [returned,setReturned]=useState(false);
+  useEffect(()=>{
+    if(!gen.me?.signedIn || initial) return;
+    let pending=false;
+    try {
+      pending=sessionStorage.getItem("unidev:loop-return")==="1";
+      sessionStorage.removeItem("unidev:loop-return");
+    } catch {}
+    if(!pending) return;
+    const start=window.setTimeout(()=>setReturned(true),350);
+    const stop=window.setTimeout(()=>setReturned(false),2250);
+    return ()=>{clearTimeout(start);clearTimeout(stop);};
+  },[gen.me?.signedIn,initial]);
+  const displayPose=returned&&!working?"victory":draft && !working?"thinking":loop;
   return (
     <div ref={root} className={`st st-workspace ${geist.className}`}>
       <header className="st-in ws-top">
@@ -503,6 +516,18 @@ const btn = "ws-primary";
 /** uniDev's message in the chat: sign-up, the key form, the live steps or the result, depending on where the customer is. */
 function UniMessage({ gen, refApp, onGenerate }: { gen: ReturnType<typeof useGeneration>; refApp: RefApp | null; onGenerate: () => void }) {
   const { me, state } = gen;
+  function depart() {
+    const actor=document.querySelector(".st-workspace .ws-actor");
+    if(!actor)return;
+    const rect=actor.getBoundingClientRect();
+    try {
+      sessionStorage.setItem("unidev:loop-entry", JSON.stringify([(rect.x+rect.width/2)/innerWidth,(rect.y+rect.height/2)/innerHeight,Date.now()]));
+      sessionStorage.setItem("unidev:loop-return","1");
+    } catch {}
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      actor.animate([{translate:"0 0"},{translate:"0 -24px"},{translate:"0 0"}],{duration:380,easing:"ease-out"});
+    }
+  }
   const ready = gen.screens.filter((s) => s.html).length;
   const keyOk = KEY_RE.test(gen.apiKey.trim());
   let body: React.ReactNode;
@@ -516,8 +541,8 @@ function UniMessage({ gen, refApp, onGenerate }: { gen: ReturnType<typeof useGen
         </p>
         <p>Sign up to turn your brief into an app with your own AI key. Your first two generations are free on uniDev.</p>
         <div className="flex flex-wrap gap-2">
-          <Link href="/register?next=%2Fstudio%2Fnew" className={btn}>Create free account</Link>
-          <Link href="/login?next=%2Fstudio%2Fnew" className="rounded-full px-3 py-2 text-[14px] font-semibold text-[#6043d6] hover:text-[#17171a]">Sign in</Link>
+          <Link href="/register?next=%2Fstudio%2Fnew" onNavigate={depart} className={btn}>Create free account</Link>
+          <Link href="/login?next=%2Fstudio%2Fnew" onNavigate={depart} className="rounded-full px-3 py-2 text-[14px] font-semibold text-[#6043d6] hover:text-[#17171a]">Sign in</Link>
         </div>
       </>
     );
