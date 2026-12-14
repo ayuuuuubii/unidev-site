@@ -29,6 +29,18 @@ export default function AgentsPage() {
         <div className="mk-way"><AgentStack className="mk-way-agents" /><h2>Your AI agent</h2><p>Claude, Codex, OpenCode, Cursor, Gemini or Copilot reads your designs and builds on them.</p></div>
       </div>
 
+      <section className="mk-box">
+        <h2>What your agent gets in uniDev</h2>
+        <p style={{ color: "var(--mk-ink-2)" }}>Your agent does the work with your own AI account. uniDev gives it our method, our knowledge and our parts, and keeps the result in your Studio.</p>
+        <ul className="mk-agent-gets">
+          <li><b>uniDev Skills</b><span>Our step-by-step methods: Mobile App Designer, Mobile UX Flow, Design System Architect, Visual Quality Auditor, React Native Implementation. In Claude Code they show up as commands.</span></li>
+          <li><b>Knowledge Base</b><span>120 rules on mobile UI/UX, accessibility, navigation, states, design systems, styles and React Native. Your agent reads only what the task needs.</span></li>
+          <li><b>Library</b><span>Open-source components, icons, fonts and colors, and our React Native motion effects with their code.</span></li>
+          <li><b>Your Studio</b><span>Your agent creates apps and changes them. Each change is a new version you see in the Studio right away, with Undo.</span></li>
+          <li><b>Token counter</b><span>Before each generation your agent tells you about how many tokens it will cost, and the Studio shows the tokens of every version.</span></li>
+        </ul>
+      </section>
+
       <AgentGuide url={mcpUrl()} example="your app design" />
 
       <section className="mk-box" style={{ gap: 12 }}>

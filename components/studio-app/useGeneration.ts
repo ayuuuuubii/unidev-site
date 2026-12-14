@@ -55,6 +55,7 @@ export function useGeneration(initial?: Initial) {
   const [model, setModelState] = useState(() => stored(MODEL, "claude-sonnet-5-5"));
   const [state, setState] = useState<GenState>(initial ? "done" : "idle");
   const [steps, setSteps] = useState<string[]>([]);
+  const [usage, setUsage] = useState<{ input: number; output: number } | null>(null);
   const [error, setError] = useState("");
   const [appName, setAppName] = useState(initial?.appName ?? "");
   const [screens, setScreens] = useState<GenScreen[]>(initial?.screens ?? []);
@@ -130,6 +131,10 @@ export function useGeneration(initial?: Initial) {
       let finished = false;
       await readLines(res, (e) => {
         if (e.type === "step") setSteps((s) => [...s, e.text as string]);
+        else if (e.type === "usage") {
+          const u = e.usage as { input: number; output: number };
+          setUsage(u);
+        }
         else if (e.type === "plan") {
           const plan = e.plan as { appName: string; screens: { id: string; title: string }[] };
           setAppName(plan.appName);
@@ -183,6 +188,10 @@ export function useGeneration(initial?: Initial) {
       let finished = false;
       await readLines(res, (e) => {
         if (e.type === "step") setSteps((s) => [...s, e.text as string]);
+        else if (e.type === "usage") {
+          const u = e.usage as { input: number; output: number };
+          say(`This change used ${(u.input + u.output).toLocaleString("en")} tokens (${u.input.toLocaleString("en")} in, ${u.output.toLocaleString("en")} out), billed by your AI provider.`);
+        }
         else if (e.type === "reply") say(e.text as string);
         else if (e.type === "screens") {
           const next = e.screens as { id: string; title: string }[];
@@ -240,7 +249,7 @@ export function useGeneration(initial?: Initial) {
   }, [projectId, busy, trail]);
 
   return {
-    me, apiKey, setApiKey, model, setModel, state, steps, error, appName, screens, projectId, generate,
+    me, apiKey, setApiKey, model, setModel, state, steps, usage, error, appName, screens, projectId, generate,
     edit, undo, busy, chat, shareId: initial?.shareId ?? null, canUndo: Boolean(projectId) && trail.length > 1 && !busy,
   };
 }

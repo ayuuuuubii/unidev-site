@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "sync": "node scripts/sync-unidev.mjs",
+    "sync:intel": "node --env-file-if-exists=.env.local scripts/sync-intel.mjs",
     "import:all": "node scripts/library-sync.mjs all",
     "import:components": "node scripts/library-sync.mjs components",
     "import:resources": "node scripts/library-sync.mjs resources",

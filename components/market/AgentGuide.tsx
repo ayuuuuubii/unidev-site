@@ -112,7 +112,8 @@ export function AgentGuide({ url, example }: { url: string; example: string }) {
       <section className="mk-box">
         <h2>Things you can ask</h2>
         <ul className="mk-howto">
-          <li>&ldquo;Show me what&apos;s in my uniDev account.&rdquo;</li>
+          <li>&ldquo;Design a meal-planning app with uniDev. How many tokens will it cost?&rdquo;</li>
+          <li>&ldquo;Open my app in uniDev and make the checkout screen clearer, using uniDev&apos;s rules for forms.&rdquo;</li>
           <li>&ldquo;Take {example} and rebrand it for my bakery. Here are our name, colours and menu.&rdquo;</li>
           <li>&ldquo;Read the home screen of {example} and fill it with the data from this spreadsheet.&rdquo;</li>
           <li>In a coding agent: &ldquo;Download {example} into this folder and connect it to my API.&rdquo;</li>

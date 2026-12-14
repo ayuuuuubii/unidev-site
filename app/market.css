@@ -840,3 +840,7 @@ span.mk-phone, span.mk-phone-screen { display: block; }
 .mk-agent-panel { display: grid; gap: 12px; padding-top: 6px; }
 .mk-agent-panel h3 { font-size: 16px; margin-top: 4px; }
 .mk-box, .mk-agent-panel { grid-template-columns: minmax(0, 1fr); }
+.mk-agent-gets { display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
+.mk-agent-gets li { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--mk-soft); }
+.mk-agent-gets b { font: 700 15px/1.3 var(--mk-display); color: var(--mk-ink); }
+.mk-agent-gets span { color: var(--mk-ink-2); font-size: 14.5px; line-height: 1.5; }

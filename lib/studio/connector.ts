@@ -1,7 +1,8 @@
 import "server-only";
 import { z } from "zod";
 import { AUDITOR, cleanHtml, DESIGNER, PlanSchema, SCREEN_RULES, type Doc } from "@/lib/studio/pipeline";
-import { createProject, freeLeft } from "@/lib/studio/store";
+import { createProject, freeLeft, ownedProject, saveVersion, version } from "@/lib/studio/store";
+import { estimateEdit, estimateGeneration, fmt, tokensOf } from "@/lib/studio/tokens";
 import { REF_APPS, refById } from "@/components/studio-app/launch";
 import { siteUrl } from "@/lib/polar";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -87,11 +88,53 @@ export const STUDIO_TOOLS = [
   {
     name: "list_my_apps",
     title: "List my studio apps",
-    description: "Lists the apps the customer designed in the uniDev Studio, newest first, with their studio links.",
+    description: "Lists the apps the customer designed in the uniDev Studio, newest first, with their ids and studio links. Use an id with open_app.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
+  {
+    name: "open_app",
+    title: "Open an app from the studio",
+    description: "Opens one of the customer's studio apps at its latest version: the plan (design system, tabs, screens), the list of screens with their sizes, the edit rules and the expected token cost of a change. Pass screen ids to also get their HTML; read only the screens the change needs. Then call update_app.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        app: { type: "string", description: "The app's id or studio link, from list_my_apps." },
+        screens: { type: "array", items: { type: "string" }, maxItems: 12, description: "Optional: ids of the screens whose HTML you need." },
+      },
+      required: ["app"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "update_app",
+    title: "Save a change to a studio app",
+    description: "Saves your change to a studio app as a new version: the screens you changed or added (complete HTML documents following the screen rules), the screens to remove, and the plan if it changed. uniDev checks every screen, keeps the other screens as they are, and the customer sees the new version in the studio right away (Undo brings back the one before). Changes are free.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        app: { type: "string", description: "The app's id or studio link." },
+        base_version: { type: "integer", description: "The version open_app returned. The save is refused if the app changed since, so nothing is overwritten." },
+        note: { type: "string", description: "What changed, in a few words, as the customer would say it." },
+        screens: {
+          type: "array",
+          maxItems: 12,
+          items: { type: "object", properties: { id: { type: "string" }, title: { type: "string" }, html: { type: "string" } }, required: ["id", "html"], additionalProperties: false },
+          description: "Changed or new screens. A new id adds a screen at the end.",
+        },
+        remove: { type: "array", items: { type: "string" }, maxItems: 11, description: "Optional: ids of screens to remove." },
+        plan: { type: "object", description: "Optional: the full updated plan, when the design system, tabs or screen list changed." },
+      },
+      required: ["app", "base_version", "note"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
 ] as const;
+
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+const appId = (v: unknown) => (typeof v === "string" ? v.match(UUID)?.[0] ?? null : null);
 
 type Content = { type: "text"; text: string } | { type: "image"; data: string; mimeType: string };
 type Result = { content: Content[]; isError?: boolean; structuredContent?: Record<string, unknown> };
@@ -143,7 +186,10 @@ export async function callStudioTool(userId: string, name: string, args: Record<
         `## Step 3: check your work\nBefore saving, review every screen as the auditor would and fix what fails:\n${AUDITOR}`,
         "## Step 4: save\nCall save_app with the idea, the seed, the design object, the plan and the 6 screens (same ids and order as the plan). Then give the customer the studio link it returns.",
       ].join("\n\n");
-      const content: Content[] = [{ type: "text", text: JSON.stringify({ idea: idea.data, reference: ref ? `${ref.name} (${ref.kind}): use the image below for quality and feel only, never copy it` : null, free_generations_left: left, seed: dir?.seed ?? null, design }, null, 2) }, { type: "text", text: brief }];
+      const est = await estimateGeneration();
+      const briefTokens = tokensOf(brief);
+      const tokens = { estimated_total: `about ${fmt(est.low)} to ${fmt(est.high)} tokens in your agent`, uniDev_sends: `${fmt(briefTokens)} tokens of instructions now, about 6k with library_kit`, you_write: `about ${fmt(est.output)} tokens (plan and 6 screens)`, note: "Tell the customer this estimate before you start. Your agent's own instructions and thinking come on top." };
+      const content: Content[] = [{ type: "text", text: JSON.stringify({ idea: idea.data, reference: ref ? `${ref.name} (${ref.kind}): use the image below for quality and feel only, never copy it` : null, free_generations_left: left, seed: dir?.seed ?? null, design, tokens }, null, 2) }, { type: "text", text: brief }];
       if (ref) {
         const img = await coverImage(ref.slug);
         if (img) content.push(img);
@@ -181,10 +227,12 @@ export async function callStudioTool(userId: string, name: string, args: Record<
       if (left === null) return fail("Could not check your free generations. Try again in a moment.");
       if (left <= 0) return fail("You have used your 2 free generations. Plans are coming soon.");
       const ref = args.reference ? refById(String(args.reference)) : null;
-      const saved = await createProject({ userId, idea: idea.data, referenceApp: ref?.id ?? null, doc, provider: "connector", model: "customer-claude" });
+      // Estimated: what uniDev sent (the generate_app brief and a typical library kit) and what the agent wrote.
+      const spent = { input: tokensOf(DESIGNER + SCREEN_RULES + AUDITOR) + 2500 + 6000, output: tokensOf(JSON.stringify({ plan: plan.data, screens })), source: "estimated" as const };
+      const saved = await createProject({ userId, idea: idea.data, referenceApp: ref?.id ?? null, doc, provider: "connector", model: "customer-agent", tokens: spent });
       if ("error" in saved) return fail(saved.error === "limit" ? "You have used your 2 free generations. Plans are coming soon." : "The app could not be saved right now. Try again in a moment.");
       const projectId = saved.id;
-      return json({ saved: true, app: plan.data.appName, studio_url: `${siteUrl()}/studio/p/${projectId}`, free_generations_left: Math.max(0, left - 1), library_credits: library ? [...library.credits.map((c) => `${c.title}${c.author ? ` by ${c.author}` : ""} (${c.license})`), ...(library.icons ? [`${library.icons.set} icons (${library.icons.license})`] : []), ...(library.fonts ?? []).map((f) => `${f.family} font (${f.license})`)] : [], note: "Open the studio link to see the screens on iPhone and Android and ask for changes." });
+      return json({ saved: true, app: plan.data.appName, studio_url: `${siteUrl()}/studio/p/${projectId}`, app_id: projectId, version: 1, free_generations_left: Math.max(0, left - 1), tokens: { estimated: spent.input + spent.output, input: spent.input, output: spent.output, note: "Estimate of what uniDev sent and what you wrote; shown in the studio's Tokens panel." }, library_credits: library ? [...library.credits.map((c) => `${c.title}${c.author ? ` by ${c.author}` : ""} (${c.license})`), ...(library.icons ? [`${library.icons.set} icons (${library.icons.license})`] : []), ...(library.fonts ?? []).map((f) => `${f.family} font (${f.license})`)] : [], note: "Open the studio link to see the screens on iPhone and Android and ask for changes." });
     }
 
     case "library_kit": {
@@ -200,8 +248,73 @@ export async function callStudioTool(userId: string, name: string, args: Record<
     case "list_my_apps": {
       const { data, error } = await supabaseAdmin().from("studio_projects").select("id, title, updated_at").eq("user_id", userId).order("updated_at", { ascending: false }).limit(50);
       if (error) return fail("Could not load your apps. Try again in a moment.");
-      const apps = (data ?? []).map((p) => ({ title: p.title, edited: p.updated_at, studio_url: `${siteUrl()}/studio/p/${p.id}` }));
+      const apps = (data ?? []).map((p) => ({ id: p.id, title: p.title, edited: p.updated_at, studio_url: `${siteUrl()}/studio/p/${p.id}` }));
       return json(apps.length ? { apps } : { apps, note: "No apps yet. Use generate_app to design one." });
+    }
+
+    case "open_app": {
+      const id = appId(args.app);
+      const project = id ? await ownedProject(userId, id) : null;
+      if (!project) return fail("No app with that id in your studio. Call list_my_apps for the ids.");
+      const latest = await version(project.id);
+      if (!latest) return fail("This app has no saved version yet.");
+      const want = new Set(Array.isArray(args.screens) ? (args.screens as unknown[]).map(String) : []);
+      const appChars = JSON.stringify(latest.doc).length;
+      const est = estimateEdit(appChars, Math.max(1, want.size));
+      const index = latest.doc.screens.map((s) => ({ id: s.id, title: s.title, kb: Math.round(s.html.length / 1024) }));
+      const content: Content[] = [
+        { type: "text", text: JSON.stringify({ app_id: project.id, title: project.title, version: latest.n, studio_url: `${siteUrl()}/studio/p/${project.id}`, screens: index, tokens: { per_change: `about ${fmt(est.total)} tokens for ${Math.max(1, want.size)} screen${want.size > 1 ? "s" : ""} (read and rewrite)`, note: "Read only the screens the change needs." } }, null, 2) },
+        { type: "text", text: `## The plan\n${JSON.stringify(latest.doc.plan)}` },
+        { type: "text", text: `## Edit rules\nKeep the plan's design system on every screen. Change only what the customer asked for. Every changed screen is one complete HTML document:\n${SCREEN_RULES}\n\nBefore saving, check each changed screen as the auditor would:\n${AUDITOR}\n\nThen call update_app with app ${project.id}, base_version ${latest.n}, a short note and the changed screens.` },
+      ];
+      for (const s of latest.doc.screens) if (want.has(s.id)) content.push({ type: "text", text: `## Screen ${s.id}: ${s.title}\n${s.html}` });
+      const missing = [...want].filter((w) => !latest.doc.screens.some((s) => s.id === w));
+      if (missing.length) content.push({ type: "text", text: `No screen with id: ${missing.join(", ")}.` });
+      return { content };
+    }
+
+    case "update_app": {
+      const id = appId(args.app);
+      const project = id ? await ownedProject(userId, id) : null;
+      if (!project) return fail("No app with that id in your studio. Call list_my_apps for the ids.");
+      const latest = await version(project.id);
+      if (!latest) return fail("This app has no saved version yet.");
+      if (args.base_version !== latest.n) return fail(`The app changed since you opened it (now version ${latest.n}). Call open_app again and redo the change on the latest version.`);
+      const note = typeof args.note === "string" ? args.note.trim().slice(0, 300) : "";
+      if (!note) return fail("Say what changed in a few words (note).");
+      const incoming = z.array(z.object({ id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,59}$/), title: z.string().max(120).optional(), html: z.string().min(1) })).max(12).safeParse(args.screens ?? []);
+      if (!incoming.success) return fail("Each screen needs an id (kebab-case) and its complete HTML.");
+      const remove = new Set(Array.isArray(args.remove) ? (args.remove as unknown[]).map(String) : []);
+      let plan = latest.doc.plan;
+      if (args.plan !== undefined) {
+        const parsed = PlanSchema.safeParse(args.plan);
+        if (!parsed.success) return fail(`The plan does not match the format: ${zodIssues(parsed.error)}.`);
+        plan = parsed.data;
+      }
+      const problems: string[] = [];
+      const changed = new Map<string, { title?: string; html: string }>();
+      for (const s of incoming.data) {
+        const { html, problems: p } = cleanHtml(s.html);
+        p.forEach((x) => problems.push(`${s.id}: ${x}`));
+        changed.set(s.id, { title: s.title, html });
+      }
+      if (problems.length) return fail(`Fix these screens, then call update_app again:\n- ${problems.join("\n- ")}`);
+      if (!changed.size && !remove.size && args.plan === undefined) return fail("Nothing to save: send changed screens, screens to remove or an updated plan.");
+      const screens: Doc["screens"] = latest.doc.screens
+        .filter((s) => !remove.has(s.id))
+        .map((s) => (changed.has(s.id) ? { id: s.id, title: changed.get(s.id)!.title ?? s.title, html: changed.get(s.id)!.html } : s));
+      for (const [sid, s] of changed) if (!latest.doc.screens.some((x) => x.id === sid)) screens.push({ id: sid, title: s.title ?? sid, html: s.html });
+      if (screens.length < 1) return fail("An app needs at least one screen.");
+      if (screens.length > 12) return fail("An app can have at most 12 screens.");
+      const doc: Doc = { ...latest.doc, plan, screens };
+      if (JSON.stringify(doc).length > MAX_DOC) return fail("The app would be larger than 2 MB. Simplify the screens.");
+      const written = [...changed.values()].reduce((n, s) => n + s.html.length, 0) + (args.plan !== undefined ? JSON.stringify(plan).length : 0);
+      const read = latest.doc.screens.filter((s) => changed.has(s.id)).reduce((n, s) => n + s.html.length, 0) + JSON.stringify(latest.doc.plan).length + (DESIGNER + SCREEN_RULES + AUDITOR).length;
+      const spent = { input: Math.ceil(read / 3.6), output: Math.ceil(written / 3.6), source: "estimated" as const };
+      const saved = await saveVersion(project.id, latest.n, doc, "ai", note, spent);
+      if (!saved) return fail("The app changed while you were saving. Call open_app again and redo the change.");
+      await supabaseAdmin().from("studio_projects").update({ updated_at: new Date().toISOString(), ...(plan.appName && plan.appName !== project.title ? { title: plan.appName.slice(0, 120) } : {}) }).eq("id", project.id);
+      return json({ saved: true, version: saved.n, changed: [...changed.keys()], removed: [...remove], studio_url: `${siteUrl()}/studio/p/${project.id}`, tokens: { estimated: spent.input + spent.output, input: spent.input, output: spent.output }, note: "The customer sees this version in the studio now; Undo there brings back the one before." });
     }
 
     default:

@@ -35,7 +35,7 @@ export async function POST(req: Request) {
       try {
         const out = await editApp({ apiKey, doc: current.doc, instruction, target, model, emit: send, library: libraryHooks(user.id) });
         if (!out.changed.length) return send({ type: "done", n: current.n });
-        const saved = await saveVersion(project.id, current.n, out.doc, "ai", instruction);
+        const saved = await saveVersion(project.id, current.n, out.doc, "ai", instruction, { ...out.usage, source: "measured" });
         if (!saved) send({ type: "error", message: "Your change could not be saved (the project changed in another tab). Reload and try again." });
         else send({ type: "done", n: saved.n });
       } catch (err) {

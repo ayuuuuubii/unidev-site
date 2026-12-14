@@ -9,6 +9,7 @@ import { STUDIO_MODELS } from "@/lib/studio/limits";
 import { withOs, withScript } from "./frame-html";
 import { SharePanel } from "./SharePanel";
 import { CreditsPanel } from "./CreditsPanel";
+import { TokensPanel } from "./TokensPanel";
 import { useAttachment } from "./useAttachment";
 import type { Attachment } from "./launch";
 import { Loop, LoopPreload, useLoopState } from "./Loop";
@@ -72,6 +73,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
   const [pick, setPick] = useState<Pick | null>(null);
   const [sharing, setSharing] = useState(false);
   const [crediting, setCrediting] = useState(false);
+  const [tokening, setTokening] = useState(false);
   const docs = useRef(new Map<string, HTMLIFrameElement>());
   const [notes, setNotes] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
@@ -250,7 +252,18 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
               Preview
             </Link>
             <div className="relative">
-              <button type="button" aria-expanded={crediting} onClick={() => { setCrediting((v) => !v); setSharing(false); }} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#2C4A3F] hover:bg-[#eef7f2] hover:text-[#0F2A22]">
+              <button type="button" aria-expanded={tokening} onClick={() => { setTokening((v) => !v); setCrediting(false); setSharing(false); }} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#2C4A3F] hover:bg-[#eef7f2] hover:text-[#0F2A22]">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3" /><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" /></svg>
+                Tokens
+              </button>
+              {tokening && (
+                <div role="dialog" aria-label="Tokens" className="absolute right-0 top-11 z-40 w-[320px] rounded-2xl border border-[#dcebe3] bg-white p-4 shadow-[0_24px_50px_-20px_rgba(6,40,30,.45)]">
+                  <TokensPanel key={`${gen.projectId}-${gen.chat.length}-${gen.screens.map((x) => x.html?.length ?? 0).join(".")}`} projectId={gen.projectId} />
+                </div>
+              )}
+            </div>
+            <div className="relative">
+              <button type="button" aria-expanded={crediting} onClick={() => { setCrediting((v) => !v); setSharing(false); setTokening(false); }} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#2C4A3F] hover:bg-[#eef7f2] hover:text-[#0F2A22]">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M14.5 9.5a3.5 3.5 0 1 0 0 5" /></svg>
                 Credits
               </button>
@@ -261,7 +274,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
               )}
             </div>
             <div className="relative">
-              <button type="button" aria-expanded={sharing} onClick={() => { setSharing((v) => !v); setCrediting(false); }} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#2C4A3F] hover:bg-[#eef7f2] hover:text-[#0F2A22]">
+              <button type="button" aria-expanded={sharing} onClick={() => { setSharing((v) => !v); setCrediting(false); setTokening(false); }} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#2C4A3F] hover:bg-[#eef7f2] hover:text-[#0F2A22]">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h3v-3" /></svg>
                 Open on phone
               </button>
@@ -538,6 +551,7 @@ function UniMessage({ gen, refApp, onGenerate }: { gen: ReturnType<typeof useGen
     body = (
       <>
         <p><b className="text-[#0F2A22]">{gen.appName}</b> is ready: {gen.screens.length} screens, for iPhone and Android. Click a screen to open it, or switch the platform at the top.</p>
+        {gen.usage && <p className="rounded-xl bg-white/70 px-3 py-2 text-[13px] text-[#2C4A3F]">This generation used <b className="text-[#0F2A22]">{(gen.usage.input + gen.usage.output).toLocaleString("en")}</b> tokens ({gen.usage.input.toLocaleString("en")} in, {gen.usage.output.toLocaleString("en")} out), billed by your AI provider. Every version&rsquo;s tokens are under <b>Tokens</b> at the top.</p>}
         <p>Ask me for changes below. Each change is saved as a new version, and Undo brings back the one before. Changes are free.</p>
         {!keyOk && <KeyFields gen={gen} />}
         <p className="text-[13px] text-[#5f7a6d]">{me.left > 0 ? `${me.left} free generation${me.left === 1 ? "" : "s"} left.` : "No free generations left. Plans are coming soon."}</p>
@@ -561,6 +575,7 @@ function UniMessage({ gen, refApp, onGenerate }: { gen: ReturnType<typeof useGen
             <button type="submit" disabled={!keyOk} className={btn}>{state === "error" ? "Try again" : "Generate my app"}</button>
             <span className="text-[13px] font-semibold text-[#0e7c61]">{me.left} of 2 free generations left</span>
           </div>
+          <TokenEstimate />
         </form>
       </>
     );
@@ -569,6 +584,19 @@ function UniMessage({ gen, refApp, onGenerate }: { gen: ReturnType<typeof useGen
 }
 
 const KEY_RE = /^sk-ant-[\w-]{20,}$/;
+
+/** Before generating: how many tokens one app usually costs, so the customer knows what their AI will bill. */
+function TokenEstimate() {
+  const [e, setE] = useState<{ low: number; high: number } | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/studio/estimate").then((r) => (r.ok ? r.json() : null)).then((d) => live && d && setE(d)).catch(() => {});
+    return () => { live = false; };
+  }, []);
+  if (!e) return null;
+  const k = (n: number) => `${Math.round(n / 1000)}k`;
+  return <p className="text-[12.5px] leading-[18px] text-[#5f7a6d]">One app usually costs about <b className="text-[#0F2A22]">{k(e.low)} to {k(e.high)} tokens</b> on your AI account. You see the exact count when it&rsquo;s done.</p>;
+}
 
 /** A message from uniDev in the chat. */
 function Bubble({ children }: { children: React.ReactNode }) {

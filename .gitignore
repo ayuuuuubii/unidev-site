@@ -55,3 +55,7 @@ next-env.d.ts
 # agent skills (local tooling, not part of the site)
 /.agents/
 skills-lock.json
+
+# uniDev intelligence: private, kept in Supabase
+.intel-cache.json
+lib/intel/data.json

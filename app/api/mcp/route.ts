@@ -1,8 +1,9 @@
 import { callTool, mcpUrl, rateLimited, resourceMetadataUrl, TOOLS, userFromToken } from "@/lib/mcp";
 import { callStudioTool, STUDIO_TOOLS } from "@/lib/studio/connector";
 import { callLibraryTool, LIBRARY_TOOLS } from "@/lib/library/connector";
+import { callIntelTool, getIntelPrompt, intelPrompts, INTEL_TOOLS } from "@/lib/intel/connector";
 
-const ALL_TOOLS = [...STUDIO_TOOLS, ...LIBRARY_TOOLS, ...TOOLS];
+const ALL_TOOLS = [...STUDIO_TOOLS, ...INTEL_TOOLS, ...LIBRARY_TOOLS, ...TOOLS];
 
 /*
  * The uniDev MCP server (Streamable HTTP, stateless, JSON responses). Claude sends JSON-RPC here with the customer's
@@ -13,14 +14,17 @@ export const maxDuration = 30;
 
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const INSTRUCTIONS =
-  "uniDev Studio designs mobile apps for iOS and Android. When the customer wants a new app designed, call generate_app " +
-  "with their idea, follow the instructions it returns to write the plan and 6 screens yourself, then call save_app and " +
-  "give the customer the studio link. list_my_apps lists their studio apps. Customers who bought designs before can also " +
-  "read them: list_my_designs, then get_design for the file list, then read_file to study the code; when adapting one, " +
-  "keep its structure and styling and replace the sample content with the customer's own brand, text and data. " +
-  "For any design or front-end work, search_library finds real open-source components, sections, templates, dashboards and " +
-  "mobile UI kits; get_library_resource returns the code with its license and the attribution to keep. search_icons, " +
-  "search_fonts and search_colors return icons as SVG, fonts and named colors.";
+  "uniDev is a design workspace for mobile apps (iOS and Android). You are the customer's own agent: uniDev gives you its " +
+  "method, its knowledge and its parts, and keeps the work in the customer's uniDev Studio. " +
+  "1) Method: for a design task, get the matching Skill with get_skill (mobile-app-designer for a new app, mobile-ux-flow " +
+  "for flows, design-system-architect for tokens and components, visual-quality-auditor to review, react-native-implementation " +
+  "for code) and follow it. 2) Knowledge: search_knowledge for the rules the task needs, then read_knowledge for those records; " +
+  "search only for what you need now. 3) Parts: library_kit for an app's design system, components and icons; search_library, " +
+  "search_icons, search_fonts and search_colors for anything else; search_motion for React Native motion with its code. " +
+  "4) Studio: generate_app then save_app creates a new app (tell the customer the token estimate generate_app gives before you " +
+  "start); list_my_apps, open_app and update_app change an existing app, saved as a new version the customer sees in the studio. " +
+  "Customers who bought designs before can read them with list_my_designs, get_design and read_file. Keep every credit comment " +
+  "and licence the library returns.";
 
 type Rpc = { jsonrpc: "2.0"; id?: string | number | null; method: string; params?: Record<string, unknown> };
 const reply = (id: Rpc["id"], result: unknown) => ({ jsonrpc: "2.0", id: id ?? null, result });
@@ -60,7 +64,7 @@ async function handle(msg: Rpc, session: NonNullable<Awaited<ReturnType<typeof u
       const asked = String(p.protocolVersion ?? "");
       return reply(msg.id, {
         protocolVersion: VERSIONS.includes(asked) ? asked : VERSIONS[0],
-        capabilities: { tools: { listChanged: false } },
+        capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } },
         serverInfo: { name: "unidev", title: "uniDev", version: "1.0.0", websiteUrl: mcpUrl().replace(/\/api\/mcp$/, "") },
         instructions: INSTRUCTIONS,
       });
@@ -69,6 +73,12 @@ async function handle(msg: Rpc, session: NonNullable<Awaited<ReturnType<typeof u
       return reply(msg.id, {});
     case "tools/list":
       return reply(msg.id, { tools: ALL_TOOLS });
+    case "prompts/list":
+      return reply(msg.id, { prompts: await intelPrompts() });
+    case "prompts/get": {
+      const prompt = await getIntelPrompt(session.user.id, String(p.name ?? ""), (p.arguments as Record<string, unknown>) ?? {});
+      return prompt ? reply(msg.id, prompt) : error(msg.id, -32602, `Unknown prompt: ${String(p.name ?? "")}`);
+    }
     case "tools/call": {
       const name = String(p.name ?? "");
       if (!ALL_TOOLS.some((t) => t.name === name)) return error(msg.id, -32602, `Unknown tool: ${name}`);
@@ -78,8 +88,9 @@ async function handle(msg: Rpc, session: NonNullable<Awaited<ReturnType<typeof u
       try {
         const args = (p.arguments as Record<string, unknown>) ?? {};
         const studio = STUDIO_TOOLS.some((t) => t.name === name);
+        const intel = INTEL_TOOLS.some((t) => t.name === name);
         const library = LIBRARY_TOOLS.some((t) => t.name === name);
-        return reply(msg.id, studio ? await callStudioTool(session.user.id, name, args) : library ? await callLibraryTool(name, args) : await callTool(session.db, name, args));
+        return reply(msg.id, studio ? await callStudioTool(session.user.id, name, args) : intel ? await callIntelTool(session.user.id, name, args) : library ? await callLibraryTool(name, args) : await callTool(session.db, name, args));
       } catch (e) {
         console.error("MCP tool failed", name, e);
         return reply(msg.id, { content: [{ type: "text", text: "Something went wrong. Try again, or open a support ticket." }], isError: true });
