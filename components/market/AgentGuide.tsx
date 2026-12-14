@@ -1,14 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CopyField } from "@/components/market/CopyField";
 import { AgentIcon, type AgentId } from "@/components/market/AgentIcons";
 
 /**
  * Step-by-step guide for connecting an AI agent to uniDev, one tab per agent. Shown on the public /claude page and in
  * the account. Every agent talks to the same uniDev MCP server and signs in with the customer's uniDev account.
+ * Cursor and VS Code install from a link in one click; terminal agents take one command; a signed-in customer sees
+ * "Connected" as soon as their agent reaches uniDev.
  */
 type Agent = { id: AgentId; name: string; where: string; steps: (url: string) => React.ReactNode };
+
+const cursorLink = (url: string) => `cursor://anysphere.cursor-deeplink/mcp/install?name=unidev&config=${encodeURIComponent(btoa(JSON.stringify({ url })))}`;
+const vscodeLink = (url: string) => `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: "unidev", type: "http", url }))}`;
 
 const AGENTS: Agent[] = [
   {
@@ -23,7 +28,7 @@ const AGENTS: Agent[] = [
         </ol>
         <h3>In Claude Code</h3>
         <CopyField value={`claude mcp add --transport http unidev ${url}`} label="Claude Code command" />
-        <ol className="mk-howto"><li>Start Claude Code, type <code>/mcp</code>, choose <strong>unidev</strong> and sign in.</li></ol>
+        <ol className="mk-howto"><li>Run it in your terminal, then in Claude Code type <code>/mcp</code> and sign in to <strong>unidev</strong>.</li></ol>
       </>
     ),
   },
@@ -31,11 +36,8 @@ const AGENTS: Agent[] = [
     id: "codex", name: "Codex", where: "OpenAI Codex CLI and IDE",
     steps: (url) => (
       <>
-        <ol className="mk-howto"><li>Add uniDev to Codex:</li></ol>
-        <CopyField value={`codex mcp add unidev --url ${url}`} label="Codex command" />
-        <ol className="mk-howto" start={2}><li>Sign in with your uniDev account:</li></ol>
-        <CopyField value="codex mcp login unidev" label="Codex sign-in command" />
-        <ol className="mk-howto" start={3}><li>Start Codex and ask it what&apos;s in your uniDev account.</li></ol>
+        <CopyField value={`codex mcp add unidev --url ${url}; codex mcp login unidev`} label="Codex command" />
+        <ol className="mk-howto"><li>Run it in your terminal. Your browser opens: sign in to uniDev and allow access. Done.</li></ol>
       </>
     ),
   },
@@ -54,9 +56,9 @@ const AGENTS: Agent[] = [
     id: "cursor", name: "Cursor", where: "Editor",
     steps: (url) => (
       <>
-        <ol className="mk-howto"><li>Add this to <code>.cursor/mcp.json</code> in your project (or <strong>Settings → MCP</strong>):</li></ol>
-        <CopyField value={`{ "mcpServers": { "unidev": { "url": "${url}" } } }`} label="Cursor config" />
-        <ol className="mk-howto" start={2}><li>Cursor shows <strong>Needs login</strong> next to uniDev: press it and sign in with your uniDev account.</li></ol>
+        <a className="mk-btn mk-btn-ink" href={cursorLink(url)}><AgentIcon id="cursor" /> Add to Cursor</a>
+        <ol className="mk-howto"><li>Cursor opens and asks to install uniDev: press <strong>Install</strong>.</li><li>Press <strong>Needs login</strong> next to uniDev and sign in.</li></ol>
+        <details><summary>Add it by hand instead</summary><CopyField value={`{ "mcpServers": { "unidev": { "url": "${url}" } } }`} label="Cursor config for .cursor/mcp.json" /></details>
       </>
     ),
   },
@@ -64,9 +66,8 @@ const AGENTS: Agent[] = [
     id: "gemini", name: "Gemini CLI", where: "Google's terminal agent",
     steps: (url) => (
       <>
-        <ol className="mk-howto"><li>Add uniDev to Gemini CLI:</li></ol>
         <CopyField value={`gemini mcp add --transport http unidev ${url}`} label="Gemini CLI command" />
-        <ol className="mk-howto" start={2}><li>Start Gemini CLI, type <code>/mcp auth unidev</code> and sign in.</li></ol>
+        <ol className="mk-howto"><li>Run it in your terminal, then in Gemini CLI type <code>/mcp auth unidev</code> and sign in.</li></ol>
       </>
     ),
   },
@@ -74,9 +75,9 @@ const AGENTS: Agent[] = [
     id: "copilot", name: "GitHub Copilot", where: "VS Code agent mode",
     steps: (url) => (
       <>
-        <ol className="mk-howto"><li>Add this to <code>.vscode/mcp.json</code> in your project:</li></ol>
-        <CopyField value={`{ "servers": { "unidev": { "type": "http", "url": "${url}" } } }`} label="VS Code config" />
-        <ol className="mk-howto" start={2}><li>Press <strong>Start</strong> above the uniDev entry and sign in when VS Code asks.</li></ol>
+        <a className="mk-btn mk-btn-ink" href={vscodeLink(url)}><AgentIcon id="copilot" /> Add to VS Code</a>
+        <ol className="mk-howto"><li>VS Code opens on uniDev: press <strong>Install</strong>, then sign in when it asks.</li></ol>
+        <details><summary>Add it by hand instead</summary><CopyField value={`{ "servers": { "unidev": { "type": "http", "url": "${url}" } } }`} label="VS Code config for .vscode/mcp.json" /></details>
       </>
     ),
   },
@@ -85,11 +86,15 @@ const AGENTS: Agent[] = [
 export function AgentGuide({ url, example }: { url: string; example: string }) {
   const [active, setActive] = useState<AgentId>("claude");
   const agent = AGENTS.find((a) => a.id === active)!;
+  const status = useAgentStatus();
+  const connected = new Set(status?.agents.map((a) => a.agent).filter(Boolean));
   return (
     <>
+      {status?.signedIn && <AgentStatus agents={status.agents} />}
+
       <section className="mk-box">
         <h2>Your uniDev connector address</h2>
-        <p style={{ color: "var(--mk-ink-2)" }}>Add this address to your AI agent once. It then asks you to sign in to uniDev and allow access. It only sees what&apos;s in your own uniDev account, and it can only read it: it can&apos;t pay for anything or change your account.</p>
+        <p style={{ color: "var(--mk-ink-2)" }}>Your agent asks you to sign in to uniDev once and allow access. It sees only your own account: it reads the library and your apps, and creates or changes apps in your Studio (each change is a new version you can undo). It can&apos;t pay for anything or change your account.</p>
         <CopyField value={url} label="uniDev connector address" />
       </section>
 
@@ -100,7 +105,7 @@ export function AgentGuide({ url, example }: { url: string; example: string }) {
             <button key={a.id} type="button" role="tab" id={`agent-${a.id}`} aria-selected={a.id === active} aria-controls="agent-panel" className="mk-agent" onClick={() => setActive(a.id)}>
               <AgentIcon id={a.id} />
               <b>{a.name}</b>
-              <small>{a.where}</small>
+              <small>{connected.has(a.id) ? "Connected ✓" : a.where}</small>
             </button>
           ))}
         </div>
@@ -120,5 +125,67 @@ export function AgentGuide({ url, example }: { url: string; example: string }) {
         </ul>
       </section>
     </>
+  );
+}
+
+type Status = { signedIn: boolean; agents: { agent: AgentId | null; client: string; connectedAt: string; lastUsed: string }[] };
+
+/** The signed-in customer's connected agents. Checks again every 5 s while the page is open and none is connected yet. */
+function useAgentStatus() {
+  const [status, setStatus] = useState<Status | null>(null);
+  useEffect(() => {
+    let live = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const started = Date.now();
+    const load = async () => {
+      try {
+        const r = await fetch("/api/agents/status", { cache: "no-store" });
+        const d = (await r.json()) as Status;
+        if (!live) return;
+        setStatus(d);
+        if (d.signedIn && d.agents.length === 0 && Date.now() - started < 10 * 60_000) timer = setTimeout(tick, 5000);
+      } catch {}
+    };
+    const tick = () => (document.visibilityState === "visible" ? load() : (timer = setTimeout(tick, 5000)));
+    load();
+    return () => { live = false; clearTimeout(timer); };
+  }, []);
+  return status;
+}
+
+const NAMES: Record<AgentId, string> = { claude: "Claude", codex: "Codex", opencode: "OpenCode", cursor: "Cursor", gemini: "Gemini CLI", copilot: "GitHub Copilot" };
+
+function ago(iso: string) {
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
+  if (m < 2) return "just now";
+  if (m < 60) return `${m} minutes ago`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `${h} hour${h > 1 ? "s" : ""} ago`;
+  const d = Math.round(h / 24);
+  return `${d} day${d > 1 ? "s" : ""} ago`;
+}
+
+function AgentStatus({ agents }: { agents: Status["agents"] }) {
+  if (!agents.length)
+    return (
+      <section className="mk-box mk-agent-status" aria-live="polite">
+        <h2>Connect your agent</h2>
+        <p style={{ color: "var(--mk-ink-2)" }}><span className="mk-agent-wait" aria-hidden="true" /> Waiting for your agent… Pick it below and follow its one step. This updates by itself when it connects.</p>
+      </section>
+    );
+  return (
+    <section className="mk-box mk-agent-status" aria-live="polite">
+      <h2>Your agent is connected</h2>
+      <ul className="mk-agent-list">
+        {agents.map((a) => (
+          <li key={a.client}>
+            {a.agent && <AgentIcon id={a.agent} />}
+            <b>{a.agent ? NAMES[a.agent] : a.client}</b>
+            <span>Connected ✓ · last used {ago(a.lastUsed)}</span>
+          </li>
+        ))}
+      </ul>
+      <p style={{ color: "var(--mk-ink-2)" }}>Now just ask it, in your own words: <strong>&ldquo;Design a meal-planning app with uniDev.&rdquo;</strong> It uses uniDev&apos;s Skills, knowledge and library, and the app appears in your Studio.</p>
+    </section>
   );
 }

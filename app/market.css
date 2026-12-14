@@ -844,3 +844,11 @@ span.mk-phone, span.mk-phone-screen { display: block; }
 .mk-agent-gets li { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--mk-soft); }
 .mk-agent-gets b { font: 700 15px/1.3 var(--mk-display); color: var(--mk-ink); }
 .mk-agent-gets span { color: var(--mk-ink-2); font-size: 14.5px; line-height: 1.5; }
+.mk-agent-panel .mk-btn { display: inline-flex; align-items: center; gap: 8px; justify-self: start; }
+.mk-agent-panel details summary { cursor: pointer; color: var(--mk-ink-2); font-size: 14px; margin-bottom: 8px; }
+.mk-agent-list { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.mk-agent-list li { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--mk-soft); }
+.mk-agent-list span { margin-left: auto; color: var(--mk-ink-2); font-size: 14px; }
+.mk-agent-wait { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--mk-lime); margin-right: 6px; animation: mk-agent-pulse 1.4s ease-in-out infinite; }
+@keyframes mk-agent-pulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .mk-agent-wait { animation: none; } }

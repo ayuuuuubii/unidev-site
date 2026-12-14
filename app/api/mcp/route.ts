@@ -1,6 +1,8 @@
+import { after } from "next/server";
 import { callTool, mcpUrl, rateLimited, resourceMetadataUrl, TOOLS, userFromToken } from "@/lib/mcp";
 import { callStudioTool, STUDIO_TOOLS } from "@/lib/studio/connector";
 import { callLibraryTool, LIBRARY_TOOLS } from "@/lib/library/connector";
+import { markToolUse, rememberClient } from "@/lib/agents/connections";
 import { callIntelTool, getIntelPrompt, intelPrompts, INTEL_TOOLS } from "@/lib/intel/connector";
 
 const ALL_TOOLS = [...STUDIO_TOOLS, ...INTEL_TOOLS, ...LIBRARY_TOOLS, ...TOOLS];
@@ -62,6 +64,7 @@ async function handle(msg: Rpc, session: NonNullable<Awaited<ReturnType<typeof u
   switch (msg.method) {
     case "initialize": {
       const asked = String(p.protocolVersion ?? "");
+      await rememberClient(session.user.id, p.clientInfo).catch((e) => console.error("agent connection not saved", e));
       return reply(msg.id, {
         protocolVersion: VERSIONS.includes(asked) ? asked : VERSIONS[0],
         capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } },
@@ -85,6 +88,7 @@ async function handle(msg: Rpc, session: NonNullable<Awaited<ReturnType<typeof u
       if (rateLimited(session.user.id)) {
         return reply(msg.id, { content: [{ type: "text", text: "Too many requests. Wait a minute and try again." }], isError: true });
       }
+      after(() => markToolUse(session.user.id).catch(() => {}));
       try {
         const args = (p.arguments as Record<string, unknown>) ?? {};
         const studio = STUDIO_TOOLS.some((t) => t.name === name);
