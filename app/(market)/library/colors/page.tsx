@@ -13,7 +13,7 @@ const PER = 96;
 export default function ColorsPage(props: P) {
   return (
     <>
-      <LibHead crumbs={[{ href: "/library", label: "Library" }, { label: "Colors" }]} title="Colors" lead="Search named colors by name or hex. Copy HEX, RGB or HSL and check contrast against any background.">
+      <LibHead loop="colors" crumbs={[{ href: "/library", label: "Library" }, { label: "Colors" }]} title="Colors" lead="Search named colors by name or hex. Copy HEX, RGB or HSL and check contrast against any background.">
         <LibNav active="colors" />
       </LibHead>
       <div className="mk-wrap">

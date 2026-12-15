@@ -15,7 +15,7 @@ type P = { searchParams: Promise<Record<string, string | string[] | undefined>> 
 export default function MobileLibrary(props: P) {
   return (
     <>
-      <LibHead
+      <LibHead loop="mobile"
         crumbs={[{ href: "/library", label: "Library" }, { label: "Mobile" }]}
         title="Mobile motion & UI"
         lead={<>Transitions, motion, UI and UX for iOS and Android apps, sorted by the language they are built in. Every effect has a looping preview and a live demo you can play with. Like one? Ask for it in the Studio chat and it goes into your app.</>}

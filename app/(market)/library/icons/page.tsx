@@ -13,7 +13,7 @@ const PER = 120;
 export default function IconsPage(props: P) {
   return (
     <>
-      <LibHead crumbs={[{ href: "/library", label: "Library" }, { label: "Icons" }]} title="Icons" lead="Open-source icon sets. Pick an icon, set its color and size, then copy SVG, React, Vue or HTML.">
+      <LibHead loop="icons" crumbs={[{ href: "/library", label: "Library" }, { label: "Icons" }]} title="Icons" lead="Open-source icon sets. Pick an icon, set its color and size, then copy SVG, React, Vue or HTML.">
         <LibNav active="icons" />
       </LibHead>
       <div className="mk-wrap">

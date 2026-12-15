@@ -9,7 +9,7 @@ export default async function LicensesPage() {
   const fullSets = sets.filter((s) => s.imported > 0);
   return (
     <>
-      <LibHead crumbs={[{ href: "/library", label: "Library" }, { label: "Licenses" }]} title="Licenses and attribution" lead="Everything in the library comes from public open-source projects. Each item keeps its original license and credit; check it before you ship." />
+      <LibHead loop="licenses" crumbs={[{ href: "/library", label: "Library" }, { label: "Licenses" }]} title="Licenses and attribution" lead="Everything in the library comes from public open-source projects. Each item keeps its original license and credit; check it before you ship." />
       <div className="mk-wrap lib-prose">
         <h2 className="lib-sub">Sources</h2>
         <table className="lib-table">

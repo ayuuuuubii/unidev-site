@@ -5,6 +5,7 @@ import { FigmaIcon } from "@/components/market/FigmaIcon";
 import { AgentGuide } from "@/components/market/AgentGuide";
 import { AgentStack } from "@/components/market/AgentIcons";
 import { mcpUrl } from "@/lib/mcp";
+import { Shape } from "@/components/u/Shape";
 
 export const metadata: Metadata = {
   title: "Use uniDev with your AI agent",
@@ -15,12 +16,18 @@ export const metadata: Metadata = {
 export default function AgentsPage() {
   return (
     <div className="mk-wrap" style={{ paddingBlock: "clamp(36px, 6vw, 88px)", maxWidth: 860, display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 20 }}>
-      <header style={{ display: "grid", gap: 12 }}>
+      <header className="mk-agents-head">
+        <Shape shape="key" className="mk-agents-shape" />
         <h1 className="mk-h2">Use uniDev with your AI agent</h1>
         <p style={{ color: "var(--mk-ink-2)", fontSize: 18, maxWidth: 660 }}>
           With a Pro or Max plan, every app you make in uniDev Studio comes three ways. Download the code, export it to Figma,
           or connect the AI agent you already use and let it adapt the design to your brand and your data.
         </p>
+        <figure className="mk-agents-loop" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element -- 3 KB pixel sprite */}
+          <img src="/studio/loop/loop-hang-sleep.webp" alt="" />
+          <figcaption><b>LOOP</b> I&apos;m in charge of sleep mode.</figcaption>
+        </figure>
       </header>
 
       <div className="mk-ways">

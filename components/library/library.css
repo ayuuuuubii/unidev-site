@@ -236,3 +236,21 @@
 .lib-phone-close { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; border: 0; background: var(--mk-soft); color: var(--mk-ink); cursor: pointer; }
 .lib-phone-close svg { width: 18px; height: 18px; }
 @media (prefers-reduced-motion: reduce) { .lib-mcard, .lib-mcard:hover { transform: none; transition: none; } }
+
+/* Redesign (design/DESIGN.md): bigger wide titles, LOOP on each section, ink-and-amber states. */
+.lib .lib-head { position: relative; overflow: hidden; }
+.lib .lib-head .mk-h2 { font-size: clamp(36px, 5.4vw, 72px); line-height: .96; }
+.lib-loop { position: absolute; right: max(var(--mk-gutter), calc((100% - var(--mk-maxw)) / 2 + var(--mk-gutter))); top: clamp(28px, 4vw, 52px); margin: 0; display: none; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
+.lib-loop img { width: auto; height: 120px; image-rendering: pixelated; }
+.lib-loop-line { max-width: 220px; margin: 0; padding: 10px 14px; border: 2px solid var(--mk-ink); border-radius: 16px 16px 16px 4px; background: #fff; box-shadow: 0 3px 0 var(--mk-ink); font: 500 13.5px/1.35 var(--mk-text); color: var(--mk-ink); }
+.lib-loop-line b { display: block; font: 800 11px/1 var(--mk-text); letter-spacing: .08em; color: #8a5300; margin-bottom: 4px; }
+@media (min-width: 1100px) { .lib-loop { display: flex; } .lib .lib-head .mk-wrap { padding-right: calc(var(--mk-gutter) + 260px); } }
+
+.lib .lib-nav a[aria-current="page"], .lib .lib-subs a[aria-current="page"] { background: #0e0e12; border-color: #0e0e12; color: #fff; box-shadow: 0 3px 0 #8a5300; }
+.lib .lib-nav a:hover, .lib .lib-subs a:hover { border-color: #0e0e12; background: #fff4df; }
+.lib .lib-nav a[aria-current="page"]:hover { background: #0e0e12; }
+.lib .lib-new { background: #e8a850; color: #0e0e12; }
+.lib .lib-card:hover, .lib .lib-mcard:hover, .lib .lib-coll:hover { border-color: #0e0e12; box-shadow: 0 5px 0 #0e0e12; }
+.lib .lib-cat:hover { background: #fff4df; }
+.lib .lib-card-media.is-live::after { background: rgba(14, 14, 18, .86); }
+.lib .lib-card-tile, .lib .lib-mcard-media { background: linear-gradient(160deg, #faf8f4, #fff4df); }

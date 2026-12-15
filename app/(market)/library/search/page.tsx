@@ -10,7 +10,7 @@ type P = { searchParams: Promise<Record<string, string | string[] | undefined>> 
 export default function SearchPage(props: P) {
   return (
     <>
-      <LibHead crumbs={[{ href: "/library", label: "Library" }, { label: "Search" }]} title="Search the library">
+      <LibHead loop="search" crumbs={[{ href: "/library", label: "Library" }, { label: "Search" }]} title="Search the library">
         <LibNav active="components" />
       </LibHead>
       <div className="mk-wrap">

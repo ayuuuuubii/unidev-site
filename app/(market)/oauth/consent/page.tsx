@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { Check, ShieldCheck } from "lucide-react";
+import { Check } from "lucide-react";
+import { Shape } from "@/components/u/Shape";
 import { supabaseServer } from "@/lib/supabase/server";
 import { decide } from "./actions";
 
@@ -34,7 +35,7 @@ async function Consent({ searchParams }: { searchParams: Search }) {
   return (
     <div className="mk-wrap mk-consent">
       <div className="mk-consent-card">
-        <span className="mk-consent-icon" aria-hidden="true"><ShieldCheck /></span>
+        <Shape shape="lock" className="mk-consent-shape" />
         <h1>Connect {app} to your uniDev account</h1>
         <p className="mk-consent-who">Signed in as <strong>{data.user.email}</strong></p>
         <p>{app} will be able to:</p>

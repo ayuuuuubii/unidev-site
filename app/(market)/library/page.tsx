@@ -19,7 +19,7 @@ export default async function LibraryHome() {
   const cats = topCategories(o);
   return (
     <>
-      <LibHead
+      <LibHead loop="home"
         crumbs={[{ label: "Library" }]}
         title="Take inspiration, or pick a style"
         lead={<>Browse {n(o.totals.resources)} open-source components and blocks, {n(o.totals.icons)} icons, {n(o.totals.fonts)} fonts and {n(o.totals.colors)} colors. Found a style you like? Ask for it in the Studio chat and it goes into your app design. Or let our AI agent pick what fits your app&rsquo;s style.</>}

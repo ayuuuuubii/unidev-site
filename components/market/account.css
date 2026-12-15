@@ -1,25 +1,19 @@
-/* The customer account: side menu, cards, tables. The palette and buttons come from theme.css. */
-/* Side menu: a white card; the current page is deep green. */
-.mk-acct .mk-acct-nav { background: rgba(255, 255, 255, 0.85); border: 1px solid var(--mk-line); border-radius: 24px; padding: 12px; box-shadow: 0 24px 50px -38px rgba(6, 40, 30, 0.45); }
+/* The customer account: side menu, cards, tables, in the redesign's palette. Palette and buttons come from
+   theme.css. The previous green version is kept in redesign/account-green-backup.css. */
+.mk-acct .mk-acct-nav { background: #fff; border: 1px solid var(--mk-line); border-radius: 24px; padding: 12px; }
 .mk-acct .mk-acct-user { border-bottom-color: var(--mk-line); }
 .mk-acct .mk-acct-nav a, .mk-acct .mk-acct-nav button { border-radius: 999px; color: var(--mk-ink-2); }
 .mk-acct .mk-acct-nav a:hover, .mk-acct .mk-acct-nav button:hover { background: var(--mk-soft); color: var(--mk-ink); }
-.mk-acct .mk-acct-nav a[aria-current="page"] { background: #0F2A22; color: #fff; box-shadow: none; }
+.mk-acct .mk-acct-nav a[aria-current="page"] { background: #0e0e12; color: #fff; box-shadow: 0 3px 0 #8a5300; }
 
-/* Titles, cards, tables. */
-.mk-acct .mk-acct-title h1 { letter-spacing: -0.045em; color: var(--mk-ink); }
-.mk-acct .mk-box, .mk-acct .mk-line, .mk-acct .mk-table-wrap, .mk-acct .mk-stat {
-  border-radius: 24px; border-color: var(--mk-line); background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 24px 50px -40px rgba(6, 40, 30, 0.45);
-}
+.mk-acct .mk-box, .mk-acct .mk-line, .mk-acct .mk-table-wrap, .mk-acct .mk-stat { border-radius: 24px; border-color: var(--mk-line); background: #fff; box-shadow: none; }
 .mk-acct .mk-line-thumb { border-radius: 14px; }
 .mk-acct .mk-stat { padding: 20px 22px; }
 .mk-acct .mk-stat strong { color: var(--mk-ink); letter-spacing: -0.03em; }
-.mk-acct .mk-stat:first-child { background: #0F2A22; border-color: #0F2A22; }
-.mk-acct .mk-stat:first-child span { color: rgba(255, 255, 255, 0.7); }
-.mk-acct .mk-stat:first-child strong { color: #fff; }
+.mk-acct .mk-stat:first-child { background: #e8a850; border-color: #0e0e12; box-shadow: 0 4px 0 #0e0e12; }
+.mk-acct .mk-stat:first-child span { color: #0e0e12; }
+.mk-acct .mk-stat:first-child strong { color: #0e0e12; }
 .mk-acct .mk-table th { background: var(--mk-soft); color: var(--mk-ink-3); }
-.mk-acct .mk-empty { border-radius: 24px; border-color: var(--mk-line-2); background: rgba(255, 255, 255, 0.6); }
+.mk-acct .mk-empty { border-radius: 24px; border-color: var(--mk-line-2); background: var(--mk-soft); }
 .mk-acct .mk-alert { border-radius: 14px; }
 .mk-acct .mk-claude-cta { background: var(--mk-violet-soft); }
-

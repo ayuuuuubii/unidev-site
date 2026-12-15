@@ -1,0 +1,14 @@
+/* Tailwind utilities for the redesign's components (header, hero, sections, buttons), loaded by every page that uses
+   them. No preflight: the store pages keep their own resets. Unlayered, like home.css, so the utilities beat the
+   unlayered element styles in app/globals.css. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css";
+@source ".";
+@source "../studio-app/RefChip.tsx";
+@source "../studio-app/AttachMenu.tsx";
+
+/* Links and buttons in the header, footer and phone menu: no browser underline, no browser button chrome.
+   :where keeps this at the lowest specificity so every class still wins. */
+:where(.u-head, .u-footer, .u-menu) a { text-decoration: none; color: inherit; }
+:where(.u-head, .u-footer, .u-menu, .u-flair) button { font: inherit; background: none; border: 0; padding: 0; color: inherit; }

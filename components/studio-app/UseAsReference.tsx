@@ -17,8 +17,8 @@ export function UseAsReference({ id, name }: { id: string; name: string }) {
         setReference(refById(id));
         router.push("/#prompt");
       }}
-      className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[14px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e7c61] ${
-        on ? "bg-[#e3f4ec] text-[#0e7c61] shadow-[inset_0_0_0_1.5px_#5DC8A0]" : "bg-[#0F2A22] text-white hover:bg-[#17402f]"
+      className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[14px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8a850] ${
+        on ? "border-2 border-[#0e0e12] bg-[#e8a850] text-[#0e0e12] shadow-[0_3px_0_#0e0e12]" : "border-2 border-[#0e0e12] bg-[#0e0e12] text-white shadow-[0_3px_0_#8a5300] hover:bg-[#e8a850] hover:text-[#0e0e12]"
       }`}
     >
       {on ? "Reference picked" : "Use as reference"}

@@ -13,7 +13,7 @@ const PER = 24;
 export default function FontsPage(props: P) {
   return (
     <>
-      <LibHead crumbs={[{ href: "/library", label: "Library" }, { label: "Fonts" }]} title="Fonts" lead="Open-source font families. Type your own preview text, then copy the install, import or CSS.">
+      <LibHead loop="fonts" crumbs={[{ href: "/library", label: "Library" }, { label: "Fonts" }]} title="Fonts" lead="Open-source font families. Type your own preview text, then copy the install, import or CSS.">
         <LibNav active="fonts" />
       </LibHead>
       <div className="mk-wrap">

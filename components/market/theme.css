@@ -1,71 +1,72 @@
-/* Every page left in the store shell (legal pages, /claude, sign-in, the account, /checkout/success) in the home
-   page's palette: deep green, mint and tangerine. The palette variables are remapped on .mk, which beats the
-   :root values the admin theme writes, and the store's brutalist buttons become plain pills. */
+/* Every store page (designs, product, cart, checkout, library, /claude, sign-in, account, legal) in the redesign's
+   palette: white first, ink for text and buttons, LOOP amber for fills, amber-ink for amber text on white
+   (design/DESIGN.md). The palette variables are remapped on .mk, which beats the :root values the admin theme
+   writes. The previous green theme is kept in redesign/theme-green-backup.css. */
 .mk.mk {
-  --mk-bg: #f3faf6; --mk-soft: #eef7f2; --mk-line: #dcebe3; --mk-line-2: #cfe4d9;
-  --mk-ink: #0F2A22; --mk-ink-2: #2C4A3F; --mk-ink-3: #5f7a6d;
-  --mk-violet: #0e7c61; --mk-violet-soft: #e3f4ec; --mk-night: #0F2A22; --mk-deep: #0F2A22;
-  --mk-lime: #FF7A1A; --mk-lime-2: #FF8F3D; --mk-lime-ink: #2B1400;
-  background: linear-gradient(175deg, #dff2e9 0%, #eef8f3 30%, #f6faf7 70%, #fbf3ea 100%);
+  --mk-bg: #ffffff; --mk-soft: #faf8f4; --mk-soft-2: #f3efe7; --mk-line: #e9e6e0; --mk-line-2: #d9d4ca;
+  --mk-ink: #0e0e12; --mk-ink-2: #5c5c66; --mk-ink-3: #6f6f78;
+  --mk-violet: #8a5300; --mk-violet-soft: #fff4df; --mk-night: #0e0e12; --mk-deep: #0e0e12;
+  --mk-lime: #e8a850; --mk-lime-2: #f8c870; --mk-lime-ink: #0e0e12;
+  background: #fff;
   color: var(--mk-ink);
 }
 
-/* Type: the home page's family, tight and bold, instead of the wide display face. */
-.mk.mk h1, .mk.mk h2, .mk.mk h3, .mk.mk h4 { font-family: var(--mk-text); font-variation-settings: normal; letter-spacing: -0.04em; }
-.mk .mk-h1 { line-height: 1.04; }
+/* Type: page titles in the wide Archivo of the home page, everything else in Inter. */
+.mk.mk h1, .mk.mk .mk-h1 {
+  font-family: var(--font-archivo), sans-serif; font-weight: 800; font-stretch: 118%;
+  font-variation-settings: "wdth" 118; letter-spacing: -0.035em; line-height: 0.98;
+}
+.mk.mk h2, .mk.mk h3, .mk.mk h4 { font-family: var(--font-archivo), sans-serif; font-weight: 800; font-stretch: 108%; font-variation-settings: "wdth" 108; letter-spacing: -0.03em; }
 
-/* Header: a white bar like the home nav, with the uniDev mark and name. */
-.mk .mk-head { background: rgba(255, 255, 255, 0.82); }
-.mk .mk-head.is-scrolled { border-bottom-color: var(--mk-line); }
-.mk .mk-logo { gap: 8px; font: 700 17px/1 var(--mk-text); letter-spacing: -0.03em; color: #0F2A22; }
-.mk .mk-logo img { height: 26px; width: 26px; object-fit: contain; }
-.mk .mk-nav > a { border-radius: 999px; color: var(--mk-ink-2); }
-.mk .mk-nav > a:hover { background: var(--mk-soft); color: var(--mk-ink); }
-.mk .mk-account-btn { border-color: var(--mk-line-2); border-radius: 999px; color: var(--mk-ink); }
-.mk .mk-account-btn:hover { border-color: #0F2A22; }
-.mk .mk-sheet-panel { background: #fff; }
+/* Reading cards (legal) and boxes: white, one hairline, no glow. */
+.mk .mk-legal { margin-bottom: clamp(48px, 6vw, 88px); padding: clamp(22px, 4vw, 48px); border: 1px solid var(--mk-line); border-radius: 24px; background: #fff; }
+.mk .mk-legal h2 { font-size: 22px; }
+.mk .mk-legal a, .mk .mk-prose a, .mk .mk-link { color: var(--mk-ink); text-decoration: underline; text-decoration-color: var(--mk-lime); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.mk .mk-legal a:hover, .mk .mk-prose a:hover, .mk .mk-link:hover { color: var(--mk-violet); }
+.mk .mk-crumbs a:hover { color: var(--mk-violet); }
 
-/* Footer: deep green, mint links. */
-.mk .mk-foot { background: #0F2A22; color: rgba(255, 255, 255, 0.7); }
-.mk .mk-foot-grid { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
-.mk .mk-foot-brand > span { display: inline-flex; align-items: center; gap: 8px; color: #fff; font: 700 18px/1 var(--mk-text); letter-spacing: -0.03em; }
-.mk .mk-foot-brand img { height: 28px; width: 28px; object-fit: contain; }
-.mk .mk-foot a:not(.mk-btn) { color: #9fd9c1; }
-.mk .mk-foot a:not(.mk-btn):hover { color: #fff; }
-.mk .mk-foot-cta h2 { letter-spacing: -0.045em; }
+/* Fields: hairline, ink on focus with an amber halo. */
+.mk .mk-input, .mk .mk-select, .mk .mk-textarea { border-radius: 14px; border-color: var(--mk-line-2); background: #fff; }
+.mk .mk-input:focus, .mk .mk-select:focus, .mk .mk-textarea:focus { border-color: var(--mk-ink); box-shadow: 0 0 0 4px #fff4df; }
 
-/* Legal pages: a white reading card. */
-.mk .mk-legal { margin-bottom: clamp(48px, 6vw, 88px); padding: clamp(22px, 4vw, 48px); border: 1px solid var(--mk-line); border-radius: 28px; background: rgba(255, 255, 255, 0.9); box-shadow: 0 24px 50px -40px rgba(6, 40, 30, 0.45); }
-.mk .mk-legal h2 { font-size: 22px; letter-spacing: -0.03em; }
-.mk .mk-legal a, .mk .mk-prose a { color: #0e7c61; }
-.mk .mk-crumbs a:hover { color: #0e7c61; }
-
-/* Fields and links. */
-.mk .mk-input, .mk .mk-select, .mk .mk-textarea { border-radius: 14px; border-color: var(--mk-line-2); }
-.mk .mk-input:focus, .mk .mk-select:focus, .mk .mk-textarea:focus { border-color: #0e7c61; box-shadow: 0 0 0 4px rgba(14, 124, 97, 0.14); }
-.mk .mk-link { color: #0e7c61; }
-
-/* Buttons: plain pills instead of the store's ring, offset shadow, sweep and skew. */
+/* Buttons: the FlairButton look without the script. Ink pill on an amber-ink ledge; amber on hover, ink text. */
 .mk .mk-btn.mk-btn {
-  --b-off: 0px; --b-bg: #0F2A22; --b-fg: #fff; --b-ring: #0F2A22; --b-press-bg: #0F2A22; --b-press-fg: #fff;
-  margin: 0; outline: 0; box-shadow: none; border: 1.5px solid var(--b-ring); border-radius: 999px;
-  font: 700 15px/1 var(--mk-text); letter-spacing: 0; text-transform: none; font-variation-settings: normal;
+  --b-off: 0px; --b-bg: #0e0e12; --b-fg: #fff; --b-ring: #0e0e12; --b-press-bg: #0e0e12; --b-press-fg: #fff;
+  margin: 0; outline: 0; border: 2px solid var(--b-ring); border-radius: 999px; box-shadow: 0 4px 0 #8a5300;
+  font: 700 15px/1 var(--font-inter), sans-serif; letter-spacing: -0.01em; text-transform: none; font-variation-settings: normal;
+  transition: background-color .2s ease, color .2s ease, transform .12s ease, box-shadow .12s ease;
 }
 .mk .mk-btn.mk-btn::before { display: none; }
-.mk .mk-btn.mk-btn:hover { transform: translateY(-1px); box-shadow: 0 14px 24px -16px rgba(6, 40, 30, 0.6); }
-.mk .mk-btn.mk-btn:active { transform: scale(0.98); box-shadow: none; }
+.mk .mk-btn.mk-btn:hover { --b-bg: #e8a850; --b-fg: #0e0e12; transform: none; }
+.mk .mk-btn.mk-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #8a5300; }
 .mk .mk-btn.mk-btn:hover .mk-btn-text, .mk .mk-btn.mk-btn:hover > svg { transform: none; }
-.mk .mk-btn.mk-btn:focus-visible { outline: 2px solid #0e7c61; outline-offset: 3px; }
-.mk .mk-btn.mk-btn-ink:hover { --b-bg: #17402f; --b-ring: #17402f; }
-.mk .mk-btn.mk-btn-line, .mk .mk-btn.mk-btn-white { --b-bg: #fff; --b-fg: #0F2A22; --b-ring: var(--mk-line-2); --b-press-bg: #fff; --b-press-fg: #0F2A22; }
-.mk .mk-btn.mk-btn-line:hover, .mk .mk-btn.mk-btn-white:hover { --b-ring: #0F2A22; }
-.mk .mk-btn.mk-btn-lime { --b-bg: #FF7A1A; --b-fg: #2B1400; --b-ring: #FF7A1A; --b-press-bg: #FF7A1A; --b-press-fg: #2B1400; }
-.mk .mk-btn.mk-btn-lime:hover { --b-bg: #FF8F3D; --b-ring: #FF8F3D; }
-.mk .mk-btn.mk-btn-ghost { border: 0; background: none; color: var(--mk-ink-2); }
-.mk .mk-btn.mk-btn-ghost:hover { box-shadow: none; transform: none; color: var(--mk-ink); }
-.mk .mk-btn.mk-btn-onDark { --b-bg: #fff; --b-fg: #0F2A22; --b-ring: #fff; }
+.mk .mk-btn.mk-btn:focus-visible { outline: 3px solid #e8a850; outline-offset: 3px; }
+.mk .mk-btn.mk-btn-line, .mk .mk-btn.mk-btn-white { --b-bg: #fff; --b-fg: #0e0e12; --b-ring: #0e0e12; --b-press-bg: #fff; --b-press-fg: #0e0e12; box-shadow: 0 4px 0 #0e0e12; }
+.mk .mk-btn.mk-btn-line:hover, .mk .mk-btn.mk-btn-white:hover { --b-bg: #fff4df; --b-fg: #0e0e12; }
+.mk .mk-btn.mk-btn-lime { --b-bg: #e8a850; --b-fg: #0e0e12; --b-ring: #0e0e12; --b-press-bg: #e8a850; --b-press-fg: #0e0e12; box-shadow: 0 4px 0 #0e0e12; }
+.mk .mk-btn.mk-btn-lime:hover { --b-bg: #0e0e12; --b-fg: #fff; }
+.mk .mk-btn.mk-btn-ghost { border: 0; background: none; box-shadow: none; color: var(--mk-ink-2); }
+.mk .mk-btn.mk-btn-ghost:hover { --b-bg: transparent; color: var(--mk-ink); }
+.mk .mk-btn.mk-btn-onDark { --b-bg: #e8a850; --b-fg: #0e0e12; --b-ring: #e8a850; box-shadow: 0 4px 0 #8a5300; }
 
-/* Cards on /claude and the connector address box: soft borders instead of the store's black outline. */
-.mk .mk-way, .mk .mk-box { border: 1px solid var(--mk-line); border-radius: 24px; background: rgba(255, 255, 255, 0.9); box-shadow: 0 24px 50px -40px rgba(6, 40, 30, 0.45); }
+/* Cards and the connector box: white with a hairline. */
+.mk .mk-way, .mk .mk-box { border: 1px solid var(--mk-line); border-radius: 24px; background: #fff; box-shadow: none; }
 .mk .mk-copy { border: 1.5px solid var(--mk-line-2); border-radius: 999px; background: #fff; }
-.mk .mk-consent-card { border-radius: 28px; }
+.mk .mk-consent-card { border-radius: 24px; }
+
+/* /claude: wide title, a 3D key, LOOP asleep on a branch, steps and lists in ink and amber. */
+.mk .mk-agents-head { position: relative; display: grid; gap: 12px; }
+.mk .mk-agents-head .mk-h2 { font-size: clamp(38px, 6vw, 72px); line-height: .96; max-width: 12ch; }
+.mk .mk-agents-shape { position: absolute; right: 0; top: -10px; width: clamp(80px, 12vw, 150px); height: auto; rotate: 14deg; pointer-events: none; }
+.mk .mk-agents-loop { display: flex; align-items: center; gap: 12px; margin: 4px 0 0; }
+.mk .mk-agents-loop img { width: 70px; height: auto; image-rendering: pixelated; }
+.mk .mk-agents-loop figcaption { padding: 9px 13px; border: 2px solid var(--mk-ink); border-radius: 16px 16px 16px 4px; box-shadow: 0 3px 0 var(--mk-ink); font-size: 13.5px; }
+.mk .mk-agents-loop b { margin-right: 6px; font-size: 11px; letter-spacing: .08em; color: #8a5300; }
+@media (max-width: 767px) { .mk .mk-agents-shape { display: none; } }
+.mk .mk-way svg { color: #8a5300; }
+.mk .mk-agent-gets b { color: var(--mk-ink); }
+
+/* OAuth consent: a 3D lock instead of the shield, ink card on a ledge. */
+.mk .mk-consent-shape { width: 72px; height: auto; }
+.mk .mk-consent-card { border: 2px solid var(--mk-ink); border-radius: 24px; box-shadow: 0 6px 0 var(--mk-ink); }
+.mk .mk-consent-list svg { color: #8a5300; }

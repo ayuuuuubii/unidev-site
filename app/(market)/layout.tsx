@@ -1,22 +1,22 @@
-import { Footer } from "@/components/market/Footer";
-import { Header } from "@/components/market/Header";
+import { UHeader } from "@/components/u/UHeader";
+import { UFooter } from "@/components/u/USections";
 import { MarketProviders } from "@/components/market/Providers";
-import { getCategories, getProducts } from "@/lib/market";
 import { getSettings, themeCss } from "@/lib/site";
 import "../market.css";
 import "@/components/market/theme.css";
+import "@/components/u/tw.css";
+import "@/components/u/u.css";
 
 export default async function MarketLayout({ children }: { children: React.ReactNode }) {
-  const [categories, products, { theme, texts }] = await Promise.all([getCategories(), getProducts(), getSettings()]);
-  const cats = categories.map((c) => ({ ...c, count: products.filter((p) => p.category_slug === c.slug).length }));
+  const { theme } = await getSettings();
   return (
-    <div className="mk">
+    <div className="u mk">
       <style>{themeCss(theme)}</style>
       <a className="mk-skip" href="#main">Skip to content</a>
       <MarketProviders>
-        <Header categories={cats} />
+        <UHeader start="/studio/new" />
         <main id="main">{children}</main>
-        <Footer categories={categories} title={texts.footerTitle} note={texts.footerNote} />
+        <UFooter start="/studio/new" />
       </MarketProviders>
     </div>
   );

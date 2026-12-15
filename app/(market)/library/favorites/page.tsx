@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Saved · Library", robots: { index: 
 export default function FavoritesPage() {
   return (
     <>
-      <LibHead crumbs={[{ href: "/library", label: "Library" }, { label: "Saved" }]} title="Saved">
+      <LibHead loop="favorites" crumbs={[{ href: "/library", label: "Library" }, { label: "Saved" }]} title="Saved">
         <LibNav active="favorites" />
       </LibHead>
       <div className="mk-wrap">

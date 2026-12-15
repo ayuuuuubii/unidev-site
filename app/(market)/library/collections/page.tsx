@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Collections · Library", description
 export default function CollectionsPage() {
   return (
     <>
-      <LibHead crumbs={[{ href: "/library", label: "Library" }, { label: "Collections" }]} title="Collections" lead="Curated sets that grow with every sync, and your own private collections.">
+      <LibHead loop="collections" crumbs={[{ href: "/library", label: "Library" }, { label: "Collections" }]} title="Collections" lead="Curated sets that grow with every sync, and your own private collections.">
         <LibNav active="collections" />
       </LibHead>
       <div className="mk-wrap">
