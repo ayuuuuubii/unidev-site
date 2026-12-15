@@ -293,7 +293,7 @@
 .v2-plus-btn { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 999px; border: 2px solid rgba(14,14,18,.25); background: var(--u-white); color: var(--u-ink); transition: background-color .2s ease, border-color .2s ease; }
 .v2-plus-btn:hover { border-color: var(--u-ink); background: var(--u-amber-tint); }
 .v2-plus-btn.is-open { border-color: var(--u-ink); background: var(--u-amber); }
-.v2-media-pill { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--u-ink); border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700; opacity: 0; visibility: hidden; transition: background-color .2s ease, color .2s ease; }
+.v2-media-pill { display: none; align-items: center; gap: 6px; border: 2px solid var(--u-ink); border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700; opacity: 0; visibility: hidden; transition: background-color .2s ease, color .2s ease; }
 .v2-media-dark { background: var(--u-ink); color: #fff; }
 .v2-media-light { background: var(--u-amber-tint); color: var(--u-ink); }
 .v2-media-pill:hover { background: var(--u-amber); color: var(--u-ink); }

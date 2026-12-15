@@ -56,13 +56,15 @@ export function PromptRadialFan({ placeholder = "A running app with quiet routes
             { x: 0, y: arcY, rotation: angle, scale: 1, autoAlpha: 1, zIndex: 10 + i, duration: d(0.62), delay: d(i * 0.038), ease: "back.out(1.75)" },
           );
         });
+        gsap.set(".v2-media-pill", { display: "inline-flex" });
         gsap.fromTo(".v2-media-pill", { x: -14, autoAlpha: 0, scale: 0.85 }, { x: 0, autoAlpha: 1, scale: 1, stagger: d(0.06), duration: d(0.4), ease: "back.out(2)" });
       } else {
         gsap.to(cards, {
           y: 28, scale: 0.72, rotation: 0, autoAlpha: 0, duration: d(0.24), stagger: d(0.02), ease: "power2.in",
           onComplete: () => { gsap.set(".v2-fan-stage", { autoAlpha: 0, pointerEvents: "none" }); },
         });
-        gsap.to(".v2-media-pill", { x: -10, autoAlpha: 0, scale: 0.85, duration: d(0.2), ease: "power2.in" });
+        // Once hidden, the pills take no room, so on a phone the button does not drop to a new line.
+        gsap.to(".v2-media-pill", { x: -10, autoAlpha: 0, scale: 0.85, duration: d(0.2), ease: "power2.in", onComplete: () => { gsap.set(".v2-media-pill", { display: "none" }); } });
       }
     },
     { scope: wrap, dependencies: [open] },
