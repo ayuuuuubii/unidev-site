@@ -389,3 +389,11 @@
   .u-try-actions { position: sticky; bottom: 0; padding-top: 6px; background: var(--u-paper); }
   .u-try-use { flex: 1; }
 }
+.u-try-open { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; border: 2px solid var(--u-ink); border-radius: 999px; background: var(--u-amber); font-size: 15px; font-weight: 800; color: var(--u-ink); box-shadow: 0 3px 0 var(--u-ink); }
+.u-try-open:hover, .u-try-open:focus-visible { background: var(--u-amber-hi); outline: none; }
+.u-try-shot { display: block; justify-self: center; width: min(220px, 62%); aspect-ratio: 1170 / 2532; object-fit: cover; border: 5px solid var(--u-ink); border-radius: 28px; background: var(--u-white); }
+@media (max-width: 700px) {
+  .u-try-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .u-try-use, .u-try-open { width: 100%; }
+  .u-try-back { grid-column: 1 / -1; min-height: 40px; border: 0; background: transparent; text-decoration: underline; }
+}
