@@ -178,7 +178,7 @@ export function PromptRadialFan({ placeholder = "A running app with quiet routes
 
       {/* The deck: our six designs in a curved arc, below the box. */}
       <div id="v2-fan-stage" className="v2-fan-stage" aria-hidden={!open}>
-        <p className="v2-fan-hint">Pick a card from the deck · Hover to fan</p>
+        <p className="v2-fan-hint">Pick a card from the deck<span className="v2-fan-hover"> · Hover to fan</span></p>
         <div className="v2-fan-row">
           {REF_APPS.map((app, idx) => (
             <button

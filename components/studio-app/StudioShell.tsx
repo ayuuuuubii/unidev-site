@@ -350,6 +350,13 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
               {pick && <span className="text-[#5f7a6d]">Click again to select what contains it.</span>}
             </div>
           )}
+          {/* On a phone the chat is a short panel, so the sign-up buttons in the message sit below its fold. Keep them in view here. */}
+          {gen.me && !gen.me.signedIn && (
+            <div className="mx-3 mt-2 flex items-center gap-2 md:hidden">
+              <Link href="/register?next=%2Fstudio%2Fnew" className={`${btn} flex-1 text-center`}>Create free account</Link>
+              <Link href="/login?next=%2Fstudio%2Fnew" className="rounded-full px-3 py-2 text-[14px] font-semibold text-[#0e7c61] hover:text-[#0F2A22]">Sign in</Link>
+            </div>
+          )}
           <form onSubmit={send} className="m-3 flex items-center gap-2 rounded-full border border-[#cfe4d9] bg-white py-1.5 pl-4 pr-1.5 focus-within:ring-2 focus-within:ring-[#0e7c61]/40">
             <label htmlFor="st-chat" className="sr-only">{saved ? "Ask for a change" : "Add details to your idea"}</label>
             <input id="st-chat" value={draft} disabled={gen.busy} onChange={(e) => setDraft(e.target.value)} placeholder={saved ? (selScreen ? `Change ${target?.element ? "this element" : selScreen.title}…` : "Ask for a change, or a new page…") : "Add details: colours, screens, mood…"} className="min-w-0 flex-1 bg-transparent text-[14px] text-[#0F2A22] outline-none placeholder:text-[#7c958a]" />
@@ -526,7 +533,7 @@ function UniMessage({ gen, refApp, onGenerate }: { gen: ReturnType<typeof useGen
           Got your idea{refApp ? <> and <b className="text-[#0F2A22]">{refApp.name}</b> as the reference</> : null}. I&rsquo;ve set up the board with the screens your app needs.
         </p>
         <p>Create a free account to generate them with your own AI. Your first 2 generations are free, and your idea is kept.</p>
-        <div className="flex flex-wrap gap-2">
+        <div className="hidden flex-wrap gap-2 md:flex">
           <Link href="/register?next=%2Fstudio%2Fnew" className={btn}>Create free account</Link>
           <Link href="/login?next=%2Fstudio%2Fnew" className="rounded-full px-3 py-2 text-[14px] font-semibold text-[#0e7c61] hover:text-[#0F2A22]">Sign in</Link>
         </div>

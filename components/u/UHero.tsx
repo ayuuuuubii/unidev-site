@@ -10,6 +10,7 @@ import { PromptRadialFan } from "./PromptRadialFan";
 import { ULoopHang } from "./ULoopHang";
 import type { Section } from "../home/doc";
 import { ek } from "../home/edit";
+import { usePromptFocus } from "./usePromptFocus";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, ScrambleTextPlugin);
 
@@ -59,6 +60,7 @@ export function UHero({ s }: { s: Section }) {
   const p = s.props;
   const label = [p.line1, p.line2, p.line3, p.chip].filter(Boolean).join(" ");
   const root = useRef<HTMLElement>(null);
+  usePromptFocus();
 
   useGSAP(
     () => {

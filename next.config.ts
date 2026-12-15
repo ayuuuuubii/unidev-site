@@ -31,7 +31,7 @@ const nextConfig: NextConfig = {
       { source: "/account/purchases", destination: "/account/downloads", permanent: false },
       { source: "/account/wishlist", destination: "/account/projects", permanent: false },
       { source: "/pricing", destination: "/#pricing", permanent: false },
-      { source: "/apps", destination: "/#gallery", permanent: false },
+      { source: "/apps", destination: "/designs", permanent: false },
       // The library is mobile-only (2026-12-15): web component browse pages are hidden, not deleted. Item pages
       // (/library/r/…) stay, because the Studio and the agent connector link to them for attribution.
       { source: "/library/mobile", destination: "/library", permanent: false },
