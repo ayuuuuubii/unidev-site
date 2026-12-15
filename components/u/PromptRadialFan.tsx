@@ -6,6 +6,7 @@ import { useGSAP } from "@gsap/react";
 import { Film, Image as ImageIcon, Plus, X } from "lucide-react";
 import { fileToAttachment, launchStudio, REF_APPS, setAttachment, setReference, type RefApp } from "../studio-app/launch";
 import { useReference } from "../studio-app/useReference";
+import { TryExample } from "./TryExample";
 import { useAttachment } from "../studio-app/useAttachment";
 import { FlairButton } from "./FlairButton";
 
@@ -129,7 +130,7 @@ export function PromptRadialFan({ placeholder = "A running app with quiet routes
         {(ref || att) && (
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <span className="v2-ref-pill">
-              {ref ? `Deck card: ${ref.name}` : `Uploaded: ${att?.kind === "video" ? "Video frame" : att?.name}`}
+              {ref ? `Reference: ${ref.name}` : `Uploaded: ${att?.kind === "video" ? "Video frame" : att?.name}`}
               <button type="button" onClick={() => (ref ? clearRef() : clearAtt())} aria-label="Clear reference" className="v2-ref-x">
                 <X className="h-3 w-3" aria-hidden="true" />
               </button>
@@ -175,6 +176,7 @@ export function PromptRadialFan({ placeholder = "A running app with quiet routes
         {busy && <p className="mt-2 px-1 text-[13px] text-[var(--u-ink-2)]">Preparing your file…</p>}
         {error && <p role="alert" className="mt-2 px-1 text-[13px] text-[#b42318]">{error}</p>}
       </form>
+      <TryExample />
 
       {/* The deck: our six designs in a curved arc, below the box. */}
       <div id="v2-fan-stage" className="v2-fan-stage" aria-hidden={!open}>

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RefApp } from "./launch";
 import { useGeneration, type GenScreen, type Initial, type Target } from "./useGeneration";
 import { STUDIO_MODELS } from "@/lib/studio/limits";
@@ -13,6 +13,7 @@ import { TokensPanel } from "./TokensPanel";
 import { useAttachment } from "./useAttachment";
 import type { Attachment } from "./launch";
 import { Loop, LoopPreload, useLoopState } from "./Loop";
+import { OUTLINE_MAX, outlineLine, readOutline, saveOutline, starterOutline } from "./outline";
 import "./studio-app.css";
 
 /**
@@ -42,7 +43,7 @@ const INNER_H = SCREEN_H - 14;
 const NL = String.fromCharCode(10);
 const DOC_SCALE = INNER_H / 844;
 
-function frames(ref: RefApp | null, app: GenScreen[], own: Attachment | null = null): Frame[] {
+function frames(ref: RefApp | null, app: GenScreen[], own: Attachment | null, outline: string[]): Frame[] {
   const out: Frame[] = [];
   if (own) out.push({ id: "ref-own", label: own.kind === "video" ? "Your reference · video frame" : "Your reference", group: "ref", src: `data:${own.mediaType};base64,${own.data}` });
   if (ref) {
@@ -51,7 +52,7 @@ function frames(ref: RefApp | null, app: GenScreen[], own: Attachment | null = n
     );
   }
   if (app.length) app.forEach((s) => out.push({ id: `app-${s.id}`, label: s.title, group: "app", html: s.html, draft: s.draft, working: s.working }));
-  else APP_SCREENS.forEach((l) => out.push({ id: `app-${l}`, label: l, group: "app" }));
+  else outline.forEach((l, i) => out.push({ id: `app-o${i}`, label: l.trim() || APP_SCREENS[i]!, group: "app" }));
   return out;
 }
 
@@ -93,7 +94,22 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
   const saved = Boolean(gen.projectId);
   const [att] = useAttachment();
   const own = initial ? null : att;
-  const placed = layout(frames(refApp, gen.screens, own));
+  // Before the first generation the board shows a starter outline: a local template, renamable, not the AI's plan.
+  const template = useMemo(() => starterOutline(prompt, refApp?.id ?? null), [prompt, refApp?.id]);
+  const [outline, setOutlineState] = useState<string[]>(() => readOutline(prompt) ?? template);
+  const setOutline = (i: number, v: string) => {
+    const next = outline.map((s, k) => (k === i ? v.slice(0, OUTLINE_MAX) : s));
+    setOutlineState(next);
+    saveOutline(prompt, outlineLine(next, template) ? next : null);
+  };
+  const resetOutline = () => { setOutlineState(template); saveOutline(prompt, null); };
+  const outlining = !saved && !gen.screens.length && gen.state !== "running";
+  const brief = () => {
+    const base = [prompt, ...notes].join(NL);
+    const line = outlineLine(outline, template);
+    return line && base.length + line.length + 1 <= 4000 ? `${base}${NL}${line}` : base;
+  };
+  const placed = layout(frames(refApp, gen.screens, own, outline));
   const width = (placed.at(-1)?.x ?? 0) + SCREEN_W;
 
   // Fit every screen in the board.
@@ -315,7 +331,8 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
             {notes.map((n, i) => (
               <p key={i} className="ml-auto max-w-[88%] rounded-[18px] rounded-br-[6px] bg-[#0F2A22] px-4 py-2.5 text-[14.5px] leading-[21px] text-white">{n}</p>
             ))}
-            <UniMessage gen={gen} refApp={refApp} onGenerate={() => gen.generate([prompt, ...notes].join(NL), refApp?.id ?? null, own)} />
+            {outlining && <OutlineCard screens={outline} edited={Boolean(outlineLine(outline, template))} onChange={setOutline} onReset={resetOutline} />}
+            <UniMessage gen={gen} refApp={refApp} onGenerate={() => gen.generate(brief(), refApp?.id ?? null, own)} />
             {gen.chat.map((m, i) =>
               m.role === "user" ? (
                 <p key={i} className="ml-auto max-w-[88%] rounded-[18px] rounded-br-[6px] bg-[#0F2A22] px-4 py-2.5 text-[14.5px] leading-[21px] text-white">{m.text}</p>
@@ -389,7 +406,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
                 <div key={f.id} className="absolute" style={{ left: f.x, top: f.y, width: SCREEN_W }}>
                   {firstOfGroup && (
                     <p className="absolute -top-[64px] left-0 whitespace-nowrap text-[20px] font-bold tracking-[-0.02em] text-[#0F2A22]">
-                      {f.group === "ref" ? `Reference · ${refApp?.name}` : "Your app"}
+                      {f.group === "ref" ? `Reference · ${refApp?.name}` : gen.screens.length ? "Your app" : "Starter outline"}
                     </p>
                   )}
                   <p className="mb-2 flex items-center gap-2 truncate text-[14px] font-medium text-[#5f7a6d]">
@@ -644,5 +661,38 @@ function KeyFields({ gen }: { gen: ReturnType<typeof useGeneration> }) {
             <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer" className="font-semibold text-[#0e7c61] underline">Create one</a>.
           </p>
     </>
+  );
+}
+
+/** The starter outline in the chat: six renamable screen names from a template, clearly not the AI's plan. */
+function OutlineCard({ screens, edited, onChange, onReset }: { screens: string[]; edited: boolean; onChange: (i: number, v: string) => void; onReset: () => void }) {
+  return (
+    <section aria-labelledby="st-outline-title" className="rounded-[18px] border border-dashed border-[#bcd9cb] bg-white px-4 py-3">
+      <h3 id="st-outline-title" className="text-[13px] font-bold text-[#0F2A22]">Starter outline · 6 screens</h3>
+      <p className="mt-1 text-[12.5px] leading-[18px] text-[#5f7a6d]">
+        A template for this kind of app, not your AI&rsquo;s plan yet. Rename any screen if you like; your AI makes the real plan when you generate.
+      </p>
+      <ol className="mt-2.5 flex flex-col gap-1.5">
+        {screens.map((s, i) => (
+          <li key={i} className="flex items-center gap-2">
+            <span aria-hidden="true" className="w-4 shrink-0 text-right text-[12px] font-bold text-[#0e7c61]">{i + 1}</span>
+            <label htmlFor={`st-outline-${i}`} className="sr-only">Screen {i + 1} name</label>
+            <input
+              id={`st-outline-${i}`}
+              value={s}
+              maxLength={OUTLINE_MAX}
+              onChange={(e) => onChange(i, e.target.value)}
+              className="min-w-0 flex-1 rounded-lg border border-[#dcebe3] bg-[#f7fbf9] px-2.5 py-1.5 text-[13.5px] text-[#0F2A22] outline-none focus:border-[#0e7c61] focus:ring-2 focus:ring-[#0e7c61]/25"
+            />
+          </li>
+        ))}
+      </ol>
+      {edited && (
+        <p className="mt-2 flex flex-wrap items-center gap-x-3 text-[12.5px] text-[#0e7c61]">
+          Your screen names go to your AI with your idea.
+          <button type="button" onClick={onReset} className="font-semibold text-[#8a3a00] hover:underline">Reset</button>
+        </p>
+      )}
+    </section>
   );
 }

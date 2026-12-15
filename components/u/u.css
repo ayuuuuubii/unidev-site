@@ -361,3 +361,31 @@
 .u-plan-cta-onink:hover { box-shadow: inset 0 0 0 1.5px var(--u-amber), 0 12px 28px -8px rgba(232,168,80,.55); }
 /* Phones and tablets have no hover: the deck is picked by tapping, so drop the hover tip there. */
 @media (hover: none) { .v2-fan-hover { display: none; } }
+
+/* "Or try an example first": two chips under the prompt box, and a phone with the live demo in a dialog. */
+.u-try { position: relative; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 0; font-size: 14px; font-weight: 600; color: var(--u-ink-2); }
+.u-try-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px; border: 2px solid var(--u-ink); border-radius: 999px; background: var(--u-white); font-size: 14px; font-weight: 800; color: var(--u-ink); box-shadow: 0 3px 0 var(--u-ink); transition: background .2s, transform .15s; }
+.u-try-chip:hover, .u-try-chip:focus-visible { background: var(--u-amber-tint); outline: none; }
+.u-try-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--u-ink); }
+.u-try-kind { font-weight: 600; color: var(--u-amber-ink); }
+.u-try-dialog { width: min(920px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 2px solid var(--u-ink); border-radius: 24px; background: var(--u-paper); color: var(--u-ink); box-shadow: 0 8px 0 var(--u-ink); overflow: auto; }
+.u-try-dialog::backdrop { background: rgba(14,14,18,.55); }
+.u-try-body { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "head phone" "actions phone"; align-items: start; gap: 20px 32px; padding: 28px; }
+.u-try-head { grid-area: head; }
+.u-try-label { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--u-amber-ink); }
+.u-try-title { margin: 0 0 10px; font-size: 40px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.u-try-note { margin: 0; max-width: 34ch; font-size: 15px; line-height: 1.5; color: var(--u-ink-2); }
+.u-try-phone { grid-area: phone; width: min(340px, calc((100dvh - 80px) * 390 / 844)); aspect-ratio: 390 / 844; border: 6px solid var(--u-ink); border-radius: 40px; overflow: hidden; background: var(--u-white); }
+.u-try-phone iframe { display: block; width: 100%; height: 100%; border: 0; }
+.u-try-actions { grid-area: actions; align-self: end; display: flex; flex-wrap: wrap; gap: 10px; }
+.u-try-use { min-height: 44px; padding: 10px 20px; border: 2px solid var(--u-ink); border-radius: 999px; background: var(--u-ink); font-size: 15px; font-weight: 800; color: var(--u-white); box-shadow: 0 3px 0 var(--u-amber-ink); }
+.u-try-use:hover, .u-try-use:focus-visible { background: var(--u-amber); color: var(--u-ink); outline: none; }
+.u-try-back { min-height: 44px; padding: 10px 18px; border: 2px solid var(--u-ink); border-radius: 999px; background: var(--u-white); font-size: 15px; font-weight: 700; color: var(--u-ink); }
+.u-try-back:hover, .u-try-back:focus-visible { background: var(--u-amber-tint); outline: none; }
+@media (max-width: 700px) {
+  .u-try-body { grid-template-columns: 1fr; grid-template-areas: "head" "phone" "actions"; gap: 14px; padding: 18px; }
+  .u-try-title { font-size: 30px; }
+  .u-try-phone { justify-self: center; width: min(300px, 100%, calc((100dvh - 260px) * 390 / 844)); border-radius: 32px; }
+  .u-try-actions { position: sticky; bottom: 0; padding-top: 6px; background: var(--u-paper); }
+  .u-try-use { flex: 1; }
+}
