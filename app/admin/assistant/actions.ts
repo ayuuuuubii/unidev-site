@@ -3,18 +3,18 @@
 import { updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
 import { geminiJson, type Turn } from "@/lib/gemini";
-import { CODE_DOC } from "@/components/home/load";
-import { sanitizeDoc, TYPES, withDefaults, type HomeDoc, type SectionType } from "@/components/home/doc";
+import { CODE_DOC, upgradeDoc } from "@/components/home/load";
+import { sanitizeDoc, TYPES, U_TYPES, withDefaults, type HomeDoc, type SectionType } from "@/components/home/doc";
 import { publish } from "@/app/editor/actions";
 
 /*
  * The Gemini assistant. Gemini only PROPOSES changes; nothing is saved until the admin presses Apply, and Apply
  * re-checks every change against the same rules as the forms (allowed fields, lengths, the admin's own session).
- * It can edit what the live site reads from the database: the home page's pricing and FAQ, and the products.
+ * It can edit what the live site reads from the database: every text of the home page, and the products.
  */
 
-/** The home sections the redesigned home page reads from the document (the rest of the page is in the code). */
-const HOME_SECTIONS: SectionType[] = ["pricing", "faq"];
+/** The home sections of the redesigned home page. */
+const HOME_SECTIONS: SectionType[] = U_TYPES;
 const PRODUCT_FIELDS = ["title", "tagline", "description", "price", "status", "featured"] as const;
 type ProductField = (typeof PRODUCT_FIELDS)[number];
 
@@ -28,6 +28,7 @@ type Product = { id: string; slug: string; title: string; tagline: string; descr
 async function loadHome(supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"]): Promise<HomeDoc> {
   const { data } = await supabase.from("site_docs").select("doc").eq("slug", "home").maybeSingle();
   const live = data ? sanitizeDoc(data.doc) : null;
+  if (live && !live.sections.some((s) => s.type === "uhero")) return upgradeDoc(live);
   return live && Date.parse(live.updatedAt) > Date.parse(CODE_DOC.updatedAt) ? live : CODE_DOC;
 }
 
@@ -60,7 +61,7 @@ const SCHEMA = {
         type: "OBJECT",
         properties: {
           target: { type: "STRING", enum: ["home", "product"] },
-          section: { type: "STRING", description: "For target home: pricing or faq." },
+          section: { type: "STRING", description: "For target home: the section type (uhero, ureveal, usentence, utools, ulogos, ushowcase, pricing, faq, ufooter)." },
           product: { type: "STRING", description: "For target product: the product's slug." },
           field: { type: "STRING" },
           value: { type: "STRING", description: "The complete new value." },
@@ -88,9 +89,12 @@ export async function propose(history: Turn[]): Promise<Result<{ reply: string; 
 
   const system = [
     "You are the content assistant inside the uniDev Studio admin (www.unidev.online). You help the site owner change texts and products.",
-    "You can only change what is listed in DATA below: the home page sections 'pricing' and 'faq' (target home), and products (target product).",
+    "You can only change what is listed in DATA below: the texts of the home page's sections (target home, section = its type) and products (target product).",
+    "Home sections: uhero (headline in 3 short lines + an amber word, and the text under it), ureveal (story paragraph), usentence (the sideways sentence, one piece per line), utools (4 tools), ulogos, ushowcase (six apps), pricing, faq, ufooter.",
+    "In story and sentence texts, [amber:words], [ink:words] or [line:words] make a sticker, and (cursor) (phone) (bolt) (heart) (star) (flower) on their own line are shapes. Keep that markup.",
+    "Keep headline lines short (one to three words each): they are drawn letter by letter in a very large size.",
     "Product fields: title, tagline, description, price (US dollars, a number), status (published or draft), featured (yes or no).",
-    "Everything else on the site (hero, header, other sections, design, code) is in the code and cannot be changed here. If asked, say so plainly and suggest using Gemini or Claude on the code folder.",
+    "The header, the design, the colours, the animations and the other pages are in the code and cannot be changed here. If asked, say so plainly and suggest using Gemini or Claude on the unidev-website folder.",
     "Only propose changes the admin asked for. Each change holds the complete new value of one field. Keep the site's tone: plain, short, concrete, English unless asked otherwise.",
     "List fields (one item per line) keep one item per line. If the request is unclear, ask a short question and propose no changes.",
     "Answer the admin in the language they wrote in (Darija, French or English).",

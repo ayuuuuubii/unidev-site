@@ -9,6 +9,8 @@ import { AgentIcon, type AgentId } from "../market/AgentIcons";
 import { REF_APPS } from "../studio-app/launch";
 import { Shape, type ShapeName } from "./Shape";
 import { FlairButton } from "./FlairButton";
+import { safeHref, stickers, plainText, withDefaults, type Section } from "../home/doc";
+import { ek, lines } from "../home/edit";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -16,18 +18,7 @@ const motionOk = "(prefers-reduced-motion: no-preference)";
 
 /* ---------- 1. A paragraph that inks itself in, word by word, as you scroll ---------- */
 
-type Part = string | { chip: "amber" | "ink" | "line"; text: string };
-const STORY: Part[] = [
-  "uniDev lets ",
-  { chip: "amber", text: "your own AI" },
-  " design ",
-  { chip: "ink", text: "every screen" },
-  " of your app. You describe it, it draws it for iPhone and Android, and you change anything in ",
-  { chip: "line", text: "plain words." },
-  " Every edit is a new version, so nothing is ever lost.",
-];
-
-export function UReveal() {
+export function UReveal({ s }: { s: Section }) {
   const root = useRef<HTMLElement>(null);
   useGSAP(
     () => {
@@ -44,23 +35,24 @@ export function UReveal() {
     { scope: root },
   );
 
+  const story = stickers(s.props.story ?? "");
   let count = 0;
-  const total = STORY.reduce((n, p) => n + (typeof p === "string" ? p.split(/\s+/).filter(Boolean).length : 1), 0);
+  const total = story.reduce((n, p) => n + (p.t === "w" ? p.text.split(/\s+/).filter(Boolean).length : 1), 0) || 1;
   return (
-    <section ref={root} className="u-section relative" aria-labelledby="u-why">
+    <section ref={root} className="u-section relative" aria-labelledby="u-why" {...ek(s)}>
       <div className="u-wrap relative">
-        <h2 id="u-why" className="sr-only">Why uniDev</h2>
-        <p className="u-story">
-          {STORY.map((p, i) => {
-            if (typeof p === "string")
+        <h2 id="u-why" className="sr-only">{s.props.title}</h2>
+        <p className="u-story" {...ek(s, "story", "text")}>
+          {story.map((p, i) => {
+            if (p.t === "w")
               return (
                 <Fragment key={i}>
-                  {p.split(/(\s+)/).map((w, j) => (w.trim() ? <span key={j} className="u-w">{w}</span> : w))}
+                  {p.text.split(/(\s+)/).map((w, j) => (w.trim() ? <span key={j} className="u-w">{w}</span> : w))}
                 </Fragment>
               );
             const at = count++ / total;
             return (
-              <span key={i} className={`u-sticker u-sticker-${p.chip}`} data-at={at}>
+              <span key={i} className={`u-sticker u-sticker-${p.tone}`} data-at={at}>
                 <span className="u-sticker-bg" aria-hidden="true" />
                 <span className="u-w relative">{p.text}</span>
               </span>
@@ -76,24 +68,24 @@ export function UReveal() {
 /* ---------- 2. One sentence that runs sideways while the section is pinned, stickers flying in ---------- */
 
 type Bit = { t: "w"; text: string } | { t: "s"; text: string; tone: "amber" | "ink" | "line"; tilt: number } | { t: "p"; shape: ShapeName };
-const SENTENCE: Bit[] = [
-  { t: "w", text: "Describe your idea" },
-  { t: "s", text: "in plain words", tone: "amber", tilt: -4 },
-  { t: "p", shape: "cursor" },
-  { t: "w", text: "see" },
-  { t: "s", text: "every screen", tone: "ink", tilt: 3 },
-  { t: "w", text: "on iPhone and Android," },
-  { t: "p", shape: "phone" },
-  { t: "w", text: "change it" },
-  { t: "s", text: "in chat", tone: "line", tilt: -3 },
-  { t: "p", shape: "bolt" },
-  { t: "w", text: "and ship" },
-  { t: "s", text: "real code.", tone: "amber", tilt: 4 },
-];
+const SHAPES: ShapeName[] = ["cursor", "phone", "bolt", "heart", "star", "flower", "squiggle"];
+const TILTS = [-4, 3, -3, 4];
+
+/** One piece per line: words, a [tone:sticker] or a (shape). */
+function parseBits(list: string): Bit[] {
+  let n = 0;
+  return list.split("\n").map((l) => l.trim()).filter(Boolean).map((l): Bit => {
+    const shape = /^\(([a-z]+)\)$/.exec(l)?.[1] as ShapeName | undefined;
+    if (shape && SHAPES.includes(shape)) return { t: "p", shape };
+    const st = stickers(l);
+    if (st.length === 1 && st[0].t === "s") return { t: "s", text: st[0].text, tone: st[0].tone, tilt: TILTS[n++ % TILTS.length] };
+    return { t: "w", text: plainText(l) };
+  });
+}
 
 const LOOP_POSES = ["/studio/loop/loop-sit.webp", "/studio/loop/loop-point.webp", "/studio/loop/loop-phone.webp", "/studio/loop/loop-jump.webp"];
 
-export function USentence() {
+export function USentence({ s }: { s: Section }) {
   const root = useRef<HTMLElement>(null);
   useGSAP(
     () => {
@@ -151,11 +143,12 @@ export function USentence() {
     { scope: root },
   );
 
+  const bits = parseBits(s.props.bits ?? "");
   return (
-    <section ref={root} className="u-sentence" aria-label="How it works">
-      <p className="sr-only">Describe your idea in plain words, see every screen on iPhone and Android, change it in chat, and ship real code.</p>
-      <div className="u-track u-display" aria-hidden="true">
-        {SENTENCE.map((b, i) =>
+    <section ref={root} className="u-sentence" aria-label="How it works" {...ek(s)}>
+      <p className="sr-only">{bits.map((b) => (b.t === "p" ? "" : b.text)).filter(Boolean).join(" ")}</p>
+      <div className="u-track u-display" aria-hidden="true" {...ek(s, "bits", "text")}>
+        {bits.map((b, i) =>
           b.t === "w" ? (
             <span key={i} className="u-track-word">{b.text}</span>
           ) : b.t === "s" ? (
@@ -172,14 +165,9 @@ export function USentence() {
 
 /* ---------- 3. What you get: four tools, each with a pixel shape that turns as you scroll ---------- */
 
-const TOOLS: { name: string; title: string; body: string; cta: string; href: string; shape: ShapeName }[] = [
-  { name: "Studio", title: "“Keep the map. Move the button.”", body: "Studio uses your own AI key to design every screen for iPhone and Android. Each edit you ask for in chat is a new version, so you can undo any change.", cta: "Open Studio", href: "/studio/new", shape: "phone" },
-  { name: "Your agent", title: "Your agent, working in uniDev.", body: "Connect Claude, Codex, OpenCode, Cursor, Gemini CLI or GitHub Copilot. Skills guide each design step, 120 mobile UI/UX rules keep it sharp, and you see the token cost first.", cta: "Connect your agent", href: "/claude", shape: "cursor" },
-  { name: "Mobile library", title: "Try a swipe. See the code.", body: "Live React Native demos, from glass tab bars to paywalls, plus open-source components, icons, fonts and colours.", cta: "Browse the library", href: "/library", shape: "bolt" },
-  { name: "App designs", title: "Six apps, screen by screen.", body: "Complete designs for everyday tasks, from ordering lunch to booking a flight. Buy once, open in Figma, ship in React Native.", cta: "See the designs", href: "/designs", shape: "heart" },
-];
+const TOOL_SHAPES: ShapeName[] = ["phone", "cursor", "bolt", "heart"];
 
-export function UTools() {
+export function UTools({ s }: { s: Section }) {
   const root = useRef<HTMLElement>(null);
   useGSAP(
     () => {
@@ -194,18 +182,19 @@ export function UTools() {
     },
     { scope: root },
   );
+  const p = s.props;
   return (
-    <section ref={root} className="u-section" aria-labelledby="u-tools">
+    <section ref={root} className="u-section" aria-labelledby="u-tools" {...ek(s)}>
       <div className="u-wrap">
-        <h2 id="u-tools" className="sr-only">What you get</h2>
-        {TOOLS.map((t) => (
-          <article key={t.name} className="u-tool">
-            <div className="u-tool-art"><Shape shape={t.shape} className="u-tool-shape" /></div>
+        <h2 id="u-tools" className="sr-only">{p.title}</h2>
+        {[1, 2, 3, 4].map((n, i) => (
+          <article key={n} className="u-tool">
+            <div className="u-tool-art"><Shape shape={TOOL_SHAPES[i]} className="u-tool-shape" /></div>
             <div>
-              <p className="u-tool-name u-tool-in">{t.name}</p>
-              <h3 className="u-tool-title u-display u-tool-in">{t.title}</h3>
-              <p className="u-tool-body u-tool-in">{t.body}</p>
-              <span className="u-tool-in inline-block"><FlairButton href={t.href} variant="outline">{t.cta}</FlairButton></span>
+              <p className="u-tool-name u-tool-in" {...ek(s, `t${n}Name`, "text")}>{p[`t${n}Name`]}</p>
+              <h3 className="u-tool-title u-display u-tool-in" {...ek(s, `t${n}Title`, "text")}>{p[`t${n}Title`]}</h3>
+              <p className="u-tool-body u-tool-in" {...ek(s, `t${n}Body`, "text")}>{lines(p[`t${n}Body`])}</p>
+              <span className="u-tool-in inline-block" {...ek(s, `t${n}Cta`, "text")}><FlairButton href={safeHref(p[`t${n}Href`])} variant="outline">{p[`t${n}Cta`]}</FlairButton></span>
             </div>
           </article>
         ))}
@@ -225,7 +214,7 @@ const AGENTS: { id: AgentId; name: string }[] = [
   { id: "copilot", name: "GitHub Copilot" },
 ];
 
-export function ULogos() {
+export function ULogos({ s }: { s: Section }) {
   const row = (hidden: boolean) => (
     <ul className="u-marquee-row" aria-hidden={hidden || undefined}>
       {AGENTS.map((a) => (
@@ -237,8 +226,8 @@ export function ULogos() {
     </ul>
   );
   return (
-    <section className="u-section u-logos" aria-labelledby="u-agents">
-      <div className="u-wrap"><h2 id="u-agents" className="sr-only">Works with the AI you already use</h2></div>
+    <section className="u-section u-logos" aria-labelledby="u-agents" {...ek(s)}>
+      <div className="u-wrap"><h2 id="u-agents" className="sr-only">{s.props.title}</h2></div>
       <div className="u-marquee">{row(false)}{row(true)}</div>
     </section>
   );
@@ -246,16 +235,9 @@ export function ULogos() {
 
 /* ---------- 5. The six app designs, side by side ---------- */
 
-const HOOKS: Record<string, string> = {
-  bank: "Check your balance before you send money.",
-  food: "Follow your fries to the front door.",
-  flight: "Pick a flight that lets you sleep in.",
-  kora: "Ask your AI assistant a follow-up question.",
-  stride: "See how far your legs took you.",
-  vela: "Find the jacket that completes your outfit.",
-};
+const HOOK_FIELD: Record<string, string> = { bank: "hookBank", food: "hookFood", flight: "hookFlight", kora: "hookKora", stride: "hookStride", vela: "hookVela" };
 
-export function UShowcase() {
+export function UShowcase({ s }: { s: Section }) {
   const root = useRef<HTMLElement>(null);
   useGSAP(
     () => {
@@ -297,11 +279,11 @@ export function UShowcase() {
   // Three columns of two phones; on phones the grid becomes two columns (CSS), still no sideways scroll.
   const cols = [0, 1, 2].map((c) => REF_APPS.filter((_, i) => i % 3 === c));
   return (
-    <section ref={root} className="u-section u-apps-sec" aria-labelledby="u-apps">
+    <section ref={root} className="u-section u-apps-sec" aria-labelledby="u-apps" {...ek(s)}>
       <div className="u-wrap">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <h2 id="u-apps" className="u-h2 u-display">Six apps,<br />screen by screen</h2>
-          <FlairButton href="/designs" variant="outline" burst={false}>See all designs</FlairButton>
+          <h2 id="u-apps" className="u-h2 u-display" {...ek(s, "title", "text")}>{lines(s.props.title)}</h2>
+          <span {...ek(s, "cta", "text")}><FlairButton href={safeHref(s.props.ctaHref)} variant="outline" burst={false}>{s.props.cta}</FlairButton></span>
         </div>
         <div className="u-apps">
           {cols.map((col, c) => (
@@ -314,7 +296,7 @@ export function UShowcase() {
                     </span>
                     <span className="u-app-kind">{a.kind}</span>
                     <span className="u-app-name u-display">{a.name}</span>
-                    <span className="u-app-hook">{HOOKS[a.id]}</span>
+                    <span className="u-app-hook" {...ek(s, HOOK_FIELD[a.id], "text")}>{s.props[HOOK_FIELD[a.id]]}</span>
                   </Link>
                 </li>
               ))}
@@ -328,13 +310,16 @@ export function UShowcase() {
 
 /* ---------- 6. Footer: the page's one black block ---------- */
 
-export function UFooter({ start = "#prompt" }: { start?: string }) {
+/** On the home page the words come from the document; other pages use the defaults and their own start link. */
+export function UFooter({ s: given, start }: { s?: Section; start?: string }) {
+  const s = given ?? withDefaults({ id: "ufooter", type: "ufooter", props: {} });
+  const p = start ? { ...s.props, ctaHref: start } : s.props;
   return (
-    <footer className="u-footer">
+    <footer className="u-footer" {...ek(s)}>
       <div className="u-wrap">
         <div className="u-foot-top">
-          <p className="u-foot-line u-display">Design mobile apps with <span className="u-foot-amber">your own AI.</span></p>
-          <FlairButton href={start} variant="amber">Start designing</FlairButton>
+          <p className="u-foot-line u-display"><span {...ek(s, "line", "text")}>{p.line}</span> <span className="u-foot-amber" {...ek(s, "amber", "text")}>{p.amber}</span></p>
+          <span {...ek(s, "cta", "text")}><FlairButton href={safeHref(p.ctaHref)} variant="amber">{p.cta}</FlairButton></span>
         </div>
         <nav aria-label="Footer" className="u-foot-cols">
           <div><p>Make</p><Link href="/studio/new">Studio</Link><Link href="/claude">With your AI</Link><Link href="/library">Mobile library</Link></div>
@@ -346,7 +331,7 @@ export function UFooter({ start = "#prompt" }: { start?: string }) {
           <span className="u-display">uniDev</span>
           <img src="/studio/loop/loop-hang-sleep.webp" alt="" width={83} height={83} className="u-pixel" />
         </div>
-        <p className="u-foot-small">© 2026 uniDev. LOOP says: “Just resting my pixels.”</p>
+        <p className="u-foot-small" {...ek(s, "small", "text")}>{p.small}</p>
       </div>
     </footer>
   );

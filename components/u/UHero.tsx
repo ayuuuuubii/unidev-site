@@ -8,6 +8,8 @@ import { useGSAP } from "@gsap/react";
 import { Shape, type ShapeName } from "./Shape";
 import { PromptRadialFan } from "./PromptRadialFan";
 import { ULoopHang } from "./ULoopHang";
+import type { Section } from "../home/doc";
+import { ek } from "../home/edit";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, ScrambleTextPlugin);
 
@@ -22,9 +24,9 @@ const FLIES_TO: Record<string, string> = { "0-2": "0-3", "2-1": "2-2" };
 /** Look-alike glyphs a letter briefly turns into while the page sits still: the word stays readable. */
 const ALT: Record<string, string> = { i: "!" };
 
-function Line({ text, line, className }: { text: string; line: number; className: string }) {
+function Line({ text, line, className, mark }: { text: string; line: number; className: string; mark?: ReturnType<typeof ek> }) {
   return (
-    <span className={`u-mega-line ${className}`} aria-hidden="true">
+    <span className={`u-mega-line ${className}`} aria-hidden="true" {...mark}>
       {[...text].map((ch, i) => {
         if (ch === " ") return <span key={i} className="u-sp"> </span>;
         const k = `${line}-${i}`;
@@ -53,7 +55,9 @@ function Line({ text, line, className }: { text: string; line: number; className
  * and inside the words, letters that take turns becoming shapes, and lines that drift apart as you scroll.
  * Reduced motion: everything is simply there. Sending the prompt opens the studio, like the current home page.
  */
-export function UHero() {
+export function UHero({ s }: { s: Section }) {
+  const p = s.props;
+  const label = [p.line1, p.line2, p.line3, p.chip].filter(Boolean).join(" ");
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -194,26 +198,24 @@ export function UHero() {
   );
 
   return (
-    <section ref={root} id="prompt" aria-labelledby="u-hero-title" className="u-hero">
+    <section ref={root} id="prompt" aria-labelledby="u-hero-title" className="u-hero" {...ek(s)}>
       <div className="u-wrap relative">
         <ULoopHang />
-        <h1 id="u-hero-title" className="u-mega u-display" aria-label="Design with your own AI">
-          <Line text="Design" line={0} className="l1" />
-          <Line text="with your" line={1} className="l2" />
+        <h1 id="u-hero-title" className="u-mega u-display" aria-label={label}>
+          <Line text={p.line1} line={0} className="l1" mark={ek(s, "line1", "text")} />
+          <Line text={p.line2} line={1} className="l2" mark={ek(s, "line2", "text")} />
           <span className="u-mega-line l3" aria-hidden="true">
-            <Line text="own" line={2} className="u-inline" />{" "}
+            <Line text={p.line3} line={2} className="u-inline" mark={ek(s, "line3", "text")} />{" "}
             <span className="u-chip">
               <span className="u-chip-bg" />
-              <span className="u-chip-text">AI</span>
+              <span className="u-chip-text" {...ek(s, "chip", "text")}>{p.chip}</span>
             </span>
           </span>
         </h1>
 
         <div className="u-hero-foot">
           <div className="min-w-0">
-            <p className="u-hero-sub u-in">
-              Describe your app. Your own AI designs every screen for iPhone and Android, and you change it in chat.
-            </p>
+            <p className="u-hero-sub u-in" {...ek(s, "sub", "text")}>{p.sub}</p>
             <div className="u-in mt-[22px]">
               <PromptRadialFan />
             </div>

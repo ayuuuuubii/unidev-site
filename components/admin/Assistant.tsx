@@ -7,10 +7,10 @@ import { apply, propose, type Change } from "@/app/admin/assistant/actions";
 type Msg = { role: "user" | "model"; text: string; changes?: Change[]; done?: string };
 
 const IDEAS = [
+  "Make the text under the hero shorter",
+  "Rewrite the footer line to talk about iPhone and Android",
   "Make the Pro plan blurb shorter and clearer",
-  "Add an FAQ answer about refunds",
   "Change the Max price to $29",
-  "Rewrite the FAQ title in French",
 ];
 
 export function Assistant() {
@@ -53,7 +53,7 @@ export function Assistant() {
       {log.length === 0 && (
         <section className="ad-card">
           <h2>What Gemini can change</h2>
-          <p className="ad-muted">The home page&apos;s pricing plans and FAQ, and your products (title, tagline, description, price, published, featured). The hero and the other home sections are in the code: change those with Gemini or Claude in the <code>unidev-website</code> folder.</p>
+          <p className="ad-muted">Every text on the home page (hero, story, moving sentence, tools, six apps, pricing, FAQ, footer) and your products (title, tagline, description, price, published, featured). The header, the design and the animations are in the code: change those with Gemini or Claude in the <code>unidev-website</code> folder.</p>
           <div className="ad-ai-chips">{IDEAS.map((t) => <button key={t} type="button" onClick={() => send(t)}>{t}</button>)}</div>
         </section>
       )}

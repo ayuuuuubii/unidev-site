@@ -20,7 +20,7 @@ const PAGE_BG =
 
 const serif = Source_Serif_4({ variable: "--font-home-serif", subsets: ["latin"], weight: ["500", "700"], display: "swap" });
 
-export const SECTIONS: Record<SectionType, ComponentType<{ s: Section }>> = {
+export const SECTIONS: Partial<Record<SectionType, ComponentType<{ s: Section }>>> = {
   nav: Nav, hero: Hero, layers: Layers, gallery: Gallery, features: Features, how: HowItWorks, mobile: Mobile, pricing: Pricing, faq: Faq, closing: Closing,
 };
 
@@ -47,6 +47,7 @@ export function HomePage({ doc, editing = false }: { doc: HomeDoc; editing?: boo
       <main id="main">
         {visible.map((s) => {
           const C = SECTIONS[s.type];
+          if (!C) return null;
           return (
             <div key={s.id} className={s.hidden ? "opacity-30" : "contents"} data-ek-hidden={s.hidden || undefined}>
               <C s={s} />

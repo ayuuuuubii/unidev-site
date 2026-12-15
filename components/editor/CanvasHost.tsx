@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { HomePage } from "@/components/home/HomePage";
+import { UHome } from "@/components/u/UHome";
 import { sanitizeDoc, type HomeDoc } from "@/components/home/doc";
 import { STYLE_PROPS_SHOWN, type FromCanvas, type ToCanvas } from "./protocol";
 
@@ -158,8 +158,8 @@ export function CanvasHost() {
   if (!doc) return <div style={{ minHeight: "100vh", background: "#1a10c8" }} />;
   return (
     <>
-      <style>{`.home[data-editing] .h-sel{display:none}.home[data-editing] .h-rise{animation:none}.home[data-editing] [data-ek-kind="text"]{cursor:text}.home[data-editing] [contenteditable="plaintext-only"]{outline:none;caret-color:${BLUE}}html{scrollbar-width:thin}`}</style>
-      <HomePage key={nonce} doc={doc} editing />
+      <style>{`[data-editing] [data-ek-kind="text"]{cursor:text}[data-editing] [contenteditable="plaintext-only"]{outline:none;caret-color:${BLUE}}html{scrollbar-width:thin}`}</style>
+      <UHome key={nonce} doc={doc} editing />
       {hover && hover !== selected && <Frame el={find(hover)} thin />}
       {selected && <Frame el={find(selected)} label={selected} />}
     </>

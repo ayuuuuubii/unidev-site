@@ -7,7 +7,7 @@ import {
   Save, Smartphone, Tablet, Trash2, Type, Undo2, Upload, X,
 } from "lucide-react";
 import {
-  BP_WIDTH, BPS, newId, SECTION_TYPES, TYPES, withDefaults,
+  BP_WIDTH, BPS, newId, TYPES, U_TYPES, withDefaults,
   type Bp, type Field, type HomeDoc, type Section, type SectionType, type Styles,
 } from "@/components/home/doc";
 import { getVersion, listVersions, publish, saveDraft, uploadImage } from "@/app/editor/actions";
@@ -477,7 +477,7 @@ function AddSection({ onAdd }: { onAdd: (t: SectionType) => void }) {
       {open && (
         <div className="ed-pop left-0 w-[200px]" role="menu">
           <p className="px-2.5 pb-1 pt-1.5 text-[11px] text-white/40">Add after the selected section</p>
-          {SECTION_TYPES.map((t) => (
+          {U_TYPES.map((t) => (
             <button key={t} type="button" role="menuitem" className="ed-row w-full text-left" onClick={() => (onAdd(t), setOpen(false))}>
               {TYPES[t].label}
             </button>

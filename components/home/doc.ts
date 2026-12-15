@@ -9,7 +9,9 @@ export type Bp = "desktop" | "tablet" | "phone";
 export const BPS: Bp[] = ["desktop", "tablet", "phone"];
 export const BP_WIDTH: Record<Bp, number> = { desktop: 1440, tablet: 834, phone: 390 };
 
-export type SectionType = "nav" | "hero" | "layers" | "gallery" | "features" | "how" | "mobile" | "pricing" | "faq" | "closing";
+export type SectionType =
+  | "nav" | "hero" | "layers" | "gallery" | "features" | "how" | "mobile" | "pricing" | "faq" | "closing"
+  | "uhero" | "ureveal" | "usentence" | "utools" | "ulogos" | "ushowcase" | "ufooter";
 export type Section = { id: string; type: SectionType; hidden?: boolean; props: Record<string, string> };
 /** Style overrides: element key ("hero.title", or "hero" for the section itself) → screen size → CSS property → value. */
 export type Styles = Record<string, Partial<Record<Bp, Record<string, string>>>>;
@@ -157,9 +159,95 @@ export const TYPES: Record<SectionType, TypeDef> = {
       brand: "uniDev Studio", copyright: "© uniDev Studio", lang: "English",
     },
   },
+
+  // ───────── The redesign (white, ink, LOOP amber). The home page is built from these plus pricing and faq. ─────────
+  uhero: {
+    label: "Hero",
+    fields: [
+      f("line1", "Headline, line 1"), f("line2", "Headline, line 2"), f("line3", "Headline, line 3"), f("chip", "Amber word after line 3"),
+      f("sub", "Text under the headline", "long"),
+    ],
+    defaults: {
+      line1: "Design", line2: "with your", line3: "own", chip: "AI",
+      sub: "Describe your app. Your own AI designs every screen for iPhone and Android, and you change it in chat.",
+    },
+  },
+  ureveal: {
+    label: "Story paragraph",
+    fields: [f("title", "Hidden title (for screen readers)"), f("story", "Paragraph: [amber:…], [ink:…] or [line:…] make a sticker", "long")],
+    defaults: {
+      title: "Why uniDev",
+      story: "uniDev lets [amber:your own AI] design [ink:every screen] of your app. You describe it, it draws it for iPhone and Android, and you change anything in [line:plain words.] Every edit is a new version, so nothing is ever lost.",
+    },
+  },
+  usentence: {
+    label: "Moving sentence",
+    fields: [f("bits", "One piece per line: words, [amber:…] / [ink:…] / [line:…] stickers, (cursor) (phone) (bolt) (heart) (star) (flower) shapes", "list")],
+    defaults: {
+      bits: "Describe your idea\n[amber:in plain words]\n(cursor)\nsee\n[ink:every screen]\non iPhone and Android,\n(phone)\nchange it\n[line:in chat]\n(bolt)\nand ship\n[amber:real code.]",
+    },
+  },
+  utools: {
+    label: "What you get",
+    fields: [
+      f("title", "Hidden title (for screen readers)"),
+      ...[1, 2, 3, 4].flatMap((n) => [f(`t${n}Name`, `Tool ${n} name`), f(`t${n}Title`, `Tool ${n} title`), f(`t${n}Body`, `Tool ${n} text`, "long"), f(`t${n}Cta`, `Tool ${n} button`), f(`t${n}Href`, `Tool ${n} address`, "link")]),
+    ],
+    defaults: {
+      title: "What you get",
+      t1Name: "Studio", t1Title: "“Keep the map. Move the button.”", t1Body: "Studio uses your own AI key to design every screen for iPhone and Android. Each edit you ask for in chat is a new version, so you can undo any change.", t1Cta: "Open Studio", t1Href: "/studio/new",
+      t2Name: "Your agent", t2Title: "Your agent, working in uniDev.", t2Body: "Connect Claude, Codex, OpenCode, Cursor, Gemini CLI or GitHub Copilot. Skills guide each design step, 120 mobile UI/UX rules keep it sharp, and you see the token cost first.", t2Cta: "Connect your agent", t2Href: "/claude",
+      t3Name: "Mobile library", t3Title: "Try a swipe. See the code.", t3Body: "Live React Native demos, from glass tab bars to paywalls, plus open-source components, icons, fonts and colours.", t3Cta: "Browse the library", t3Href: "/library",
+      t4Name: "App designs", t4Title: "Six apps, screen by screen.", t4Body: "Complete designs for everyday tasks, from ordering lunch to booking a flight. Buy once, open in Figma, ship in React Native.", t4Cta: "See the designs", t4Href: "/designs",
+    },
+  },
+  ulogos: {
+    label: "AI logos",
+    fields: [f("title", "Hidden title (for screen readers)")],
+    defaults: { title: "Works with the AI you already use" },
+  },
+  ushowcase: {
+    label: "Six apps",
+    fields: [
+      f("title", "Title", "long"), f("cta", "Button"), f("ctaHref", "Button address", "link"),
+      f("hookBank", "Fennec line"), f("hookFood", "M Snack line"), f("hookFlight", "Wayfare line"),
+      f("hookKora", "Kora line"), f("hookStride", "Stride line"), f("hookVela", "Vela line"),
+    ],
+    defaults: {
+      title: "Six apps,\nscreen by screen", cta: "See all designs", ctaHref: "/designs",
+      hookBank: "Check your balance before you send money.", hookFood: "Follow your fries to the front door.", hookFlight: "Pick a flight that lets you sleep in.",
+      hookKora: "Ask your AI assistant a follow-up question.", hookStride: "See how far your legs took you.", hookVela: "Find the jacket that completes your outfit.",
+    },
+  },
+  ufooter: {
+    label: "Footer",
+    fields: [f("line", "Big line"), f("amber", "Amber words"), f("cta", "Button"), f("ctaHref", "Button address", "link"), f("small", "Small print")],
+    defaults: {
+      line: "Design mobile apps with", amber: "your own AI.", cta: "Start designing", ctaHref: "#prompt",
+      small: "© 2026 uniDev. LOOP says: “Just resting my pixels.”",
+    },
+  },
 };
 
 export const SECTION_TYPES = Object.keys(TYPES) as SectionType[];
+/** The sections the redesigned home page is made of, in their default order. Older types stay readable only. */
+export const U_TYPES: SectionType[] = ["uhero", "ureveal", "usentence", "utools", "ulogos", "ushowcase", "pricing", "faq", "ufooter"];
+
+/** Splits "words [amber:sticker] words" into plain parts and stickers. */
+export function stickers(text: string): ({ t: "w"; text: string } | { t: "s"; tone: "amber" | "ink" | "line"; text: string })[] {
+  const out: ({ t: "w"; text: string } | { t: "s"; tone: "amber" | "ink" | "line"; text: string })[] = [];
+  const re = /\[(amber|ink|line):([^\]]{1,120})\]/g;
+  let at = 0;
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    if (m.index > at) out.push({ t: "w", text: text.slice(at, m.index) });
+    out.push({ t: "s", tone: m[1] as "amber" | "ink" | "line", text: m[2] });
+    at = m.index + m[0].length;
+  }
+  if (at < text.length) out.push({ t: "w", text: text.slice(at) });
+  return out;
+}
+/** The plain text of a field that may hold [tone:…] stickers. */
+export const plainText = (text: string) => stickers(text).map((p) => p.text).join("");
 
 /** A section with every field filled (missing ones from the type's defaults). */
 export function withDefaults(s: Section): Section {

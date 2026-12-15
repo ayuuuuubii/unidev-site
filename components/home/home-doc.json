@@ -1,16 +1,15 @@
 {
-  "updatedAt": "2026-12-09T00:00:00.000Z",
+  "updatedAt": "2026-12-15T12:00:00.000Z",
   "sections": [
-    { "id": "nav", "type": "nav", "props": {} },
-    { "id": "hero", "type": "hero", "props": {} },
-    { "id": "layers", "type": "layers", "props": {} },
-    { "id": "gallery", "type": "gallery", "props": {} },
-    { "id": "features", "type": "features", "props": {} },
-    { "id": "how", "type": "how", "props": {} },
-    { "id": "mobile", "type": "mobile", "props": {} },
+    { "id": "uhero", "type": "uhero", "props": {} },
+    { "id": "ureveal", "type": "ureveal", "props": {} },
+    { "id": "usentence", "type": "usentence", "props": {} },
+    { "id": "utools", "type": "utools", "props": {} },
+    { "id": "ulogos", "type": "ulogos", "props": {} },
+    { "id": "ushowcase", "type": "ushowcase", "props": {} },
     { "id": "pricing", "type": "pricing", "props": {} },
     { "id": "faq", "type": "faq", "props": {} },
-    { "id": "closing", "type": "closing", "props": {} }
+    { "id": "ufooter", "type": "ufooter", "props": {} }
   ],
   "styles": {}
 }
