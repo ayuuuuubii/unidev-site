@@ -43,6 +43,11 @@ export function setReference(ref: RefApp | null) {
   window.dispatchEvent(new CustomEvent(REF_EVENT, { detail: ref }));
 }
 
+/** Save a prompt for /studio/new opened from another page (for example the library's "Use in my app"). */
+export function presetPrompt(prompt: string) {
+  try { sessionStorage.setItem(PROMPT_KEY, prompt); } catch {}
+}
+
 /** Save the prompt and ask the page to open the studio from this element (the prompt box). */
 export function launchStudio(prompt: string, ref: RefApp | null, fromEl: HTMLElement | null) {
   try { sessionStorage.setItem(PROMPT_KEY, prompt); } catch {}

@@ -16,7 +16,7 @@ const LOOP = {
 export type LibLoop = keyof typeof LOOP;
 
 /** Page header with breadcrumbs, shared by every library page. */
-export function LibHead({ crumbs, title, lead, loop, children }: { crumbs: { href?: string; label: string }[]; title: string; lead?: React.ReactNode; loop?: LibLoop; children?: React.ReactNode }) {
+export function LibHead({ crumbs, title, lead, loop, children }: { crumbs: { href?: string; label: string }[]; title: React.ReactNode; lead?: React.ReactNode; loop?: LibLoop; children?: React.ReactNode }) {
   const pose = loop ? LOOP[loop] : null;
   return (
     <header className="mk-page-head lib-head">
@@ -44,18 +44,15 @@ export function LibHead({ crumbs, title, lead, loop, children }: { crumbs: { hre
 
 export function LibNav({ active }: { active: "mobile" | "components" | "icons" | "fonts" | "colors" | "collections" | "favorites" }) {
   const items = [
-    ["mobile", "/library/mobile", "Mobile"],
-    ["components", "/library", "Components"],
+    ["mobile", "/library", "Mobile"],
     ["icons", "/library/icons", "Icons"],
     ["fonts", "/library/fonts", "Fonts"],
     ["colors", "/library/colors", "Colors"],
-    ["collections", "/library/collections", "Collections"],
-    ["favorites", "/library/favorites", "Saved"],
   ] as const;
   return (
     <nav className="lib-nav" aria-label="Library sections">
       {items.map(([id, href, label]) => (
-        <Link key={id} href={href} aria-current={id === active ? "page" : undefined}>{label}{id === "mobile" ? <span className="lib-new">New</span> : null}</Link>
+        <Link key={id} href={href} aria-current={id === active ? "page" : undefined}>{label}</Link>
       ))}
     </nav>
   );

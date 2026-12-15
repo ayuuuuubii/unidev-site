@@ -254,3 +254,42 @@
 .lib .lib-cat:hover { background: #fff4df; }
 .lib .lib-card-media.is-live::after { background: rgba(14, 14, 18, .86); }
 .lib .lib-card-tile, .lib .lib-mcard-media { background: linear-gradient(160deg, #faf8f4, #fff4df); }
+
+/* Mobile-only library (2026-12-15): numbered chapters, ink-and-amber controls, redesign type. */
+.lib .lib-head .mk-h2 { font-size: clamp(30px, 8.4vw, 80px); overflow-wrap: anywhere; }
+.lib .lib-head .mk-lead { max-width: 60ch; }
+.lib .lib-head > .mk-wrap { min-width: 0; }
+.lib-hl { position: relative; display: inline-block; padding: 0 .12em; z-index: 0; }
+.lib-hl::before { content: ""; position: absolute; inset: .08em 0 .02em; z-index: -1; border-radius: .14em; background: #e8a850; transform: rotate(-1.5deg); }
+
+.lib-mb { padding-bottom: clamp(24px, 4vw, 48px); }
+.lib-mb-bar { position: sticky; top: 72px; z-index: 5; display: grid; gap: 12px; margin: 0 calc(var(--mk-gutter, 20px) * -1); padding: 14px var(--mk-gutter, 20px); background: rgba(255, 255, 255, .92); backdrop-filter: blur(10px); border-bottom: 1px solid #e9e6e0; }
+.lib-mb-search { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px; border: 2px solid #0e0e12; border-radius: 999px; background: #fff; box-shadow: 0 3px 0 #0e0e12; }
+.lib-mb-search:focus-within { box-shadow: 0 3px 0 #e8a850; }
+.lib-mb-search svg { width: 18px; height: 18px; flex: none; color: #0e0e12; }
+.lib-mb-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 500 16px/1.2 var(--mk-text); color: #0e0e12; }
+.lib-mb-langs, .lib-mb-jump { display: flex; flex-wrap: wrap; gap: 8px; }
+.lib-mb-langs button { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #e9e6e0; background: #fff; color: #0e0e12; font: 600 14px/1 var(--mk-text); cursor: pointer; }
+.lib-mb-langs button:hover { border-color: #0e0e12; background: #fff4df; }
+.lib-mb-langs button[aria-pressed="true"] { background: #0e0e12; border-color: #0e0e12; color: #fff; box-shadow: 0 3px 0 #8a5300; }
+.lib-mb-langs small, .lib-mb-jump small { opacity: .6; font-weight: 500; }
+.lib-mb-jump a { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 2px; color: #0e0e12; font: 700 14px/1.2 var(--mk-text); text-decoration: none; border-bottom: 2px solid transparent; }
+.lib-mb-jump a b { color: #8a5300; font-weight: 800; }
+.lib-mb-jump a:hover { border-bottom-color: #e8a850; }
+.lib-mb-empty { margin: 48px 0; font-size: 17px; color: var(--mk-ink-2); }
+
+.lib-ch { padding-top: clamp(40px, 6vw, 80px); scroll-margin-top: 220px; }
+.lib-ch-head { display: flex; align-items: flex-start; gap: clamp(14px, 2vw, 24px); padding-bottom: 18px; border-bottom: 2px solid #0e0e12; }
+.lib-ch-num { flex: none; display: grid; place-items: center; min-width: 2.1em; height: 2.1em; padding: 0 .3em; border-radius: 999px; background: #0e0e12; color: #e8a850; font: 800 clamp(15px, 1.6vw, 19px)/1 var(--font-archivo), sans-serif; }
+.mk.mk .lib-ch-title { margin: 0; font-size: clamp(30px, 5vw, 60px); line-height: .96; font-stretch: 118%; font-variation-settings: "wdth" 118; letter-spacing: -.035em; color: #0e0e12; }
+.lib-ch-line { margin: 8px 0 0; max-width: 56ch; color: var(--mk-ink-2); font-size: 16px; line-height: 1.45; }
+.lib-ch-soon { margin: 20px 0 0; padding: 22px; border: 1.5px dashed #d8d3ca; border-radius: 20px; color: var(--mk-ink-3); }
+.lib .lib-mcard-kicker { color: #8a5300; }
+.lib .lib-mcard { border: 1.5px solid #e9e6e0; border-radius: 22px; }
+.lib-mcard-gh { display: inline-flex; align-items: center; gap: 4px; align-self: center; color: var(--mk-ink-2); font: 600 13.5px/1 var(--mk-text); text-decoration: underline; text-decoration-color: #e8a850; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.lib-mcard-gh:hover { color: #0e0e12; }
+
+.lib-assets { margin-top: clamp(24px, 4vw, 48px); }
+.lib-assets .lib-cats { margin-top: 20px; }
+.lib-assets-note { margin-top: 16px; }
+@media (max-width: 640px) { .lib-mb-bar { position: static; background: #fff; border-bottom: 0; } .lib-mb-jump { display: none; } .lib-ch { scroll-margin-top: 80px; } }

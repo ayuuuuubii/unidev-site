@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink, Play, Smartphone, Star, X } from "lucide-react";
+import { ArrowRight, ExternalLink, Play, Smartphone, X } from "lucide-react";
+import { presetPrompt } from "@/components/studio-app/launch";
 
 export type MobileCardItem = {
-  slug: string; title: string; summary: string; sectionLabel: string; languageLabel: string; kindLabel: string;
+  slug: string; title: string; summary: string; section: string; language: string; topic: string; sectionLabel: string; languageLabel: string; kindLabel: string;
   platforms: string[]; stack: string[]; author: string | null; license: string; stars: number | null;
   github_url: string | null; preview_video_url: string | null; live_preview_url: string | null; draft: boolean;
 };
@@ -71,25 +72,25 @@ export function MobileCard({ item }: { item: MobileCardItem }) {
         {item.draft ? <span className="lib-mcard-draft">Draft</span> : null}
       </div>
       <div className="lib-mcard-body">
-        <p className="lib-mcard-kicker">{item.sectionLabel} · {item.kindLabel}</p>
         <h3 className="lib-mcard-title">{item.title}</h3>
         <p className="lib-mcard-summary">{item.summary}</p>
-        <ul className="lib-tags" aria-label="Stack">
+        <ul className="lib-tags" aria-label="Built for">
           <li>{item.languageLabel}</li>
-          {item.stack.slice(0, 3).map((s) => <li key={s}>{s}</li>)}
+          {item.platforms.map((p) => <li key={p}>{p === "ios" ? "iOS" : "Android"}</li>)}
         </ul>
-        <p className="lib-mcard-meta">
-          <span>{item.platforms.map((p) => (p === "ios" ? "iOS" : "Android")).join(" · ")}</span>
-          {item.author ? <span>by {item.author}</span> : null}
-          {item.stars ? <span><Star aria-hidden="true" className="lib-i" /> {item.stars.toLocaleString("en")}</span> : null}
-          <span>{item.license}</span>
-        </p>
         <div className="lib-mcard-actions">
           {item.live_preview_url ? (
             <button type="button" className="mk-btn mk-btn-ink lib-mcard-btn" onClick={tryLive}><Play aria-hidden="true" className="lib-i" /> Try it live</button>
           ) : null}
+          <a
+            className="mk-btn mk-btn-line lib-mcard-btn"
+            href="/studio/new"
+            onClick={() => presetPrompt(`Use the "${item.title}" ${item.sectionLabel.toLowerCase()} pattern from the uniDev library in my app (${item.languageLabel}).`)}
+          >
+            Use in my app <ArrowRight aria-hidden="true" className="lib-i" />
+          </a>
           {item.github_url ? (
-            <a className="mk-btn mk-btn-line lib-mcard-btn" href={item.github_url} target="_blank" rel="noopener noreferrer">GitHub <ExternalLink aria-hidden="true" className="lib-i" /></a>
+            <a className="lib-mcard-gh" href={item.github_url} target="_blank" rel="noopener noreferrer">Code on GitHub <ExternalLink aria-hidden="true" className="lib-i" /></a>
           ) : null}
         </div>
       </div>

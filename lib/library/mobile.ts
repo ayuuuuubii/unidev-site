@@ -14,10 +14,10 @@ export type MobileItem = {
 };
 
 export const SECTIONS = [
-  { id: "transitions", label: "Transitions" },
-  { id: "motion", label: "Motion" },
-  { id: "ui", label: "UI" },
-  { id: "ux", label: "UX" },
+  { id: "transitions", label: "Transitions", line: "How one screen hands over to the next: sheets, headers, cards that open into a page." },
+  { id: "motion", label: "Motion", line: "Small moves that answer a tap, a drag or a swipe, so the app feels alive." },
+  { id: "ui", label: "UI", line: "Tab bars, sheets and paywalls in the latest iOS and Android look." },
+  { id: "ux", label: "UX", line: "Patterns that make a flow feel quick and clear: loading, swiping, paying." },
 ] as const;
 
 export const LANGUAGES = [
@@ -44,7 +44,7 @@ export async function getMobileItems(drafts: boolean): Promise<MobileItem[]> {
 /** The plain props a card needs (labels resolved on the server). */
 export function toCard(i: MobileItem): MobileCardItem {
   return {
-    slug: i.slug, title: i.title, summary: i.summary,
+    slug: i.slug, title: i.title, summary: i.summary, section: i.section, language: i.language, topic: i.topic,
     sectionLabel: SECTIONS.find((s) => s.id === i.section)?.label ?? i.section,
     languageLabel: LANGUAGES.find((l) => l.id === i.language)?.label ?? i.language,
     kindLabel: KIND_LABEL[i.kind] ?? i.kind,
