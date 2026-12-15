@@ -142,7 +142,7 @@ export const TYPES: Record<SectionType, TypeDef> = {
       q2: "Do I need to know how to code?", a2: "No. You describe the app and refine it by chat. The design spec and React Native code come with it when you want to go further.",
       q3: "Can I build for iPhone and Android?", a3: "Yes. Every app is previewed on both platforms, so you can adjust the experience for each screen size.",
       q4: "Can I make changes after the first draft?", a4: "Yes. Ask for changes in plain language and the studio updates the screens. Saved projects can be reopened and edited later.",
-      q5: "How do I share an app I’ve built?", a5: "Share the preview link, export the screens to Figma, or download a project that runs on localhost.",
+      q5: "Who owns the apps I make?", a5: "You do. The apps and code you make are yours to use, change and sell, for yourself or for clients. We claim no ownership. To show an app to someone, share its preview link or QR code.",
     },
   },
   closing: {
@@ -169,7 +169,7 @@ export const TYPES: Record<SectionType, TypeDef> = {
     ],
     defaults: {
       line1: "Design", line2: "with your", line3: "own", chip: "AI",
-      sub: "Describe your app. Your own AI designs every screen for iPhone and Android, and you change it in chat.",
+      sub: "Describe your app. Your own AI designs every screen for iPhone and Android, and you change it in chat. The app and its code are yours.",
     },
   },
   ureveal: {

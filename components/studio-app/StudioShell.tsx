@@ -557,7 +557,7 @@ function UniMessage({ gen, refApp, onGenerate }: { gen: ReturnType<typeof useGen
   else if (state === "done")
     body = (
       <>
-        <p><b className="text-[#0F2A22]">{gen.appName}</b> is ready: {gen.screens.length} screens, for iPhone and Android. Click a screen to open it, or switch the platform at the top.</p>
+        <p><b className="text-[#0F2A22]">{gen.appName}</b> is ready: {gen.screens.length} screens, for iPhone and Android. Click a screen to open it, or switch the platform at the top. To try it on your phone, use <b className="text-[#0F2A22]">Open on phone</b> at the top: it gives you a QR code.</p>
         {gen.usage && <p className="rounded-xl bg-white/70 px-3 py-2 text-[13px] text-[#2C4A3F]">This generation used <b className="text-[#0F2A22]">{(gen.usage.input + gen.usage.output).toLocaleString("en")}</b> tokens ({gen.usage.input.toLocaleString("en")} in, {gen.usage.output.toLocaleString("en")} out), billed by your AI provider. Every version&rsquo;s tokens are under <b>Tokens</b> at the top.</p>}
         <p>Ask me for changes below. Each change is saved as a new version, and Undo brings back the one before. Changes are free.</p>
         {!keyOk && <KeyFields gen={gen} />}
