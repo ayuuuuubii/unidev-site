@@ -8,6 +8,7 @@ import { useGeneration, type GenScreen, type Initial, type Target } from "./useG
 import { STUDIO_MODELS } from "@/lib/studio/limits";
 import { withOs, withScript } from "./frame-html";
 import { SharePanel } from "./SharePanel";
+import { BriefPanel } from "./BriefPanel";
 import { CreditsPanel } from "./CreditsPanel";
 import { TokensPanel } from "./TokensPanel";
 import { useAttachment } from "./useAttachment";
@@ -73,6 +74,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
   const [sel, setSel] = useState<string | null>(null);
   const [pick, setPick] = useState<Pick | null>(null);
   const [sharing, setSharing] = useState(false);
+  const [briefing, setBriefing] = useState(false);
   const [crediting, setCrediting] = useState(false);
   const [tokening, setTokening] = useState(false);
   const docs = useRef(new Map<string, HTMLIFrameElement>());
@@ -353,6 +355,25 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
               </Bubble>
             )}
           </div>
+          {saved && (
+            <div className="mx-3 mt-2 flex items-center justify-between gap-2">
+              <span className="text-[12.5px] text-[#5f7a6d]">Prefer your own agent?</span>
+              <button type="button" aria-haspopup="dialog" onClick={() => setBriefing(true)} className="flex items-center gap-1.5 rounded-full border border-[#cfe4d9] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[#0F2A22] hover:border-[#0e7c61]">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" /></svg>
+                Brief my agent
+              </button>
+            </div>
+          )}
+          {saved && gen.projectId && (
+            <BriefPanel
+              open={briefing}
+              onClose={() => setBriefing(false)}
+              appId={gen.projectId}
+              appName={gen.appName}
+              screen={selScreen ? { id: selScreen.id, title: selScreen.title } : undefined}
+              element={target?.element ? `${kindOf(target.element.tag)}${target.element.label ? ` "${target.element.label}"` : ""}` : undefined}
+            />
+          )}
           {saved && (
             <div className="mx-3 -mb-1 mt-2 flex min-h-[30px] flex-wrap items-center gap-2 text-[12.5px]">
               {selScreen ? (
