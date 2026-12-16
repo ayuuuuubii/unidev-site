@@ -8,7 +8,7 @@ import { mcpUrl } from "@/lib/mcp";
 import { Shape } from "@/components/u/Shape";
 
 export const metadata: Metadata = {
-  title: "Use uniDev with your AI agent",
+  title: "uniDev MCP: connect your AI agent",
   description: "Connect Claude, Codex, OpenCode, Cursor, Gemini CLI or GitHub Copilot to your uniDev account and let it rebrand your app designs, fill them with your data and build on the code.",
 };
 
@@ -18,9 +18,9 @@ export default function AgentsPage() {
     <div className="mk-wrap" style={{ paddingBlock: "clamp(36px, 6vw, 88px)", maxWidth: 860, display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 20 }}>
       <header className="mk-agents-head">
         <Shape shape="key" className="mk-agents-shape" />
-        <h1 className="mk-h2">Use uniDev with your AI agent</h1>
+        <h1 className="mk-h2">uniDev MCP for your AI agent</h1>
         <p style={{ color: "var(--mk-ink-2)", fontSize: 18, maxWidth: 660 }}>
-          With a Pro or Max plan, every app you make in uniDev Studio comes three ways. Download the code, export it to Figma,
+          With uniDev Pro, every app you make in uniDev Studio comes three ways. Download the code, export it to Figma,
           or connect the AI agent you already use and let it adapt the design to your brand and your data.
         </p>
         <figure className="mk-agents-loop" aria-hidden="true">
@@ -48,13 +48,22 @@ export default function AgentsPage() {
         </ul>
       </section>
 
+      <section className="mk-box">
+        <h2>Who does what</h2>
+        <ul className="mk-agent-gets">
+          <li><b>Your AI (Claude, ChatGPT, Cursor…)</b><span>Does the thinking and writes the code, on the AI account you already pay for. You don&apos;t pay twice for tokens.</span></li>
+          <li><b>uniDev</b><span>Gives your AI the design taste it lacks: the mobile library, the Skills, the rules, a new app kit every month, and Studio to see and edit the screens. With website → app, uniDev also reads your site and designs the app from your brand.</span></li>
+          <li><b>You</b><span>Say what you want, pick the design you like, and ship it.</span></li>
+        </ul>
+      </section>
+
       <AgentGuide url={mcpUrl()} example="your app design" />
 
       <section className="mk-box" style={{ gap: 12 }}>
         <h2>Not subscribed yet?</h2>
-        <p style={{ color: "var(--mk-ink-2)" }}>Start free with two generations. Pro and Max add the code download, the Figma export and saved projects your agent can work on.</p>
+        <p style={{ color: "var(--mk-ink-2)" }}>Start free with two generations. uniDev Pro adds the MCP connector, the full library, a new app kit every month and website → app.</p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Link className="mk-btn mk-btn-lime" href="/#pricing">See the plans</Link>
+          <Link className="mk-btn mk-btn-lime" href="/pro">See uniDev Pro</Link>
           <Link className="mk-btn mk-btn-line" href="/account/claude">Open my agent guide</Link>
         </div>
       </section>

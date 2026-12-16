@@ -397,3 +397,9 @@
   .u-try-use, .u-try-open { width: 100%; }
   .u-try-back { grid-column: 1 / -1; min-height: 40px; border: 0; background: transparent; text-decoration: underline; }
 }
+
+/* Agent logos beside the MCP link in the header. */
+.u-nav-logos { display: inline-flex; align-items: center; margin-left: 7px; vertical-align: -4px; }
+.u-nav-logos > span { display: grid; place-items: center; width: 19px; height: 19px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1.5px rgba(14,14,18,.12); color: #0e0e12; }
+.u-nav-logos > span + span { margin-left: -5px; }
+.u-nav-logos svg { width: 11px; height: 11px; }

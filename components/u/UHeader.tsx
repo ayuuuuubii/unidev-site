@@ -5,13 +5,23 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { AuthSwitch } from "../home/AuthSwitch";
 import { UMenu } from "./UMenu";
+import { AgentIcon } from "../market/AgentIcons";
 
-const LINKS = [
+const LINKS: { href: string; label: string; logos?: boolean }[] = [
   { href: "/designs", label: "App designs" },
   { href: "/library", label: "Library" },
-  { href: "/claude", label: "With your AI" },
+  { href: "/claude", label: "MCP", logos: true },
   { href: "/pro", label: "Pro" },
 ];
+
+/** Claude, ChatGPT (OpenAI) and Cursor logos next to the MCP link: the agents the connector works with. */
+function NavLogos() {
+  return (
+    <span className="u-nav-logos" aria-hidden="true">
+      {(["claude", "codex", "cursor"] as const).map((id) => <span key={id}><AgentIcon id={id} /></span>)}
+    </span>
+  );
+}
 
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -57,7 +67,7 @@ export function UHeader({ start = "#prompt" }: { start?: string }) {
         <nav ref={nav} aria-label="Main" onPointerLeave={leaveNav} className="u-nav-rail hidden md:flex">
           <span ref={pill} aria-hidden="true" className="u-nav-pill" />
           {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} onPointerEnter={enterLink} className="u-nav-link">{l.label}</Link>
+            <Link key={l.href} href={l.href} onPointerEnter={enterLink} className="u-nav-link">{l.label}{l.logos && <NavLogos />}</Link>
           ))}
         </nav>
 
