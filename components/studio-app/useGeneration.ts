@@ -17,7 +17,7 @@ export type Target = { screenId: string; element?: { path: string; label: string
 export type GenState = "idle" | "running" | "done" | "error";
 export type ChatLine = { role: "user" | "uni"; text: string; error?: boolean };
 export type Initial = { projectId: string; n: number; appName: string; screens: GenScreen[]; shareId?: string | null };
-type Me = { signedIn: boolean; left: number } | null;
+type Me = { signedIn: boolean; left: number; pro?: boolean; site?: boolean } | null;
 type Line = { type: string; [k: string]: unknown };
 
 const KEY = STUDIO_KEY_STORAGE;
@@ -119,7 +119,7 @@ export function useGeneration(initial?: Initial) {
     try { localStorage.setItem(MODEL, m); } catch {}
   }, []);
 
-  const generate = useCallback(async (idea: string, reference: string | null, attachment: Attachment | null = null) => {
+  const generate = useCallback(async (idea: string, reference: string | null, attachment: Attachment | null = null, website: string | null = null) => {
     abort.current?.abort();
     const ctrl = new AbortController();
     abort.current = ctrl;
@@ -135,7 +135,7 @@ export function useGeneration(initial?: Initial) {
       const res = await fetch("/api/studio/generate", {
         method: "POST",
         headers: { "content-type": "application/json", ...(key ? { "x-anthropic-key": key } : {}) },
-        body: JSON.stringify({ idea, reference, model, attachment: attachment ? { data: attachment.data, mediaType: attachment.mediaType, kind: attachment.kind } : null }),
+        body: JSON.stringify({ idea, reference, model, attachment: attachment ? { data: attachment.data, mediaType: attachment.mediaType, kind: attachment.kind } : null, ...(website ? { website } : {}) }),
         signal: ctrl.signal,
       });
       if (!res.ok || !res.body) {

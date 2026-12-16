@@ -133,8 +133,15 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
     saveOutline(prompt, outlineLine(next, template) ? next : null);
   };
   const resetOutline = () => { setOutlineState(template); saveOutline(prompt, null); };
+  // Start from an idea, or from the customer's website (website -> app). A link typed as the idea opens website mode.
+  const promptSite = /^(https?:\/\/)?(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(\/\S*)?$/i.test(prompt.trim()) ? prompt.trim() : "";
+  const [source, setSource] = useState<"idea" | "site">(promptSite ? "site" : "idea");
+  const [site, setSite] = useState(promptSite);
+  const siteOk = /^(https?:\/\/)?(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(\/\S*)?$/i.test(site.trim());
+  const fromSite = source === "site";
   const outlining = !saved && !gen.screens.length && gen.state !== "running";
-  const canGenerate = !saved && Boolean(gen.me?.signedIn) && (gen.me?.left ?? 0) > 0 && (gen.state === "idle" || gen.state === "error");
+  const canGenerate = !saved && Boolean(gen.me?.signedIn) && (fromSite ? Boolean(gen.me?.site) : (gen.me?.left ?? 0) > 0) && (gen.state === "idle" || gen.state === "error");
+  const start = () => gen.generate(fromSite ? `Turn my website into a mobile app: ${site.trim()}` : brief(), fromSite ? null : refApp?.id ?? null, fromSite ? null : own, fromSite ? site.trim() : null);
 
   const brief = () => {
     const base = [prompt, ...notes].join(NL);
@@ -453,7 +460,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
           label: gen.state === "error" ? "Retry app generation" : "Generate my app",
           category: "Actions" as const,
           icon: "generate" as const,
-          run: () => gen.generate(brief(), refApp?.id ?? null, own),
+          run: start,
         }]
       : []),
     ...appFrames.map((f, idx) => ({
@@ -817,7 +824,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
             {canGenerate && (
               <button
                 type="button"
-                onClick={() => gen.generate(brief(), refApp?.id ?? null, own)}
+                onClick={start}
                 className="hidden items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#E8A850] to-[#D4892A] px-3.5 py-1.5 text-[12px] font-bold text-[#0E0E12] shadow-[0_6px_20px_-4px_rgba(232,168,80,0.65)] transition-all hover:brightness-110 active:scale-[0.98] sm:flex"
               >
                 <Sparkles className="size-3.5" />
@@ -945,7 +952,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
             ) : (
               <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3.5">
                 <div className="ml-auto flex max-w-[88%] flex-col items-end gap-1.5">
-                  {prompt !== "A new app" && (
+                  {prompt !== "A new app" && !(fromSite && prompt.trim() === site.trim()) && (
                     <p className="rounded-2xl rounded-br-[5px] bg-gradient-to-br from-[#E8A850] to-[#D4892A] px-3.5 py-2.5 text-[13px] font-medium leading-[19px] text-[#0E0E12] shadow-[0_8px_20px_-8px_rgba(232,168,80,0.6)]">
                       {prompt}
                     </p>
@@ -959,6 +966,9 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
                   </p>
                 ))}
                 {outlining && (
+                  <SourcePicker dark={dark} source={source} onSource={setSource} site={site} onSite={setSite} siteOk={siteOk} open={Boolean(gen.me?.site)} signedIn={Boolean(gen.me?.signedIn)} onGo={() => canGenerate && siteOk && start()} />
+                )}
+                {outlining && !fromSite && (
                   <OutlineCard
                     dark={dark}
                     screens={outline}
@@ -992,7 +1002,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
                   </Bubble>
                 )}
 
-                {!gen.busy && (
+                {!gen.busy && !(fromSite && !saved) && (
                   <div className="flex flex-wrap gap-1.5 pt-0.5">
                     {MOOD_CHIPS.map((mood) => (
                       <button
@@ -1019,9 +1029,9 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
                 <div className={`mb-2.5 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 ${
                   dark ? "border-[#E8A850]/40 bg-[#3A2A10]/50" : "border-[#8A5300]/20 bg-[#FFF4DF]"
                 }`}>
-                  <span className={`text-[11.5px] font-semibold ${dark ? "text-[#F5CF8E]" : "text-[#6E4200]"}`}>{gen.me?.left} of 2 free left</span>
-                  <button type="button" onClick={() => gen.generate(brief(), refApp?.id ?? null, own)} className={btn}>
-                    {gen.state === "error" ? "Try again" : "Generate my app"}
+                  <span className={`text-[11.5px] font-semibold ${dark ? "text-[#F5CF8E]" : "text-[#6E4200]"}`}>{fromSite ? "Website → app" : gen.me?.pro ? "uniDev Pro" : `${gen.me?.left} of 2 free left`}</span>
+                  <button type="button" onClick={start} disabled={fromSite && !siteOk} className={btn}>
+                    {gen.state === "error" ? "Try again" : fromSite ? "Design my app" : "Generate my app"}
                   </button>
                 </div>
               )}
@@ -1256,6 +1266,45 @@ function withPicker(html: string) {
   return withScript(html, PICKER);
 }
 
+/** Studio start: design from an idea, or from the customer's website (uniDev Pro). */
+function SourcePicker({ dark, source, onSource, site, onSite, siteOk, open, signedIn, onGo }: { dark: boolean; source: "idea" | "site"; onSource: (s: "idea" | "site") => void; site: string; onSite: (v: string) => void; siteOk: boolean; open: boolean; signedIn: boolean; onGo: () => void }) {
+  const tab = (on: boolean) => `flex-1 rounded-lg py-1.5 text-[12px] font-semibold transition-colors ${on ? (dark ? "bg-[#26262F] text-white" : "bg-white text-[#111114] shadow-sm") : dark ? "text-[#A1A1AA] hover:text-white" : "text-[#52525B] hover:text-[#111114]"}`;
+  return (
+    <div className={`flex flex-col gap-2.5 rounded-2xl border p-3 ${dark ? "border-[#22222A] bg-[#121217]" : "border-black/8 bg-[#FAFAFB]"}`}>
+      <div role="tablist" aria-label="Start from" className={`flex gap-1 rounded-xl p-1 ${dark ? "bg-[#0B0B0E]" : "bg-[#EFEFF2]"}`}>
+        <button type="button" role="tab" aria-selected={source === "idea"} onClick={() => onSource("idea")} className={tab(source === "idea")}>From an idea</button>
+        <button type="button" role="tab" aria-selected={source === "site"} onClick={() => onSource("site")} className={tab(source === "site")}>
+          From my website <span className={`ml-1 rounded px-1 py-px text-[9.5px] font-bold ${dark ? "bg-[#3A2A10] text-[#F5CF8E]" : "bg-[#FFF4DF] text-[#8A5300]"}`}>PRO</span>
+        </button>
+      </div>
+      {source === "site" && (
+        <>
+          <label htmlFor="st-site" className={`text-[12px] font-semibold ${dark ? "text-[#E4E4E7]" : "text-[#111114]"}`}>Your website</label>
+          <input
+            id="st-site"
+            value={site}
+            onChange={(e) => onSite(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onGo(); } }}
+            inputMode="url"
+            autoComplete="url"
+            placeholder="yourshop.com"
+            className={`rounded-xl border px-3 py-2 text-[13px] outline-none transition-colors ${dark ? "border-[#2D2D38] bg-[#0B0B0E] text-white placeholder:text-[#71717A] focus:border-[#E8A850]" : "border-black/12 bg-white text-[#111114] placeholder:text-[#8A8A94] focus:border-[#8A5300]"}`}
+          />
+          {site.trim() && !siteOk && <p className="text-[11.5px] text-red-400">Enter a website address, like yourshop.com</p>}
+          <p className={`text-[11.5px] leading-[17px] ${dark ? "text-[#A1A1AA]" : "text-[#52525B]"}`}>
+            uniDev reads your brand, products and photos, then designs 6 screens for iPhone and Android.
+          </p>
+          {signedIn && !open && (
+            <p className={`rounded-lg px-2.5 py-2 text-[11.5px] leading-[17px] ${dark ? "bg-[#3A2A10]/60 text-[#F5CF8E]" : "bg-[#FFF4DF] text-[#6E4200]"}`}>
+              Website → app is part of uniDev Pro. <Link href="/pro" className="font-semibold underline">See Pro</Link>
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
 const btn = "rounded-lg bg-gradient-to-r from-[#E8A850] to-[#D4892A] px-3.5 py-1.5 text-[12px] font-bold text-[#0E0E12] shadow-[0_6px_16px_-4px_rgba(232,168,80,0.6)] transition-all hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45";
 const KEY_SETTINGS = "/account/settings#studio";
 const KEY_RE = STUDIO_KEY_RE;
@@ -1303,7 +1352,7 @@ function UniMessage({ gen, refApp, dark }: { gen: ReturnType<typeof useGeneratio
         )}
       </>
     );
-  else if (me.left <= 0) body = <p>You&rsquo;ve used your 2 free apps. Plans are coming soon.</p>;
+  else if (me.left <= 0) body = <p>You&rsquo;ve used your 2 free apps. <Link href="/pro" className={`font-semibold underline ${dark ? "text-[#F0B860]" : "text-[#8A5300]"}`}>uniDev Pro</Link> gives you more, and turns your website into an app.</p>;
   else if (state === "error") body = <p role="alert" className="rounded-lg bg-red-500/15 px-2.5 py-1.5 text-red-400">{gen.error}</p>;
   else body = <p>Got your idea{ref}. I&rsquo;ll design 6 cohesive screens for iPhone &amp; Android.</p>;
 

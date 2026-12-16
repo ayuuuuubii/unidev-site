@@ -5,6 +5,9 @@ import { refById } from "@/components/studio-app/launch";
 import { STUDIO_MODELS } from "@/lib/studio/limits";
 import { libraryHooks } from "@/lib/library/assist";
 import { generateWithLoop } from "@/lib/studio/loop";
+import { readSite, siteInIdea, cleanUrl, SiteError, SITE_IMPORTS_PER_MONTH, type SiteBrief } from "@/lib/studio/site/read";
+import { isPro } from "@/lib/pro";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export const maxDuration = 300;
 
@@ -31,15 +34,31 @@ export async function POST(req: Request) {
   if (apiKey && !/^sk-ant-[\w-]{20,}$/.test(apiKey)) return json(400, { error: "That doesn't look like an Anthropic API key. Check it, or leave it empty to use LOOP." });
   const useLoop = !apiKey;
 
-  const body = (await req.json().catch(() => null)) as { idea?: unknown; reference?: unknown; model?: unknown; attachment?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { idea?: unknown; reference?: unknown; model?: unknown; attachment?: unknown; website?: unknown } | null;
   const idea = typeof body?.idea === "string" ? body.idea.trim() : "";
   if (idea.length < 3 || idea.length > 4000) return json(400, { error: "Describe your app in 3 to 4000 characters." });
   const refApp = typeof body?.reference === "string" ? refById(body.reference) : null;
   const model = typeof body?.model === "string" && MODELS.has(body.model) ? body.model : DEFAULT_MODEL;
 
-  const left = await freeLeft(user.id);
-  if (left === null) return json(500, { error: "Could not check your free generations. Try again." });
-  if (left <= 0) return json(402, { error: "You have used your free generations. Plans are coming soon; editing stays free." });
+  // Website -> app: a link in the idea (or the website field). Pro only (Firecrawl is paid by uniDev), with a monthly limit.
+  const siteUrl = typeof body?.website === "string" && body.website.trim() ? cleanUrl(body.website) : siteInIdea(idea);
+  if (typeof body?.website === "string" && body.website.trim() && !siteUrl) return json(400, { error: "That website address doesn't look right." });
+  const db = supabaseAdmin();
+  const [pro, admin] = await Promise.all([isPro(user.id), db.from("admins").select("user_id").eq("user_id", user.id).maybeSingle().then((r) => !!r.data)]);
+  const member = pro || admin;
+  if (siteUrl && !member) return json(402, { error: "Website to app is part of uniDev Pro. Get Pro to turn your website into an app.", pro: true });
+
+  if (!member) {
+    const left = await freeLeft(user.id);
+    if (left === null) return json(500, { error: "Could not check your free generations. Try again." });
+    if (left <= 0) return json(402, { error: "You have used your 2 free generations. uniDev Pro gives you more, with your website turned into an app.", pro: true });
+  }
+  if (siteUrl && !admin) {
+    const since = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+    const { count } = await db.from("site_imports").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("ok", true).gte("created_at", since);
+    if ((count ?? 0) >= SITE_IMPORTS_PER_MONTH()) return json(429, { error: `You have turned ${SITE_IMPORTS_PER_MONTH()} websites into apps in the last 30 days. More next month.` });
+  }
+  const kind = siteUrl ? "site" : member ? "pro" : "free";
 
   // The customer's own reference: a JPEG made in their browser (max 1280px), checked here before it reaches the AI.
   const att = body?.attachment as { data?: unknown; mediaType?: unknown; kind?: unknown } | null | undefined;
@@ -67,14 +86,27 @@ export async function POST(req: Request) {
         ctrl.enqueue(enc.encode(JSON.stringify(e) + "\n"));
       };
       try {
-        if (useLoop) {
+        let site: SiteBrief | null = null;
+        if (siteUrl) {
+          send({ type: "step", text: `Reading ${new URL(siteUrl).hostname.replace(/^www\./, "")}` });
+          try {
+            site = await readSite(siteUrl);
+            await db.from("site_imports").insert({ user_id: user.id, url: siteUrl.slice(0, 300), ok: true });
+          } catch (e) {
+            await db.from("site_imports").insert({ user_id: user.id, url: siteUrl.slice(0, 300), ok: false });
+            send({ type: "error", message: e instanceof SiteError ? e.message : "We couldn't read that website. Try again." });
+            return;
+          }
+          send({ type: "step", text: `Found ${site.name}: ${site.images.length} photos${site.colors.primary ? `, brand colour ${site.colors.primary}` : ""}` });
+        }
+        if (useLoop || site) {
           // LOOP's token usage is uniDev's cost, not the customer's, so it is not shown to them as their bill.
-          const out = await generateWithLoop({ idea, refId: refApp?.id ?? null, seed: user.id, userId: user.id, emit: (e) => { if (e.type !== "usage") send(e); } });
+          const out = await generateWithLoop({ idea, refId: refApp?.id ?? null, seed: user.id, userId: user.id, site, emit: (e) => { if (e.type !== "usage") send(e); } });
           send({ type: "step", text: "Saving your project" });
           const doc = { plan: out.plan, screens: out.screens.map(({ id, title, html }) => ({ id, title, html })), library: null };
-          const saved = await createProject({ userId: user.id, idea, referenceApp: refApp?.id ?? null, doc, provider: "loop", model: out.model, tokens: null });
+          const saved = await createProject({ userId: user.id, idea, referenceApp: refApp?.id ?? null, doc, provider: "loop", model: out.model, tokens: null, kind });
           if ("error" in saved) {
-            send({ type: "error", message: saved.error === "limit" ? "You have used your 2 free generations. Plans are coming soon; editing stays free." : "Your app was designed but could not be saved. Try again." });
+            send({ type: "error", message: saved.error === "limit" ? "You have used your 2 free generations. uniDev Pro gives you more." : saved.error === "pro" ? "This needs uniDev Pro." : "Your app was designed but could not be saved. Try again." });
             return;
           }
           console.info("[studio/loop]", JSON.stringify({ text: out.text.source, note: out.text.note ?? null, ms: out.timing.totalMs, tokens: out.usage }));
@@ -84,9 +116,9 @@ export async function POST(req: Request) {
         const out = await generateApp({ apiKey, idea, reference, model, emit: send, library: libraryHooks(user.id) });
         send({ type: "step", text: "Saving your project" });
         const doc = { plan: out.plan, screens: out.screens.map(({ id, title, html }) => ({ id, title, html })), library: out.library };
-        const saved = await createProject({ userId: user.id, idea, referenceApp: refApp?.id ?? null, doc, provider: "anthropic", model: out.model, tokens: { ...out.usage, source: "measured" } });
+        const saved = await createProject({ userId: user.id, idea, referenceApp: refApp?.id ?? null, doc, provider: "anthropic", model: out.model, tokens: { ...out.usage, source: "measured" }, kind });
         if ("error" in saved) {
-          send({ type: "error", message: saved.error === "limit" ? "You have used your 2 free generations. Plans are coming soon; editing stays free." : "Your app was designed but could not be saved. Try again." });
+          send({ type: "error", message: saved.error === "limit" ? "You have used your 2 free generations. uniDev Pro gives you more." : saved.error === "pro" ? "This needs uniDev Pro." : "Your app was designed but could not be saved. Try again." });
           return;
         }
         send({ type: "done", projectId: saved.id });

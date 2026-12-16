@@ -19,6 +19,7 @@ import { makeArt, peepSvg } from "./art";
 import { paletteFor } from "./design";
 import { planApp, type AppPlan } from "./planner";
 import { refById } from "@/components/studio-app/launch";
+import type { SiteBrief } from "../site/read";
 
 export const LOOP_MODEL = "loop-2";
 
@@ -130,18 +131,21 @@ function v2Plan(app: AppPlan, specs: ScreenSpec[], look: LookV2, idea: string, r
  * Designs an app with LOOP. `seed` adds to the run's randomness (each run is different on purpose), `userId` lets
  * the library steer away from the looks of this customer's recent apps.
  */
-export async function generateWithLoop(opts: { idea: string; refId?: string | null; seed?: string; userId?: string | null; emit?: (e: Event) => void; fetcher?: typeof fetch }): Promise<LoopRun> {
+export async function generateWithLoop(opts: { idea: string; refId?: string | null; seed?: string; userId?: string | null; site?: SiteBrief | null; emit?: (e: Event) => void; fetcher?: typeof fetch }): Promise<LoopRun> {
   const t0 = Date.now();
   const emit = opts.emit ?? (() => {});
   const ref = refById(opts.refId ?? null);
   const seed = hash(`${opts.idea}|${opts.seed ?? ""}|${Date.now()}|${Math.random()}`) & 0x7fffffff;
 
-  emit({ type: "step", text: "LOOP is reading your idea" });
-  const dir = await planDirection({ idea: opts.idea, userId: opts.userId ?? null, seed }).catch(() => null);
+  const site = opts.site ?? null;
+  // Website -> app: the idea LOOP designs from is the business itself.
+  const idea = site ? `A mobile app for ${site.name} (${site.host}). ${site.description} ${opts.idea.replace(/https?:\/\/\S+/g, "").trim()}`.trim() : opts.idea;
+  emit({ type: "step", text: site ? `LOOP is reading ${site.host}` : "LOOP is reading your idea" });
+  const dir = await planDirection({ idea, userId: opts.userId ?? null, seed }).catch(() => null);
   const archetype = dir?.archetype ?? { id: "card-stack", name: "Card stack", layout: "Stacked rounded cards, horizontal carousels of items, a floating primary action, soft depth." };
   emit({ type: "step", text: `Planning 6 screens in a ${archetype.name.toLowerCase()} layout` });
 
-  const planned = await planApp({ idea: opts.idea, refName: ref?.name ?? null, archetype, fetcher: opts.fetcher });
+  const planned = await planApp({ idea, refName: ref?.name ?? null, archetype, site, fetcher: opts.fetcher });
   const app = planned.plan;
   if (!app) {
     const left = 75_000 - (Date.now() - t0);
@@ -169,18 +173,21 @@ export async function generateWithLoop(opts: { idea: string; refId?: string | nu
 
   // The look: the library's direction, a contrast-checked palette for its mood, its fonts, icons from the library.
   const moodIndex = Math.max(0, dir ? MOODS.indexOf(dir.mood as (typeof MOODS)[number]) : seed % MOODS.length);
-  const { palette, dark } = paletteFor(moodIndex, seed >>> 4, modeFrom(opts.idea));
-  const shape = dir?.shape ?? "round";
+  const base = paletteFor(moodIndex, seed >>> 4, site ? site.dark : modeFrom(opts.idea));
+  const { palette, dark } = site ? brandPalette(base, site) : base;
+  const shape = site?.radius !== undefined ? (site.radius <= 3 ? "sharp" : site.radius <= 10 ? "soft" : site.radius <= 18 ? "round" : "pill") : dir?.shape ?? "round";
   const subject = subjectOf(`${opts.idea} ${ref?.kind ?? ""}`);
   const icons = await iconSetFor(iconsUsed(app.screens, [...app.tabs.map((t) => t.icon), subject, "back", "right", "heart", "search", "filter", "send", "check", "play", "music", "grid", "settings"]), seed >>> 2);
   // The library's fonts vary a lot; screen text must stay easy to read, so odd text faces give way to a clear one.
   const READABLE = ["Inter", "DM Sans", "Manrope", "Plus Jakarta Sans", "Figtree", "Outfit", "Work Sans", "Nunito Sans", "IBM Plex Sans", "Rubik", "Karla", "Public Sans", "Albert Sans", "Onest", "Instrument Sans", "Hanken Grotesk"];
-  const display = dir && !/bitcount|peta|zetta|giga|tera|exa|pixel|glitch|3d|outline|shadow|blackletter|stencil|script|hand|brush|prism|cree|tilt|warp|wave|linefont|nabla|honk|glaze|spice|maze|puddles|wet|moonrocks|vinyl|beastly|bubbles|microbe|spray|storm|distressed|dirt|burned|marker|scribble|syllabics|noto|tifinagh|sign/i.test(dir.display.family) ? dir.display.family : "Sora";
+  const display = brandFontFor(site) ?? (dir && !/bitcount|peta|zetta|giga|tera|exa|pixel|glitch|3d|outline|shadow|blackletter|stencil|script|hand|brush|prism|cree|tilt|warp|wave|linefont|nabla|honk|glaze|spice|maze|puddles|wet|moonrocks|vinyl|beastly|bubbles|microbe|spray|storm|distressed|dirt|burned|marker|scribble|syllabics|noto|tifinagh|sign/i.test(dir.display.family) ? dir.display.family : "Sora");
   const libText = dir?.text.family ?? "";
-  const text = READABLE.includes(libText) ? libText : READABLE[(seed >>> 5) % READABLE.length]!;
+  const brandFont = site?.font ? READABLE.find((f) => f.toLowerCase() === site.font!.toLowerCase()) : undefined;
+  const text = brandFont ?? (READABLE.includes(libText) ? libText : READABLE[(seed >>> 5) % READABLE.length]!);
   // Illustrations (CC0): Open Doodles scenes in the app's colour, Open Peeps faces for people.
   const ill = makeArt(seed >>> 3, palette.primary, opts.idea);
-  const art = { doodle: ill.draw, peep: (n: string) => peepSvg(n), artName: ill.style === "doodles" ? "Open Doodles" : ill.style === "humaaans" ? "Humaaans" : "Open Peeps" };
+  const photos = site && site.images.length >= 2 ? photoPicker(site.images) : null;
+  const art = { doodle: ill.draw, peep: (n: string) => peepSvg(n), artName: photos ? `${site!.host} photos` : ill.style === "doodles" ? "Open Doodles" : ill.style === "humaaans" ? "Humaaans" : "Open Peeps", ...(photos ? { photo: photos } : {}), ...(site?.logo ? { logo: site.logo } : {}) };
   const look: LookV2 = {
     tokens: { bg: palette.bg, surface: palette.surface, ink: palette.ink, muted: palette.muted, primary: palette.primary, onPrimary: palette.onPrimary, accent: palette.accent, line: palette.line, displayFont: display, textFont: text, radius: RADIUS[shape] },
     archetype: archetype.id, shape, elevation: dir?.elevation ?? "soft", density: dir?.density ?? "regular", dark, palette: palette.name, fonts: `${display} and ${text}`, seed, icons, subject, ...art,
@@ -189,7 +196,7 @@ export async function generateWithLoop(opts: { idea: string; refId?: string | nu
   const ctaTarget = (sc: ScreenSpec) => (sc.id === detail ? checkout || done || homeId : sc.id === checkout ? done || homeId : detail || homeId);
   const screens = specs.map((sc) => ({ id: sc.id, title: sc.title, html: renderScreen(sc, look, nav, ctaTarget(sc)), repairs: 0, issues: [] as string[] }));
   const recipes = RECIPES_USED(opts.idea, ref?.name ?? null);
-  const plan = v2Plan(app, specs, look, opts.idea, recipes);
+  const plan = v2Plan(app, specs, look, site ? `${site.url} ${opts.idea}`.trim() : opts.idea, recipes);
   emit({ type: "plan", plan });
   for (const s of screens) emit({ type: "screen", screen: s });
   emit({ type: "usage", usage: planned.usage });
@@ -198,4 +205,47 @@ export async function generateWithLoop(opts: { idea: string; refId?: string | nu
 }
 
 import { hintsFor } from "./knowledge";
+
+/* ---------- website -> app ---------- */
+
+const lum = (h: string) => {
+  const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+};
+const contrast = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x! + 0.05) / (y! + 0.05); };
+
+/** The library palette, with the customer's brand colours where they keep the text readable. */
+function brandPalette(base: ReturnType<typeof paletteFor>, site: SiteBrief): ReturnType<typeof paletteFor> {
+  const p = { ...base.palette };
+  const { primary, accent, background, text } = site.colors;
+  // A near-white or near-black "primary" is usually the page, not the brand: keep the library's colour then.
+  if (primary && lum(primary) > 0.03 && lum(primary) < 0.85) {
+    p.primary = primary;
+    p.onPrimary = contrast(primary, "#FFFFFF") >= 3 ? "#FFFFFF" : "#111111";
+  }
+  if (accent && accent !== p.primary && lum(accent) > 0.03 && lum(accent) < 0.9) p.accent = accent;
+  if (background && contrast(background, p.ink) >= 7) p.bg = background;
+  if (text && contrast(text, p.bg) >= 7) p.ink = text;
+  p.name = `${site.name} brand`;
+  return { palette: p, dark: base.dark };
+}
+
+/** The display font: the brand's own when it is a font the screens can load (Google Fonts), else null. */
+const GOOGLE_DISPLAY = ["Inter", "DM Sans", "Manrope", "Plus Jakarta Sans", "Figtree", "Outfit", "Work Sans", "Nunito Sans", "IBM Plex Sans", "Rubik", "Karla", "Public Sans", "Albert Sans", "Onest", "Instrument Sans", "Hanken Grotesk", "Sora", "Poppins", "Montserrat", "Lato", "Roboto", "Open Sans", "Raleway", "Playfair Display", "Lora", "Merriweather", "Fraunces", "DM Serif Display", "Cormorant Garamond", "Libre Baskerville", "Space Grotesk", "Syne", "Bricolage Grotesque", "Archivo", "Oswald", "Bebas Neue", "Josefin Sans", "Quicksand", "Nunito", "Mulish", "Barlow", "Urbanist", "Lexend", "Epilogue", "EB Garamond", "Cormorant", "Libre Franklin", "Source Sans 3", "Noto Serif", "Crimson Pro", "Abril Fatface", "Anton", "Unbounded"];
+const brandFontFor = (site: SiteBrief | null) => (site?.font ? GOOGLE_DISPLAY.find((f) => f.toLowerCase() === site.font!.toLowerCase()) ?? null : null);
+
+/** Picks one of the customer's photos for a label: the one whose address shares its words, else a steady pick. */
+function photoPicker(images: string[]) {
+  let next = 0;
+  const given = new Map<string, string>();
+  return (label: string) => {
+    const key = label.toLowerCase().trim();
+    if (given.has(key)) return given.get(key)!;
+    const words = key.split(/[^a-z0-9]+/).filter((w) => w.length > 3);
+    const match = words.length ? images.find((u) => words.some((w) => u.toLowerCase().includes(w))) : undefined;
+    const url = match ?? images[next++ % images.length]!;
+    given.set(key, url);
+    return url;
+  };
+}
 const RECIPES_USED = (idea: string, refName: string | null) => hintsFor(idea, refName).recipes.map((r) => r.name);

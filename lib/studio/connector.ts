@@ -1,4 +1,5 @@
 import "server-only";
+import { isPro } from "@/lib/pro";
 import { z } from "zod";
 import { AUDITOR, cleanHtml, DESIGNER, PlanSchema, SCREEN_RULES, type Doc } from "@/lib/studio/pipeline";
 import { createProject, freeLeft, ownedProject, saveVersion, version } from "@/lib/studio/store";
@@ -171,9 +172,11 @@ export async function callStudioTool(userId: string, name: string, args: Record<
     case "generate_app": {
       const idea = IdeaSchema.safeParse(args.idea);
       if (!idea.success) return fail("Give the app idea in a few words (3 to 4000 characters).");
-      const left = await freeLeft(userId);
-      if (left === null) return fail("Could not check your free generations. Try again in a moment.");
-      if (left <= 0) return fail(`You have used your 2 free generations. Plans are coming soon. You can keep editing your apps in the studio: ${siteUrl()}/account/projects`);
+      // uniDev Pro members design without a limit: their agent does the work on their own AI account.
+      const member = await isPro(userId);
+      const left = member ? null : await freeLeft(userId);
+      if (!member && left === null) return fail("Could not check your free generations. Try again in a moment.");
+      if (!member && (left ?? 0) <= 0) return fail(`You have used your 2 free generations. uniDev Pro gives you unlimited apps with your agent: ${siteUrl()}/pro. You can keep editing your apps in the studio: ${siteUrl()}/account/projects`);
       const ref = args.reference ? refById(String(args.reference)) : null;
       const dir = await planDirection({ idea: idea.data, userId }).catch(() => null);
       const design = dir ? { archetype: dir.archetype.name, mood: dir.mood, shape: dir.shape, elevation: dir.elevation, density: dir.density, motion: dir.motion } : null;
@@ -189,7 +192,7 @@ export async function callStudioTool(userId: string, name: string, args: Record<
       const est = await estimateGeneration();
       const briefTokens = tokensOf(brief);
       const tokens = { estimated_total: `about ${fmt(est.low)} to ${fmt(est.high)} tokens in your agent`, uniDev_sends: `${fmt(briefTokens)} tokens of instructions now, about 6k with library_kit`, you_write: `about ${fmt(est.output)} tokens (plan and 6 screens)`, note: "Tell the customer this estimate before you start. Your agent's own instructions and thinking come on top." };
-      const content: Content[] = [{ type: "text", text: JSON.stringify({ idea: idea.data, reference: ref ? `${ref.name} (${ref.kind}): use the image below for quality and feel only, never copy it` : null, free_generations_left: left, seed: dir?.seed ?? null, design, tokens }, null, 2) }, { type: "text", text: brief }];
+      const content: Content[] = [{ type: "text", text: JSON.stringify({ idea: idea.data, reference: ref ? `${ref.name} (${ref.kind}): use the image below for quality and feel only, never copy it` : null, free_generations_left: member ? "unlimited (uniDev Pro)" : left, seed: dir?.seed ?? null, design, tokens }, null, 2) }, { type: "text", text: brief }];
       if (ref) {
         const img = await coverImage(ref.slug);
         if (img) content.push(img);
@@ -223,16 +226,17 @@ export async function callStudioTool(userId: string, name: string, args: Record<
       const doc: Doc = { plan: plan.data, screens, library };
       if (JSON.stringify(doc).length > MAX_DOC) return fail("The app is larger than 2 MB. Simplify the screens and call save_app again.");
 
-      const left = await freeLeft(userId);
-      if (left === null) return fail("Could not check your free generations. Try again in a moment.");
-      if (left <= 0) return fail("You have used your 2 free generations. Plans are coming soon.");
+      const member = await isPro(userId);
+      const left = member ? null : await freeLeft(userId);
+      if (!member && left === null) return fail("Could not check your free generations. Try again in a moment.");
+      if (!member && (left ?? 0) <= 0) return fail(`You have used your 2 free generations. uniDev Pro gives you unlimited apps with your agent: ${siteUrl()}/pro`);
       const ref = args.reference ? refById(String(args.reference)) : null;
       // Estimated: what uniDev sent (the generate_app brief and a typical library kit) and what the agent wrote.
       const spent = { input: tokensOf(DESIGNER + SCREEN_RULES + AUDITOR) + 2500 + 6000, output: tokensOf(JSON.stringify({ plan: plan.data, screens })), source: "estimated" as const };
-      const saved = await createProject({ userId, idea: idea.data, referenceApp: ref?.id ?? null, doc, provider: "connector", model: "customer-agent", tokens: spent });
-      if ("error" in saved) return fail(saved.error === "limit" ? "You have used your 2 free generations. Plans are coming soon." : "The app could not be saved right now. Try again in a moment.");
+      const saved = await createProject({ userId, idea: idea.data, referenceApp: ref?.id ?? null, doc, provider: "connector", model: "customer-agent", tokens: spent, kind: member ? "pro" : "free" });
+      if ("error" in saved) return fail(saved.error === "limit" ? `You have used your 2 free generations. uniDev Pro gives you unlimited apps: ${siteUrl()}/pro` : "The app could not be saved right now. Try again in a moment.");
       const projectId = saved.id;
-      return json({ saved: true, app: plan.data.appName, studio_url: `${siteUrl()}/studio/p/${projectId}`, app_id: projectId, version: 1, free_generations_left: Math.max(0, left - 1), tokens: { estimated: spent.input + spent.output, input: spent.input, output: spent.output, note: "Estimate of what uniDev sent and what you wrote; shown in the studio's Tokens panel." }, library_credits: library ? [...library.credits.map((c) => `${c.title}${c.author ? ` by ${c.author}` : ""} (${c.license})`), ...(library.icons ? [`${library.icons.set} icons (${library.icons.license})`] : []), ...(library.fonts ?? []).map((f) => `${f.family} font (${f.license})`)] : [], note: "Open the studio link to see the screens on iPhone and Android and ask for changes." });
+      return json({ saved: true, app: plan.data.appName, studio_url: `${siteUrl()}/studio/p/${projectId}`, app_id: projectId, version: 1, free_generations_left: member ? "unlimited (uniDev Pro)" : Math.max(0, (left ?? 1) - 1), tokens: { estimated: spent.input + spent.output, input: spent.input, output: spent.output, note: "Estimate of what uniDev sent and what you wrote; shown in the studio's Tokens panel." }, library_credits: library ? [...library.credits.map((c) => `${c.title}${c.author ? ` by ${c.author}` : ""} (${c.license})`), ...(library.icons ? [`${library.icons.set} icons (${library.icons.license})`] : []), ...(library.fonts ?? []).map((f) => `${f.family} font (${f.license})`)] : [], note: "Open the studio link to see the screens on iPhone and Android and ask for changes." });
     }
 
     case "library_kit": {

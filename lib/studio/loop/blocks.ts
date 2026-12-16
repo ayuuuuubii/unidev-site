@@ -150,7 +150,7 @@ export function iconsUsed(screens: { blocks: Block[] }[], extra: string[]) {
 export type Shape = "sharp" | "soft" | "round" | "pill";
 export type Elevation = "flat" | "outlined" | "soft" | "layered" | "hard";
 export type Density = "compact" | "regular" | "airy";
-export type LookV2 = { tokens: Tokens; archetype: string; shape: Shape; elevation: Elevation; density: Density; dark: boolean; palette: string; fonts: string; seed: number; icons: IconSet; subject: string; doodle?: (text: string) => string | null; peep?: (name: string) => string; artName?: string };
+export type LookV2 = { tokens: Tokens; archetype: string; shape: Shape; elevation: Elevation; density: Density; dark: boolean; palette: string; fonts: string; seed: number; icons: IconSet; subject: string; doodle?: (text: string) => string | null; peep?: (name: string) => string; artName?: string; photo?: (label: string) => string | null; logo?: string };
 export type Nav = { detail: string; checkout: string; done: string; home: string; tabs: { label: string; icon: string; target: string }[] };
 export type ScreenSpec = { id: string; title: string; tab: number | null; blocks: Block[] };
 
@@ -163,6 +163,9 @@ function iconOf(look: LookV2, concept: string, size = 22) {
 
 /** A drawn picture standing in for a photo: two-tone light, soft shapes and the subject's icon. */
 function pic(look: LookV2, label: string, concept: string, cls = "pic") {
+  // Website -> app: the customer's own photos (checked https picture addresses, no quotes or brackets in them).
+  const photo = look.photo?.(label);
+  if (photo) return `<div class="${cls} has-photo" style="background:color-mix(in srgb, var(--primary) 12%, #fff) center/cover no-repeat url('${photo}')"></div>`;
   let h = 0;
   for (let i = 0; i < label.length; i++) h = (h * 31 + label.charCodeAt(i)) >>> 0;
   h = (h + look.seed) >>> 0;
@@ -392,6 +395,7 @@ p{overflow-wrap:anywhere}
 .tabs a[aria-current="page"]{color:var(--primary)}
 .tabs .pill{display:grid;place-items:center;width:56px;height:30px;border-radius:15px}
 .wel{position:absolute;inset:0;display:flex;flex-direction:column}
+.wel-logo{height:30px;width:auto;max-width:62%;object-fit:contain;object-position:left center;align-self:flex-start}.has-photo .pic-ic{display:none}
 .wel-pic{flex:1;border-radius:0}
 .wel-art{flex:1 1 0;min-height:0;display:flex;padding:64px 24px 34px;background:color-mix(in srgb, var(--primary) 11%, #fff)}.wel-art svg{width:100%;height:100%;display:block}.wel-pic .pic-ic .ic{width:84px;height:84px}
 .wel-b{padding:26px var(--pad) 50px;display:flex;flex-direction:column;gap:12px;background:var(--bg);border-radius:var(--r3) var(--r3) 0 0;margin-top:calc(var(--r3) * -1);position:relative}
@@ -440,8 +444,8 @@ export function renderScreen(sc: ScreenSpec, look: LookV2, nav: Nav, ctaTarget: 
   const cls = `a-${look.archetype}`;
   const welcome = sc.blocks.find((b): b is Extract<Block, { type: "welcome" }> => b.type === "welcome");
   if (welcome) {
-    const art = look.doodle?.(`${welcome.title} ${welcome.text} ${welcome.eyebrow}`);
-    const body = `<div class="wel">${art ? `<div class="wel-art">${art}</div>` : pic(look, welcome.title, welcome.icon || look.subject, "pic wel-pic")}<div class="wel-b">${welcome.eyebrow ? `<p class="eyebrow" style="color:var(--primary)">${esc(welcome.eyebrow)}</p>` : ""}<h1>${esc(welcome.title)}</h1>${welcome.text ? `<p class="muted">${esc(welcome.text)}</p>` : ""}<a class="btn" href="#"${go(nav.home)}>${esc(welcome.cta || "→")}</a>${welcome.secondary ? `<a class="link" href="#"${go(nav.home)}>${esc(welcome.secondary)}</a>` : ""}</div></div>`;
+    const art = look.photo ? null : look.doodle?.(`${welcome.title} ${welcome.text} ${welcome.eyebrow}`);
+    const body = `<div class="wel">${art ? `<div class="wel-art">${art}</div>` : pic(look, welcome.title, welcome.icon || look.subject, "pic wel-pic")}<div class="wel-b">${look.logo ? `<img class="wel-logo" src="${esc(look.logo)}" alt="">` : ""}${welcome.eyebrow ? `<p class="eyebrow" style="color:var(--primary)">${esc(welcome.eyebrow)}</p>` : ""}<h1>${esc(welcome.title)}</h1>${welcome.text ? `<p class="muted">${esc(welcome.text)}</p>` : ""}<a class="btn" href="#"${go(nav.home)}>${esc(welcome.cta || "→")}</a>${welcome.secondary ? `<a class="link" href="#"${go(nav.home)}>${esc(welcome.secondary)}</a>` : ""}</div></div>`;
     return `${head(look, sc.title)}<body class="${cls}">${STATUS.replace('class="status"', 'class="status" style="color:#fff"')}${body}<div class="home-ind" aria-hidden="true"></div></body></html>`;
   }
   const cta = sc.blocks.find((b): b is Extract<Block, { type: "cta" }> => b.type === "cta");

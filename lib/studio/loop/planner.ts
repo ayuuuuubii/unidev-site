@@ -75,13 +75,14 @@ function read(parsed: unknown): { value: AppPlan; note?: string } | { error: str
 }
 
 /** Plans the app. Returns null when no provider gave a usable plan (the caller falls back to LOOP v1). */
-export async function planApp(opts: { idea: string; refName?: string | null; archetype: { name: string; layout: string }; fetcher?: typeof fetch }) {
+export async function planApp(opts: { idea: string; refName?: string | null; archetype: { name: string; layout: string }; site?: { name: string; host: string; content: string } | null; fetcher?: typeof fetch }) {
   const hints = hintsPrompt(hintsFor(opts.idea, opts.refName));
   const lang = languageOf(opts.idea);
   const darija = DARIJA.filter(([re]) => re.test(opts.idea)).map(([, g]) => g);
   const user = [
     `Customer's idea:\n${opts.idea}`,
     opts.refName ? `The customer picked uniDev's ${opts.refName} design as a reference.` : "",
+    opts.site ? `This app is for an existing business: ${opts.site.name} (${opts.site.host}). Use "${opts.site.name}" as appName. Fill the screens with the real things from their website below: their products, dishes, services, collections, places, opening hours and prices in their currency. Don't invent other brands. Keep the language of the website.\n\nTheir website:\n${opts.site.content.slice(0, 5000)}` : "",
     darija.length ? `The idea is in Moroccan Darija. Words: ${darija.join("; ")}.` : "",
     hints,
     `Suggested layout style (use it unless the request or a named reference calls for another): ${opts.archetype.name}. ${opts.archetype.layout}`,

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { AgentStack } from "@/components/market/AgentIcons";
 import { WaitlistForm } from "./WaitlistForm";
+import { startPro } from "./actions";
+import { proConfigured } from "@/lib/pro";
 import "./pro.css";
 
 export const metadata: Metadata = {
@@ -36,6 +38,7 @@ const FAQ = [
 
 /** uniDev Pro landing page with the waitlist (owner decision 2026-12-16: validate the subscription first). */
 export default function ProPage() {
+  const open = proConfigured();
   return (
     <div className="pro">
       <section className="mk-wrap pro-hero" aria-labelledby="pro-title">
@@ -46,7 +49,14 @@ export default function ProPage() {
             Pro gives Claude Code, Cursor and the agent you already use a real mobile design system: screens, components,
             Skills and a new app kit every month. Have a website? We turn it into an iPhone and Android app design.
           </p>
-          <WaitlistForm from="hero" />
+          {open ? (
+            <div className="pro-ctas">
+              <form action={startPro}><input type="hidden" name="plan" value="yearly" /><button className="mk-btn mk-btn-lime" type="submit">Get Pro yearly</button></form>
+              <a className="mk-btn mk-btn-line" href="#plans">See the plans</a>
+            </div>
+          ) : (
+            <WaitlistForm from="hero" />
+          )}
         </div>
         <div className="pro-phones" aria-hidden="true">
           {SHOTS.map((s, i) => (
@@ -93,20 +103,22 @@ export default function ProPage() {
         </ol>
       </section>
 
-      <section className="mk-wrap pro-price" aria-labelledby="pro-price-title">
+      <section className="mk-wrap pro-price" id="plans" aria-labelledby="pro-price-title">
         <h2 id="pro-price-title" className="mk-h2">Founding price</h2>
-        <p className="pro-lead">For people on the waitlist when Pro opens. Cancel any time.</p>
+        <p className="pro-lead">{open ? "Founding price for the first members. Cancel any time." : "For people on the waitlist when Pro opens. Cancel any time."}</p>
         <div className="pro-plans">
           <div className="pro-plan">
             <h3>Monthly</h3>
             <p className="pro-amount"><b>$19</b><span>/month</span></p>
             <p>Everything in Pro, with monthly website → app credits.</p>
+            {open && <form action={startPro}><input type="hidden" name="plan" value="monthly" /><button className="mk-btn mk-btn-line" type="submit">Get Pro monthly</button></form>}
           </div>
           <div className="pro-plan pro-plan-pop">
             <span className="pro-badge">Founding offer</span>
             <h3>Yearly</h3>
             <p className="pro-amount"><s>$149</s> <b>$99</b><span>/first year</span></p>
             <p>The same plan, paid once a year. The founding price is kept for the first year.</p>
+            {open && <form action={startPro}><input type="hidden" name="plan" value="yearly" /><button className="mk-btn mk-btn-lime" type="submit">Get Pro yearly</button></form>}
           </div>
         </div>
       </section>

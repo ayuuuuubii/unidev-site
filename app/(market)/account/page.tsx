@@ -8,17 +8,21 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { money, shortDate } from "@/lib/format";
 import { myProjects } from "@/lib/studio/projects";
 import { freeLeft } from "@/lib/studio/store";
+import { openBilling } from "../pro/actions";
 
 export const metadata = { title: "Overview" };
 
-export default async function Overview({ searchParams }: { searchParams: Promise<{ password?: string }> }) {
+export default async function Overview({ searchParams }: { searchParams: Promise<{ password?: string; pro?: string; billing?: string }> }) {
   const user = await requireUser();
   const supabase = await supabaseServer();
-  const [items, list, tickets, sp, projects, left] = await Promise.all([
+  const [items, list, tickets, sp, projects, left, subs] = await Promise.all([
     owned(), orders(),
     supabase.from("support_tickets").select("id", { count: "exact", head: true }).neq("status", "resolved"),
     searchParams, myProjects(), freeLeft(user.id),
+    supabase.from("pro_subscriptions").select("plan,status,current_period_end,cancel_at_period_end,ends_at").order("updated_at", { ascending: false }).limit(1),
   ]);
+  const sub = subs.data?.[0];
+  const pro = sub && ["active", "trialing"].includes(sub.status) && (!sub.ends_at || new Date(sub.ends_at) > new Date()) ? sub : null;
   const active = items.filter((i) => i.status === "active" && i.product);
   const spent = list.filter((o) => o.status === "paid").reduce((n, o) => n + o.total_cents, 0);
   const name = (user.user_metadata?.full_name as string | undefined)?.split(" ")[0];
@@ -27,6 +31,23 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     <>
       <Title title={name ? `Hi ${name}` : "Your account"} sub="Your apps and your account in one place." />
       {sp.password === "updated" && <div className="mk-alert mk-alert-ok" role="status">Your new password is saved.</div>}
+      {sp.pro === "welcome" && <div className="mk-alert mk-alert-ok" role="status">Thank you! Your uniDev Pro is being activated. It shows here within a minute.</div>}
+      {sp.billing === "error" && <div className="mk-alert" role="alert">We couldn&apos;t open billing right now. Try again in a minute.</div>}
+      <section className="mk-box">
+        <div className="mk-box-head">
+          <h2>uniDev Pro</h2>
+          {pro ? (
+            <form action={openBilling}><button className="mk-btn mk-btn-line" type="submit">Manage billing</button></form>
+          ) : (
+            <Link className="mk-btn mk-btn-lime" href="/pro#plans">Get Pro</Link>
+          )}
+        </div>
+        <p style={{ color: "var(--mk-ink-2)", margin: 0 }}>
+          {pro
+            ? `Active, ${pro.plan === "yearly" ? "yearly" : "monthly"} plan. ${pro.cancel_at_period_end ? "Ends" : "Renews"} on ${pro.current_period_end ? shortDate(pro.current_period_end) : "–"}.`
+            : "Connect your AI agent to the full mobile library, get a new app kit every month and turn your website into an app."}
+        </p>
+      </section>
       <div className="mk-stats">
         <div className="mk-stat"><span>Projects</span><strong>{projects.length}</strong></div>
         <div className="mk-stat"><span>Free generations left</span><strong>{left ?? "–"}</strong></div>

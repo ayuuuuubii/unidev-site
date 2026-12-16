@@ -77,3 +77,6 @@
   .pro-fields, .pro-plans { grid-template-columns: 1fr; }
   .pro-form .mk-btn { justify-self: stretch; }
 }
+
+.pro-ctas { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
+.pro-plan form { margin-top: 10px; }

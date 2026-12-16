@@ -42,7 +42,7 @@ export async function versionTokens(projectId: string) {
 
 /** Free generations the customer has left (website and connector count the same way). */
 export async function freeLeft(userId: string) {
-  const { count, error } = await supabaseAdmin().from("studio_generations").select("id", { count: "exact", head: true }).eq("user_id", userId);
+  const { count, error } = await supabaseAdmin().from("studio_generations").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("kind", "free");
   if (error) return null;
   return Math.max(0, FREE_GENERATIONS - (count ?? 0));
 }
@@ -52,14 +52,14 @@ export async function freeLeft(userId: string) {
  * The generation is claimed first: the database refuses it past the free limit (trigger studio_generations_limit),
  * so two generations finishing together can't both pass. If saving fails, the generation is given back.
  */
-export async function createProject(opts: { userId: string; idea: string; referenceApp: string | null; doc: Doc; provider: "anthropic" | "openai" | "connector" | "loop"; model: string; tokens?: Tokens | null }): Promise<{ id: string } | { error: "limit" | "save" }> {
+export async function createProject(opts: { userId: string; idea: string; referenceApp: string | null; doc: Doc; provider: "anthropic" | "openai" | "connector" | "loop"; model: string; tokens?: Tokens | null; kind?: "free" | "pro" | "site" }): Promise<{ id: string } | { error: "limit" | "pro" | "save" }> {
   const db = supabaseAdmin();
   const { data: gen, error: genError } = await db
     .from("studio_generations")
-    .insert({ user_id: opts.userId, provider: opts.provider, model: opts.model.slice(0, 100), screens: opts.doc.screens.length })
+    .insert({ user_id: opts.userId, provider: opts.provider, model: opts.model.slice(0, 100), screens: opts.doc.screens.length, kind: opts.kind ?? "free" })
     .select("id")
     .single();
-  if (genError || !gen) return { error: genError?.message.includes("studio_free_limit") ? "limit" : "save" };
+  if (genError || !gen) return { error: genError?.message.includes("studio_free_limit") ? "limit" : genError?.message.includes("studio_pro_only") ? "pro" : "save" };
   const giveBack = () => db.from("studio_generations").delete().eq("id", gen.id);
 
   const { data: project, error } = await db
