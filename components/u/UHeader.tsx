@@ -10,7 +10,7 @@ const LINKS = [
   { href: "/designs", label: "App designs" },
   { href: "/library", label: "Library" },
   { href: "/claude", label: "With your AI" },
-  { href: "/#pricing", label: "Pricing" },
+  { href: "/pro", label: "Pro" },
 ];
 
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;

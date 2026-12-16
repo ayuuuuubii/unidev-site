@@ -323,7 +323,7 @@ export function UFooter({ s: given, start }: { s?: Section; start?: string }) {
         </div>
         <nav aria-label="Footer" className="u-foot-cols">
           <div><p>Make</p><Link href="/studio/new">Studio</Link><Link href="/claude">With your AI</Link><Link href="/library">Mobile library</Link></div>
-          <div><p>Buy</p><Link href="/designs">App designs</Link><Link href="/#pricing">Pricing</Link><Link href="/license">License</Link></div>
+          <div><p>Buy</p><Link href="/designs">App designs</Link><Link href="/pro">uniDev Pro</Link><Link href="/license">License</Link></div>
           <div><p>Account</p><Link href="/login">Sign in</Link><Link href="/register">Create an account</Link><Link href="/account">My account</Link></div>
           <div><p>Legal</p><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/refunds">Refunds</Link></div>
         </nav>
