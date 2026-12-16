@@ -20,6 +20,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
+    "@dicebear/core": "^9.4.3",
+    "@dicebear/open-peeps": "^9.4.3",
     "@figma/expressive-components": "^0.2.2",
     "@gsap/react": "^2.1.2",
     "@polar-sh/checkout": "^0.6.0",

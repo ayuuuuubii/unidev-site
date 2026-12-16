@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { STUDIO_KEY_STORAGE, STUDIO_MODEL_STORAGE } from "@/lib/studio/limits";
 import type { Attachment } from "./launch";
 
 /**
@@ -19,8 +20,8 @@ export type Initial = { projectId: string; n: number; appName: string; screens: 
 type Me = { signedIn: boolean; left: number } | null;
 type Line = { type: string; [k: string]: unknown };
 
-const KEY = "unidev-anthropic-key";
-const MODEL = "unidev-studio-model";
+const KEY = STUDIO_KEY_STORAGE;
+const MODEL = STUDIO_MODEL_STORAGE;
 
 function stored(name: string, fallback: string) {
   try {
@@ -92,7 +93,18 @@ export function useGeneration(initial?: Initial) {
       .then((r) => (r.ok ? r.json() : { signedIn: false, left: 0 }))
       .then(setMe)
       .catch(() => setMe({ signedIn: false, left: 0 }));
-    return () => abort.current?.abort();
+    // The key and model are set in Account settings, maybe in another tab: read them again when the customer comes back.
+    const reread = () => {
+      setApiKeyState(stored(KEY, ""));
+      setModelState(stored(MODEL, "claude-sonnet-5-5"));
+    };
+    window.addEventListener("focus", reread);
+    window.addEventListener("storage", reread);
+    return () => {
+      abort.current?.abort();
+      window.removeEventListener("focus", reread);
+      window.removeEventListener("storage", reread);
+    };
   }, []);
 
   const setApiKey = useCallback((k: string) => {
@@ -118,9 +130,11 @@ export function useGeneration(initial?: Initial) {
     setProjectId("");
     const fail = (m: string) => { setError(m); setState("error"); };
     try {
+      // No key: the free generation runs on uniDev's LOOP engine. A key: the customer's own Claude.
+      const key = apiKey.trim();
       const res = await fetch("/api/studio/generate", {
         method: "POST",
-        headers: { "content-type": "application/json", "x-anthropic-key": apiKey.trim() },
+        headers: { "content-type": "application/json", ...(key ? { "x-anthropic-key": key } : {}) },
         body: JSON.stringify({ idea, reference, model, attachment: attachment ? { data: attachment.data, mediaType: attachment.mediaType, kind: attachment.kind } : null }),
         signal: ctrl.signal,
       });

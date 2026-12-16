@@ -3,6 +3,7 @@ import { PasswordForm, ProfileForm } from "@/components/market/AccountForms";
 import { requireUser } from "@/lib/account";
 import { supabaseServer } from "@/lib/supabase/server";
 import { LEGAL } from "@/lib/legal";
+import { StudioKeyForm } from "@/components/market/StudioKeyForm";
 
 export const metadata = { title: "Account Settings" };
 
@@ -16,6 +17,10 @@ export default async function Settings() {
       <section className="mk-box">
         <h2>Billing details</h2>
         <ProfileForm profile={data ?? { full_name: null, company: null, country: null, address: null, vat_id: null }} />
+      </section>
+      <section className="mk-box" id="studio">
+        <h2>Studio: your own Claude</h2>
+        <StudioKeyForm />
       </section>
       <section className="mk-box">
         <h2>Password</h2>

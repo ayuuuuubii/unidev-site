@@ -4,6 +4,7 @@ import { DEFAULT_MODEL, explain, generateApp, type Event, type Reference } from 
 import { refById } from "@/components/studio-app/launch";
 import { STUDIO_MODELS } from "@/lib/studio/limits";
 import { libraryHooks } from "@/lib/library/assist";
+import { generateWithLoop } from "@/lib/studio/loop";
 
 export const maxDuration = 300;
 
@@ -14,8 +15,12 @@ function json(status: number, body: object) {
 }
 
 /**
- * POST /api/studio/generate: designs a new app from an idea with the customer's own Anthropic key.
- * The key comes in the x-anthropic-key header, is used for this run only, and is never stored or logged.
+ * POST /api/studio/generate: designs a new app from an idea.
+ * - With the customer's own Anthropic key (x-anthropic-key header, used for this run only, never stored or logged):
+ *   the Claude pipeline.
+ * - Without a key: uniDev's LOOP engine (owner decision 2026-12-16: the free generations need no key). LOOP draws the
+ *   screens itself and pays one short text call on uniDev's providers (lib/studio/loop/text.ts).
+ * Both count against the free generations.
  * The response is NDJSON: one Event per line, then {type:"done", projectId} or {type:"error", message}.
  */
 export async function POST(req: Request) {
@@ -23,7 +28,8 @@ export async function POST(req: Request) {
   if (!user) return json(401, { error: "Sign in to generate an app." });
 
   const apiKey = req.headers.get("x-anthropic-key")?.trim() ?? "";
-  if (!/^sk-ant-[\w-]{20,}$/.test(apiKey)) return json(400, { error: "Add your Anthropic API key to generate." });
+  if (apiKey && !/^sk-ant-[\w-]{20,}$/.test(apiKey)) return json(400, { error: "That doesn't look like an Anthropic API key. Check it, or leave it empty to use LOOP." });
+  const useLoop = !apiKey;
 
   const body = (await req.json().catch(() => null)) as { idea?: unknown; reference?: unknown; model?: unknown; attachment?: unknown } | null;
   const idea = typeof body?.idea === "string" ? body.idea.trim() : "";
@@ -48,7 +54,7 @@ export async function POST(req: Request) {
   }
 
   let reference: Reference | null = own;
-  if (!own && refApp) {
+  if (!own && refApp && !useLoop) {
     reference = { name: refApp.name, kind: refApp.kind };
     const img = await fetch(new URL(`/previews/${refApp.slug}/cover.webp`, req.url)).catch(() => null);
     if (img?.ok) reference.image = { data: Buffer.from(await img.arrayBuffer()).toString("base64"), mediaType: "image/webp" };
@@ -61,6 +67,20 @@ export async function POST(req: Request) {
         ctrl.enqueue(enc.encode(JSON.stringify(e) + "\n"));
       };
       try {
+        if (useLoop) {
+          // LOOP's token usage is uniDev's cost, not the customer's, so it is not shown to them as their bill.
+          const out = await generateWithLoop({ idea, refId: refApp?.id ?? null, seed: user.id, userId: user.id, emit: (e) => { if (e.type !== "usage") send(e); } });
+          send({ type: "step", text: "Saving your project" });
+          const doc = { plan: out.plan, screens: out.screens.map(({ id, title, html }) => ({ id, title, html })), library: null };
+          const saved = await createProject({ userId: user.id, idea, referenceApp: refApp?.id ?? null, doc, provider: "loop", model: out.model, tokens: null });
+          if ("error" in saved) {
+            send({ type: "error", message: saved.error === "limit" ? "You have used your 2 free generations. Plans are coming soon; editing stays free." : "Your app was designed but could not be saved. Try again." });
+            return;
+          }
+          console.info("[studio/loop]", JSON.stringify({ text: out.text.source, note: out.text.note ?? null, ms: out.timing.totalMs, tokens: out.usage }));
+          send({ type: "done", projectId: saved.id });
+          return;
+        }
         const out = await generateApp({ apiKey, idea, reference, model, emit: send, library: libraryHooks(user.id) });
         send({ type: "step", text: "Saving your project" });
         const doc = { plan: out.plan, screens: out.screens.map(({ id, title, html }) => ({ id, title, html })), library: out.library };

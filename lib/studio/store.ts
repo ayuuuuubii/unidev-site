@@ -52,7 +52,7 @@ export async function freeLeft(userId: string) {
  * The generation is claimed first: the database refuses it past the free limit (trigger studio_generations_limit),
  * so two generations finishing together can't both pass. If saving fails, the generation is given back.
  */
-export async function createProject(opts: { userId: string; idea: string; referenceApp: string | null; doc: Doc; provider: "anthropic" | "openai" | "connector"; model: string; tokens?: Tokens | null }): Promise<{ id: string } | { error: "limit" | "save" }> {
+export async function createProject(opts: { userId: string; idea: string; referenceApp: string | null; doc: Doc; provider: "anthropic" | "openai" | "connector" | "loop"; model: string; tokens?: Tokens | null }): Promise<{ id: string } | { error: "limit" | "save" }> {
   const db = supabaseAdmin();
   const { data: gen, error: genError } = await db
     .from("studio_generations")

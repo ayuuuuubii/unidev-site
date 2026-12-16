@@ -98,7 +98,8 @@ function imageSrc(img: HTMLImageElement): string {
 /** Not shown inside the live editor (/editor and its canvas), which has its own tools. */
 export function LiveEdit() {
   const path = usePathname();
-  if (path?.startsWith("/editor")) return null;
+  // Not over the apps themselves: the editor and Studio (its own board is the editing tool).
+  if (path?.startsWith("/editor") || (path?.startsWith("/studio/") ?? false)) return null;
   return <LiveEditPanel />;
 }
 
