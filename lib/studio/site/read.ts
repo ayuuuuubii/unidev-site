@@ -109,15 +109,19 @@ export async function readSite(url: string, fetcher: typeof fetch = fetch): Prom
   const res = await fetcher("https://api.firecrawl.dev/v2/scrape", {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify({ url, formats: ["markdown", "branding", "images"], onlyMainContent: false, maxAge: 172_800_000, timeout: 45_000 }),
+    body: JSON.stringify({ url, formats: ["markdown", "branding", "images"], onlyMainContent: false, maxAge: 172_800_000, timeout: 45_000, proxy: "auto" }),
     signal: AbortSignal.timeout(55_000),
   }).catch(() => null);
   if (!res) throw new SiteError("We couldn't reach that website. Check the address and try again.");
   const body = (await res.json().catch(() => null)) as { success?: boolean; data?: Record<string, unknown> } | null;
   if (!res.ok || !body?.success || !body.data) {
     console.error("[site/read] firecrawl", res.status, JSON.stringify(body)?.slice(0, 300));
-    throw new SiteError(res.status === 402 || res.status === 429 ? "Website to app is busy right now. Try again in a few minutes." : "We couldn't read that website. Check the address, or try its home page.");
+    throw new SiteError(res.status === 402 || res.status === 429 ? "Website to app is busy right now. Try again in a few minutes." : "We couldn't read that website. It may block automatic reading. Try your home page, or another website you own.");
   }
+  // Firecrawl returns the page even when the site answers 403/404; a protected or missing page has nothing to design from.
+  const code = Number((body.data.metadata as Record<string, unknown> | undefined)?.statusCode ?? 200);
+  if (code === 404 || code === 410) throw new SiteError("We couldn't find that page. Check the address, or try the home page.");
+  if (code >= 400) throw new SiteError("This website blocks automatic reading, so we can't design from it. Try your home page, or another website you own.");
   return briefOf(body.data, url);
 }
 
