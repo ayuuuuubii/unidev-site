@@ -47,6 +47,17 @@ export async function freeLeft(userId: string) {
   return Math.max(0, FREE_GENERATIONS - (count ?? 0));
 }
 
+/** Studio designs a uniDev Pro member may make in 30 days on uniDev's LOOP engine (uniDev pays the text model). */
+export const PRO_STUDIO_PER_MONTH = () => Math.max(1, Number(process.env.PRO_STUDIO_PER_MONTH) || 100);
+
+/** Pro Studio designs left in the last 30 days. Apps saved by the customer's own agent (MCP) cost uniDev nothing and don't count. */
+export async function proLeft(userId: string) {
+  const since = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+  const { count, error } = await supabaseAdmin().from("studio_generations").select("id", { count: "exact", head: true }).eq("user_id", userId).in("kind", ["pro", "site"]).neq("provider", "connector").gte("created_at", since);
+  if (error) return null;
+  return Math.max(0, PRO_STUDIO_PER_MONTH() - (count ?? 0));
+}
+
 /**
  * Saves a newly generated app: the generation that counts against the free ones, the project and its first version.
  * The generation is claimed first: the database refuses it past the free limit (trigger studio_generations_limit),

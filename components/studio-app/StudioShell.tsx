@@ -1029,7 +1029,7 @@ export function StudioShell({ prompt, refApp, onClose, initial }: { prompt: stri
                 <div className={`mb-2.5 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 ${
                   dark ? "border-[#E8A850]/40 bg-[#3A2A10]/50" : "border-[#8A5300]/20 bg-[#FFF4DF]"
                 }`}>
-                  <span className={`text-[11.5px] font-semibold ${dark ? "text-[#F5CF8E]" : "text-[#6E4200]"}`}>{fromSite ? "Website → app" : gen.me?.pro ? "uniDev Pro" : `${gen.me?.left} of 2 free left`}</span>
+                  <span className={`text-[11.5px] font-semibold ${dark ? "text-[#F5CF8E]" : "text-[#6E4200]"}`}>{fromSite ? "Website → app" : gen.me?.pro ? `uniDev Pro · ${gen.me.left} left this month` : `${gen.me?.left} of 2 free left`}</span>
                   <button type="button" onClick={start} disabled={fromSite && !siteOk} className={btn}>
                     {gen.state === "error" ? "Try again" : fromSite ? "Design my app" : "Generate my app"}
                   </button>

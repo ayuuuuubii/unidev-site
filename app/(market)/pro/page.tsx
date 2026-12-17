@@ -77,7 +77,7 @@ export default function ProPage() {
               <li>The full mobile library: screens, React Native components, icons and fonts</li>
               <li>uniDev Skills: Mobile App Designer, UX Flow, Design System, Quality Audit, React Native</li>
               <li>A new complete app kit every month</li>
-              <li>Studio without limits, on your own AI</li>
+              <li>100 Studio designs a month, unlimited with your own agent</li>
             </ul>
           </article>
           <article className="pro-card pro-card-ink">

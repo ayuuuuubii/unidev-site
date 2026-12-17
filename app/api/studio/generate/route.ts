@@ -1,5 +1,5 @@
 import { currentUser } from "@/lib/supabase/server";
-import { createProject, freeLeft } from "@/lib/studio/store";
+import { createProject, freeLeft, proLeft, PRO_STUDIO_PER_MONTH } from "@/lib/studio/store";
 import { DEFAULT_MODEL, explain, generateApp, type Event, type Reference } from "@/lib/studio/pipeline";
 import { refById } from "@/components/studio-app/launch";
 import { STUDIO_MODELS } from "@/lib/studio/limits";
@@ -52,6 +52,11 @@ export async function POST(req: Request) {
     const left = await freeLeft(user.id);
     if (left === null) return json(500, { error: "Could not check your free generations. Try again." });
     if (left <= 0) return json(402, { error: "You have used your 2 free generations. uniDev Pro gives you more, with your website turned into an app.", pro: true });
+  }
+  if (pro && !admin) {
+    const left = await proLeft(user.id);
+    if (left === null) return json(500, { error: "Could not check your designs this month. Try again." });
+    if (left <= 0) return json(429, { error: `You have made ${PRO_STUDIO_PER_MONTH()} designs in the studio in the last 30 days. More soon, or keep designing with your own AI through uniDev MCP.` });
   }
   if (siteUrl && !admin) {
     const since = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();

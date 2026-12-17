@@ -122,7 +122,7 @@ export const TYPES: Record<SectionType, TypeDef> = {
       p1Name: "Free", p1Price: "$0", p1Billed: "No card needed", p1Blurb: "Try the Studio on a real app idea.", p1Cta: "Start free", p1Href: "#prompt",
       p1Features: "2 free app designs in Studio\nPhone preview on iOS and Android\nDesign spec and React Native code",
       p2Name: "Pro yearly", p2Price: "$8.25", p2Billed: "$99 the first year, then $149", p2Blurb: "For people who build apps with their own AI agent.", p2Cta: "Join the waitlist", p2Href: "/pro#join",
-      p2Features: "MCP connector for Claude, ChatGPT, Cursor and more\nThe full mobile library and uniDev Skills\nA new app kit every month\nWebsite → app, with monthly credits\nStudio without limits, on your own AI\nFigma export and React Native code",
+      p2Features: "MCP connector for Claude, ChatGPT, Cursor and more\nThe full mobile library and uniDev Skills\nA new app kit every month\nWebsite → app, with monthly credits\n100 Studio designs a month, unlimited with your own agent\nFigma export and React Native code",
       p3Name: "Pro monthly", p3Price: "$19", p3Billed: "Billed monthly, cancel any time", p3Blurb: "The same plan, month by month.", p3Cta: "Join the waitlist", p3Href: "/pro#join",
       p3Features: "Everything in Pro yearly\nCancel any time",
       note: "Your agent runs on your own AI account, so you don't pay twice for tokens. Website → app runs on uniDev, within your plan's monthly credits.",
