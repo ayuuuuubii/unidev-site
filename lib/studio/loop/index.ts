@@ -13,6 +13,7 @@ import { renderScreens, type ScreenRef } from "./screens";
 import { writeText, type TextResult } from "./text";
 import { MOODS } from "@/lib/library/ai/design";
 import { planDirection } from "@/lib/library/assist";
+import { pickUx, uxProfile, type UxProfile, type UxSpec } from "./ux";
 import { iconsUsed, renderScreen, type LookV2, type Nav, type ScreenSpec } from "./blocks";
 import { iconSetFor } from "./icons";
 import { makeArt, peepSvg } from "./art";
@@ -105,12 +106,12 @@ const SUBJECTS: [RegExp, string][] = [
 const subjectOf = (idea: string) => SUBJECTS.find(([re]) => re.test(idea))?.[1] ?? "grid";
 const RADIUS = { sharp: 4, soft: 12, round: 20, pill: 22 } as const;
 
-function v2Plan(app: AppPlan, specs: ScreenSpec[], look: LookV2, idea: string, recipe: string[]): Plan {
+function v2Plan(app: AppPlan, specs: ScreenSpec[], look: LookV2, idea: string, recipe: string[], ux?: { profile: UxProfile; spec: UxSpec }): Plan {
   const words = (sc: ScreenSpec) => sc.blocks.flatMap((b) => Object.values(b).filter((v): v is string => typeof v === "string" && v.length > 1 && v !== b.type)).slice(0, 6);
   return {
     appName: app.appName,
     summary: `${app.appName}${app.tagline ? `: ${app.tagline}` : ""}.`,
-    assumptions: [`Made by LOOP from the idea: "${idea.slice(0, 140)}"`, ...(recipe.length ? [`Patterns from ${recipe.join(", ")}`] : [])],
+    assumptions: [`Made by LOOP from the idea: "${idea.slice(0, 140)}"`, ...(recipe.length ? [`Patterns from ${recipe.join(", ")}`] : []), ...(ux ? [`UX: a ${ux.profile.tone} ${ux.profile.business} app (${ux.profile.from.join("; ")})`, ...ux.spec.why.map((w) => `UX: ${w}`)] : [])],
     direction: { name: `${look.archetype[0]!.toUpperCase()}${look.archetype.slice(1)}, ${look.palette.toLowerCase()}`, why: `${look.shape} corners, ${look.elevation} depth, ${look.density} spacing, ${look.fonts}, icons from ${look.icons.name}, ${look.artName ?? "drawn"} illustrations; chosen from the uniDev library for variety.` },
     tokens: look.tokens,
     signature: `The ${specs.find((s) => s.blocks.some((b) => ["balance", "carousel", "map", "chart", "hero"].includes(b.type)))?.blocks.find((b) => ["balance", "carousel", "map", "chart", "hero"].includes(b.type))?.type ?? "home"} block in the ${look.archetype} style`,
@@ -169,7 +170,13 @@ export async function generateWithLoop(opts: { idea: string; refId?: string | nu
   const detail = find(["hero", "info", "player"]);
   const checkout = find(["summary", "fields", "schedule"], [detail]);
   const done = find(["tracker", "map"], [detail, checkout]);
-  const nav: Nav = { detail: detail || homeId, checkout, done, home: homeId, tabs: app.tabs.map((t) => ({ label: t.label, icon: t.icon, target: specs[t.screen]!.id })) };
+  // The experience: LOOP's UX library reads the business (planner analysis, website, idea) and picks the patterns.
+  const profile = uxProfile(idea, site, app.ux);
+  const ux = pickUx(profile, app.tabs.length, seed >>> 7);
+  const nav: Nav = { detail: detail || homeId, checkout, done, home: homeId, tabs: app.tabs.map((t) => ({ label: t.label, icon: t.icon, target: specs[t.screen]!.id })),
+    spec: ux.nav,
+    feel: { splash: ux.splash, skel: ux.skeleton ? "1" : "0", toast: ux.toast, success: ux.success, pull: ux.pullRefresh ? "1" : "0", trans: ux.transition, motion: ux.motion },
+    ...(profile.frequent && ux.nav.center ? { action: { label: profile.frequent.label, icon: profile.frequent.icon, target: specs[profile.frequent.screen]!.id } } : {}) };
 
   // The look: the library's direction, a contrast-checked palette for its mood, its fonts, icons from the library.
   const moodIndex = Math.max(0, dir ? MOODS.indexOf(dir.mood as (typeof MOODS)[number]) : seed % MOODS.length);
@@ -177,7 +184,7 @@ export async function generateWithLoop(opts: { idea: string; refId?: string | nu
   const { palette, dark } = site ? brandPalette(base, site) : base;
   const shape = site?.radius !== undefined ? (site.radius <= 3 ? "sharp" : site.radius <= 10 ? "soft" : site.radius <= 18 ? "round" : "pill") : dir?.shape ?? "round";
   const subject = subjectOf(`${opts.idea} ${ref?.kind ?? ""}`);
-  const icons = await iconSetFor(iconsUsed(app.screens, [...app.tabs.map((t) => t.icon), subject, "back", "right", "heart", "search", "filter", "send", "check", "play", "music", "grid", "settings"]), seed >>> 2);
+  const icons = await iconSetFor(iconsUsed(app.screens, [...app.tabs.map((t) => t.icon), app.ux?.frequent?.icon ?? "plus", subject, "back", "right", "heart", "search", "filter", "send", "check", "play", "music", "grid", "settings"]), seed >>> 2);
   // The library's fonts vary a lot; screen text must stay easy to read, so odd text faces give way to a clear one.
   const READABLE = ["Inter", "DM Sans", "Manrope", "Plus Jakarta Sans", "Figtree", "Outfit", "Work Sans", "Nunito Sans", "IBM Plex Sans", "Rubik", "Karla", "Public Sans", "Albert Sans", "Onest", "Instrument Sans", "Hanken Grotesk"];
   const display = brandFontFor(site) ?? (dir && !/bitcount|peta|zetta|giga|tera|exa|pixel|glitch|3d|outline|shadow|blackletter|stencil|script|hand|brush|prism|cree|tilt|warp|wave|linefont|nabla|honk|glaze|spice|maze|puddles|wet|moonrocks|vinyl|beastly|bubbles|microbe|spray|storm|distressed|dirt|burned|marker|scribble|syllabics|noto|tifinagh|sign/i.test(dir.display.family) ? dir.display.family : "Sora");
@@ -196,7 +203,7 @@ export async function generateWithLoop(opts: { idea: string; refId?: string | nu
   const ctaTarget = (sc: ScreenSpec) => (sc.id === detail ? checkout || done || homeId : sc.id === checkout ? done || homeId : detail || homeId);
   const screens = specs.map((sc) => ({ id: sc.id, title: sc.title, html: renderScreen(sc, look, nav, ctaTarget(sc)), repairs: 0, issues: [] as string[] }));
   const recipes = RECIPES_USED(opts.idea, ref?.name ?? null);
-  const plan = v2Plan(app, specs, look, site ? `${site.url} ${opts.idea}`.trim() : opts.idea, recipes);
+  const plan = v2Plan(app, specs, look, site ? `${site.url} ${opts.idea}`.trim() : opts.idea, recipes, { profile, spec: ux });
   emit({ type: "plan", plan });
   for (const s of screens) emit({ type: "screen", screen: s });
   emit({ type: "usage", usage: planned.usage });

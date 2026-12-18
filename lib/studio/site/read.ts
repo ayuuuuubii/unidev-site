@@ -19,6 +19,10 @@ export type SiteBrief = {
   logoTone?: "light" | "dark";
   images: string[];
   content: string;
+  /** Firecrawl's read of the brand's personality (tone like "playful" or "minimalist", energy "low" or "high"). */
+  personality?: { tone?: string; energy?: string; audience?: string };
+  /** Corner radius of the website's main button in px (999 for pills): a strong hint of how soft or sharp the brand is. */
+  buttonRadius?: number;
 };
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -190,6 +194,8 @@ export function briefOf(d: Record<string, unknown>, url: string): SiteBrief {
   const imgs = (b.images ?? {}) as Record<string, unknown>;
   const logo = typeof imgs.logo === "string" && (imgs.logo.startsWith("https://") || imgs.logo.startsWith("data:image/")) && imgs.logo.length < 60_000 ? imgs.logo : undefined;
   const radius = parseFloat(String(((b.spacing ?? {}) as Record<string, unknown>).borderRadius ?? ""));
+  const pers = (b.personality ?? {}) as Record<string, unknown>;
+  const btnR = parseFloat(String((((b.components ?? {}) as Record<string, unknown>).buttonPrimary as Record<string, unknown> | undefined)?.borderRadius ?? ""));
   const host = new URL(url).hostname.replace(/^www\./, "");
   const title = str(meta.ogSiteName ?? meta["og:site_name"], 60) || str(meta.title, 80).split(/\s[|–—:-]\s/)[0]!.trim();
   const images = photosOf(d.images);
@@ -207,6 +213,8 @@ export function briefOf(d: Record<string, unknown>, url: string): SiteBrief {
     logo,
     images,
     content: contentOf(d.markdown),
+    ...(str(pers.tone, 30) || str(pers.energy, 20) ? { personality: { tone: str(pers.tone, 30).toLowerCase() || undefined, energy: str(pers.energy, 20).toLowerCase() || undefined, audience: str(pers.targetAudience, 60) || undefined } } : {}),
+    ...(Number.isFinite(btnR) ? { buttonRadius: Math.max(0, Math.min(999, btnR)) } : {}),
   };
 }
 

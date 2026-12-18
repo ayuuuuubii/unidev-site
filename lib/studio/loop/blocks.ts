@@ -36,9 +36,11 @@ export type Block =
   | { type: "feed"; items: { author: string; text: string; meta: string }[] }
   | { type: "player"; title: string; sub: string; progress: number }
   | { type: "cta"; label: string; note: string }
-  | { type: "welcome"; eyebrow: string; title: string; text: string; cta: string; secondary: string; icon: string };
+  | { type: "welcome"; eyebrow: string; title: string; text: string; cta: string; secondary: string; icon: string }
+  | { type: "toggles"; title: string; items: { label: string; sub: string; on: boolean }[] }
+  | { type: "addons"; title: string; items: { label: string; price: string }[] };
 
-export const BLOCK_TYPES = ["appbar", "greeting", "search", "chips", "segmented", "categories", "banner", "carousel", "list", "grid", "stats", "balance", "chart", "progress", "hero", "info", "options", "fields", "summary", "map", "tracker", "chat", "schedule", "profile", "settings", "feed", "player", "cta", "welcome"] as const;
+export const BLOCK_TYPES = ["appbar", "greeting", "search", "chips", "segmented", "categories", "banner", "carousel", "list", "grid", "stats", "balance", "chart", "progress", "hero", "info", "options", "fields", "summary", "map", "tracker", "chat", "schedule", "profile", "settings", "feed", "player", "cta", "welcome", "toggles", "addons"] as const;
 
 /** The catalogue as the planning model reads it. */
 export const CATALOGUE = `Blocks (each is {"type": ..., fields}); keep strings short like real app UI:
@@ -70,7 +72,9 @@ export const CATALOGUE = `Blocks (each is {"type": ..., fields}); keep strings s
 - feed {items:[{author, text, meta}] 2-3}  social posts with a picture
 - player {title, sub, progress:0-100}  media player
 - cta {label, note}  main button pinned at the bottom (note: a total, price or short hint, may be "")
-- welcome {eyebrow, title, text, cta, secondary, icon}  first-launch screen, full-screen picture; alone on its screen`;
+- welcome {eyebrow, title, text, cta, secondary, icon}  first-launch screen, full-screen picture; alone on its screen
+- toggles {title, items:[{label, sub, on:true|false}] 2-5}  switches (notifications, privacy, preferences)
+- addons {title, items:[{label, price}] 2-5}  optional extras the customer can tick (sauces, sides, insurance, gift wrap); price like "+12 MAD" or ""`;
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : typeof v === "number" ? String(v) : "").slice(0, max);
 const arr = (v: unknown, max: number): unknown[] => (Array.isArray(v) ? v.slice(0, max) : []);
@@ -126,6 +130,8 @@ export function cleanBlock(raw: unknown): Block | null {
     case "feed": { const it = arr(o.items, 3).map((x) => (x && typeof x === "object" ? { author: str((x as Record<string, unknown>).author, 24), text: str((x as Record<string, unknown>).text, 120), meta: str((x as Record<string, unknown>).meta, 20) } : null)).filter((x): x is { author: string; text: string; meta: string } => !!x?.author); return it.length ? { type: t, items: it } : null; }
     case "player": { const title = str(o.title, 32); return title ? { type: t, title, sub: str(o.sub, 32), progress: num(o.progress, 0, 100, 38) } : null; }
     case "cta": { const label = str(o.label, 24); return label ? { type: t, label, note: str(o.note, 16) } : null; }
+    case "toggles": { const it = arr(o.items, 5).map((x) => (x && typeof x === "object" ? { label: str((x as Record<string, unknown>).label, 28), sub: str((x as Record<string, unknown>).sub, 44), on: (x as Record<string, unknown>).on === true || (x as Record<string, unknown>).on === "true" } : null)).filter((x): x is { label: string; sub: string; on: boolean } => !!x?.label); return it.length >= 2 ? { type: t, title: str(o.title, 28), items: it } : null; }
+    case "addons": { const it = arr(o.items, 5).map((x) => (x && typeof x === "object" ? { label: str((x as Record<string, unknown>).label, 28), price: str((x as Record<string, unknown>).price, 14) } : typeof x === "string" ? { label: str(x, 28), price: "" } : null)).filter((x): x is { label: string; price: string } => !!x?.label); return it.length >= 2 ? { type: t, title: str(o.title, 28), items: it } : null; }
     case "welcome": { const title = str(o.title, 56); return title ? { type: t, eyebrow: str(o.eyebrow, 24), title, text: str(o.text, 150), cta: str(o.cta, 22), secondary: str(o.secondary, 28), icon: str(o.icon, 16) } : null; }
     default: return null;
   }
@@ -160,7 +166,22 @@ function logoTag(look: LookV2): string {
 }
 
 export type LookV2 = { tokens: Tokens; archetype: string; shape: Shape; elevation: Elevation; density: Density; dark: boolean; palette: string; fonts: string; seed: number; icons: IconSet; subject: string; doodle?: (text: string) => string | null; peep?: (name: string) => string; artName?: string; photo?: (label: string) => string | null; logo?: string; logoTone?: "light" | "dark" };
-export type Nav = { detail: string; checkout: string; done: string; home: string; tabs: { label: string; icon: string; target: string }[] };
+/**
+ * Bottom navigation, built from knobs rather than presets (LOOP's UX library picks them, see ux.ts): `float` for a
+ * floating rounded bar, `labels` always / only on the open tab / none, `indicator` for how the open tab is marked,
+ * `center` for a raised main-action button, `blur` for a translucent bar.
+ */
+export type NavSpec = { float: boolean; labels: "always" | "active" | "none"; indicator: "pill" | "fill" | "dot" | "line" | "none"; center: boolean; blur: boolean };
+/** Older plans named a style; each maps to knobs. */
+export const NAV_STYLES = ["classic", "pill", "expand", "center"] as const;
+export type NavStyle = (typeof NAV_STYLES)[number];
+export function navSpecOf(style: NavStyle): NavSpec {
+  return style === "pill" ? { float: true, labels: "always", indicator: "pill", center: false, blur: true }
+    : style === "expand" ? { float: true, labels: "active", indicator: "fill", center: false, blur: true }
+    : style === "center" ? { float: false, labels: "always", indicator: "none", center: true, blur: true }
+    : { float: false, labels: "always", indicator: "none", center: false, blur: true };
+}
+export type Nav = { detail: string; checkout: string; done: string; home: string; tabs: { label: string; icon: string; target: string }[]; spec?: NavSpec; style?: NavStyle; feel?: Record<string, string>; action?: { label: string; icon: string; target: string } };
 export type ScreenSpec = { id: string; title: string; tab: number | null; blocks: Block[] };
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -185,16 +206,17 @@ function pic(look: LookV2, label: string, concept: string, cls = "pic") {
 }
 
 const go = (id: string) => (id ? ` data-goto="${id}"` : "");
+const sw = (on: boolean, label: string) => `<span class="sw${on ? " on" : ""}" role="switch" aria-checked="${on}" aria-label="${esc(label)}"><i></i></span>`;
 
 function blockHtml(b: Block, look: LookV2, nav: Nav, self: string): string {
   const I = (c: string, s?: number) => iconOf(look, c, s);
   switch (b.type) {
     case "appbar":
-      return `<div class="bar">${b.left === "back" ? `<a class="iconbtn" href="#"${go(nav.home === self ? "" : nav.home)} aria-label="Back">${I("back")}</a>` : `<span class="bar-sp"></span>`}<h2>${esc(b.title)}</h2><span class="bar-r">${b.right.length ? b.right.map((r) => `<span class="iconbtn">${I(r)}</span>`).join("") : `<span class="bar-sp"></span>`}</span></div>`;
+      return `<div class="bar">${b.left === "back" ? `<a class="iconbtn" href="#"${go(nav.home === self ? "" : nav.home)} aria-label="Back">${I("back")}</a>` : `<span class="bar-sp"></span>`}<h2>${esc(b.title)}</h2><span class="bar-r">${b.right.length ? b.right.map((r) => `<span class="iconbtn"${r === "bag" || r === "cart" ? ' data-ui="cart"' : r === "filter" ? ' data-ui="filter"' : ""} role="button" aria-label="${esc(r)}">${I(r)}</span>`).join("") : `<span class="bar-sp"></span>`}</span></div>`;
     case "greeting":
       return `<div class="greet">${b.small ? `<p class="muted">${esc(b.small)}</p>` : ""}<h1>${esc(b.title)}</h1></div>`;
     case "search":
-      return `<div class="search">${I("search", 20)}<span>${esc(b.placeholder)}</span><span class="search-f">${I("filter", 18)}</span></div>`;
+      return `<label class="search">${I("search", 20)}<input type="search" placeholder="${esc(b.placeholder)}" aria-label="${esc(b.placeholder)}"><span class="search-f" role="button" aria-label="Filters">${I("filter", 18)}</span></label>`;
     case "chips":
       return `<div class="chips">${b.items.map((c, i) => `<span class="chip${i === b.active ? " on" : ""}">${esc(c)}</span>`).join("")}</div>`;
     case "segmented":
@@ -227,13 +249,13 @@ function blockHtml(b: Block, look: LookV2, nav: Nav, self: string): string {
       return `<div class="prog card"><svg width="116" height="116" viewBox="0 0 116 116" aria-hidden="true"><circle cx="58" cy="58" r="46" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="58" cy="58" r="46" fill="none" stroke="var(--primary)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${((b.percent / 100) * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 58 58)"/></svg><span class="prog-in">${esc(b.label || `${Math.round(b.percent)}%`)}</span><div class="prog-t">${b.title ? `<h3>${esc(b.title)}</h3>` : ""}${b.note ? `<p class="muted">${esc(b.note)}</p>` : ""}</div></div>`;
     }
     case "hero":
-      return `<div class="hero">${pic(look, b.title || self, b.icon, "pic hero-pic")}<div class="hero-top"><a class="iconbtn glass" href="#"${go(nav.home)} aria-label="Back">${I("back")}</a><span class="iconbtn glass">${I("heart")}</span></div>${b.badge ? `<span class="badge hero-badge">${esc(b.badge)}</span>` : ""}</div>`;
+      return `<div class="hero">${pic(look, b.title || self, b.icon, "pic hero-pic")}<div class="hero-top"><a class="iconbtn glass" href="#"${go(nav.home)} aria-label="Back">${I("back")}</a><span class="iconbtn glass" role="button" aria-label="Save" data-ui="like" data-key="${esc(b.title || self)}">${I("heart")}</span></div>${b.badge ? `<span class="badge hero-badge">${esc(b.badge)}</span>` : ""}</div>`;
     case "info":
-      return `<div class="info"><div class="info-h"><span class="grow"><h1>${esc(b.title)}</h1>${b.sub ? `<p class="muted">${esc(b.sub)}</p>` : ""}</span>${b.price ? `<span class="price">${esc(b.price)}</span>` : ""}</div>${b.facts.length ? `<div class="facts">${b.facts.map(([k, v]) => `<span class="fact"><span class="muted">${esc(k)}</span><b>${esc(v)}</b></span>`).join("")}</div>` : ""}${b.text ? `<p class="body">${esc(b.text)}</p>` : ""}</div>`;
+      return `<div class="info"><div class="info-h"><span class="grow"><h1>${esc(b.title)}</h1>${b.sub ? `<p class="muted">${esc(b.sub)}</p>` : ""}</span>${b.price ? `<span class="price">${esc(b.price)}</span>` : ""}</div>${b.facts.length ? `<div class="facts">${b.facts.map(([k, v]) => `<span class="fact"><span class="muted">${esc(k)}</span><b>${esc(v)}</b></span>`).join("")}</div>` : ""}${b.text ? `<p class="body">${esc(b.text)}</p>` : ""}${b.price ? `<div class="qty-row"><span class="muted">Quantity</span><span class="qty" data-n="1" data-price="${esc(b.price)}"><button type="button" data-d="-" aria-label="Less">${I("minus", 18)}</button><b>1</b><button type="button" data-d="+" aria-label="More">${I("plus", 18)}</button></span></div>` : ""}</div>`;
     case "options":
       return `<div class="opts">${b.title ? `<h3>${esc(b.title)}</h3>` : ""}<div class="opt-row">${b.items.map((o, i) => `<span class="opt${i === b.active ? " on" : ""}">${esc(o)}</span>`).join("")}</div></div>`;
     case "fields":
-      return `<div class="fields">${b.items.map(([k, v]) => `<div class="field"><label>${esc(k)}</label><span>${esc(v)}</span></div>`).join("")}</div>`;
+      return `<div class="fields">${b.items.map(([k, v]) => `<label class="field"><span class="field-l">${esc(k)}</span><input value="${esc(v)}" aria-label="${esc(k)}"></label>`).join("")}</div>`;
     case "summary":
       return `<div class="sum card">${b.lines.map(([k, v]) => `<div class="sum-l"><span class="muted">${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}${b.total[0] ? `<div class="sum-t"><span>${esc(b.total[0])}</span><b>${esc(b.total[1])}</b></div>` : ""}</div>`;
     case "map":
@@ -249,11 +271,15 @@ function blockHtml(b: Block, look: LookV2, nav: Nav, self: string): string {
       return `<div class="prof"><span class="avatar${look.peep ? " peep" : ""}">${look.peep ? look.peep(b.name) : esc(ini)}</span><h2>${esc(b.name)}</h2>${b.handle ? `<p class="muted">${esc(b.handle)}</p>` : ""}${b.stats.length ? `<div class="prof-s">${b.stats.map(([k, v]) => `<span><b>${esc(v)}</b><small class="muted">${esc(k)}</small></span>`).join("")}</div>` : ""}</div>`;
     }
     case "settings":
-      return `<div class="list card set">${b.items.map((s) => `<div class="row"><span class="dot">${I(s.icon || "settings", 20)}</span><span class="grow"><h3>${esc(s.label)}</h3></span>${s.value ? `<span class="muted small">${esc(s.value)}</span>` : ""}<span class="muted">${I("right", 18)}</span></div>`).join("")}</div>`;
+      return `<div class="list card set">${b.items.map((s) => (/^(on|off|true|false)$/i.test(s.value) ? `<div class="row"><span class="dot">${I(s.icon || "settings", 20)}</span><span class="grow"><h3>${esc(s.label)}</h3></span>${sw(/^(on|true)$/i.test(s.value), s.label)}</div>` : `<div class="row"><span class="dot">${I(s.icon || "settings", 20)}</span><span class="grow"><h3>${esc(s.label)}</h3></span>${s.value ? `<span class="muted small">${esc(s.value)}</span>` : ""}<span class="muted">${I("right", 18)}</span></div>`)).join("")}</div>`;
     case "feed":
       return `<div class="feed">${b.items.map((p) => `<div class="post"><div class="post-h"><span class="avatar s${look.peep ? " peep" : ""}">${look.peep ? look.peep(p.author) : esc(p.author.slice(0, 1).toUpperCase())}</span><b>${esc(p.author)}</b>${p.meta ? `<span class="muted small">${esc(p.meta)}</span>` : ""}</div>${pic(look, p.text, look.subject, "pic post-pic")}<p>${esc(p.text)}</p></div>`).join("")}</div>`;
     case "player":
       return `<div class="player">${pic(look, b.title, "music", "pic cover")}<h2>${esc(b.title)}</h2>${b.sub ? `<p class="muted">${esc(b.sub)}</p>` : ""}<div class="pbar"><span style="width:${b.progress}%"></span></div><div class="pctl"><span>${I("back", 26)}</span><span class="pplay">${I("play", 28)}</span><span>${I("right", 26)}</span></div></div>`;
+    case "toggles":
+      return `<section class="sec">${b.title ? `<div class="sec-h"><h2>${esc(b.title)}</h2></div>` : ""}<div class="list card set">${b.items.map((it) => `<div class="row"><span class="grow"><h3>${esc(it.label)}</h3>${it.sub ? `<p class="muted">${esc(it.sub)}</p>` : ""}</span>${sw(it.on, it.label)}</div>`).join("")}</div></section>`;
+    case "addons":
+      return `<section class="sec">${b.title ? `<div class="sec-h"><h2>${esc(b.title)}</h2><span class="muted small">Optional</span></div>` : ""}<div class="list card">${b.items.map((it) => `<div class="row addon" role="checkbox" aria-checked="false" data-price="${esc(it.price)}"><span class="tick">${I("check", 14)}</span><span class="grow"><h3>${esc(it.label)}</h3></span>${it.price ? `<span class="muted small">${esc(it.price)}</span>` : ""}</div>`).join("")}</div></section>`;
     case "cta":
       return "";
     case "welcome":
@@ -265,8 +291,8 @@ const RADII: Record<Shape, [number, number, number]> = { sharp: [2, 4, 6], soft:
 const SHADOWS: Record<Elevation, [string, string]> = {
   flat: ["none", "none"],
   outlined: ["0 0 0 1px var(--line)", "0 0 0 1.5px var(--ink)"],
-  soft: ["0 1px 2px rgb(0 0 0 / .05), 0 6px 18px rgb(0 0 0 / .07)", "0 12px 30px rgb(0 0 0 / .14)"],
-  layered: ["0 1px 1px rgb(0 0 0 / .05), 0 3px 8px rgb(0 0 0 / .06)", "0 4px 10px rgb(0 0 0 / .08), 0 18px 40px rgb(0 0 0 / .14)"],
+  soft: ["0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent), 0 8px 24px -6px color-mix(in srgb, var(--ink) 12%, transparent)", "0 16px 40px -10px color-mix(in srgb, var(--ink) 24%, transparent)"],
+  layered: ["0 1px 1px color-mix(in srgb, var(--ink) 5%, transparent), 0 4px 12px -2px color-mix(in srgb, var(--ink) 9%, transparent)", "0 4px 10px color-mix(in srgb, var(--ink) 8%, transparent), 0 22px 44px -12px color-mix(in srgb, var(--ink) 22%, transparent)"],
   hard: ["3px 3px 0 var(--ink)", "5px 5px 0 var(--ink)"],
 };
 const GAPS: Record<Density, [number, number]> = { compact: [12, 16], regular: [18, 20], airy: [24, 22] };
@@ -284,31 +310,35 @@ body{width:390px;height:844px;overflow:hidden;background:var(--bg);color:var(--i
 a{color:inherit;text-decoration:none}
 .ic{display:block;flex:none}
 h1,h2,h3{font-family:var(--display);letter-spacing:-.015em;line-height:1.15}
-h1{font-size:28px;font-weight:700}h2{font-size:19px;font-weight:700}h3{font-size:15.5px;font-weight:600}
+h1{font-size:30px;font-weight:700;letter-spacing:-.025em}h2{font-size:20px;font-weight:700;letter-spacing:-.02em}h3{font-size:15.5px;font-weight:600}
+input{font:inherit;color:inherit;background:none;border:0;outline:0;min-width:0;width:100%}input::placeholder{color:var(--muted);opacity:1}input[type=search]::-webkit-search-cancel-button{display:none}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 p{overflow-wrap:anywhere}
 .muted{color:var(--muted)}.small{font-size:12.5px}
 .status{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:14px 30px 0 34px;font-size:15px;font-weight:600;z-index:6}
 .status .sys{display:flex;gap:6px;align-items:center}.status .sb-bars{display:flex;gap:2px;align-items:flex-end;height:11px}.status .sb-bars i{width:3px;background:currentColor;border-radius:1px}
 .status .bat{width:24px;height:12px;border:1.5px solid currentColor;border-radius:4px;padding:1.5px}.status .bat b{display:block;height:100%;width:72%;background:currentColor;border-radius:1.5px}
 .home-ind{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);opacity:.85;z-index:7}
-.page{position:absolute;top:54px;left:0;right:0;bottom:34px;overflow:hidden;padding:4px var(--pad) 0;display:flex;flex-direction:column;gap:var(--gap)}
+.page{position:absolute;top:54px;left:0;right:0;bottom:34px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:4px var(--pad) 20px;display:flex;flex-direction:column;gap:var(--gap)}.page::-webkit-scrollbar{display:none}.page>*{flex-shrink:0}
+.page.hero-on{top:0}.page.hero-on .hero{margin-top:-4px}
 .page.tabs-on{bottom:92px}.page.cta-on{bottom:118px}.page.tabs-on.cta-on{bottom:170px}.page.chat-on{bottom:96px}.page.tabs-on.chat-on{bottom:154px}
 .card{background:var(--surface);border:var(--bd);border-radius:var(--r2);box-shadow:var(--sh1)}
-.bar{display:flex;align-items:center;justify-content:space-between;min-height:48px;position:relative;flex:none}
-.bar h2{position:absolute;left:56px;right:56px;text-align:center;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{display:flex;align-items:center;justify-content:space-between;min-height:52px;position:sticky;top:-4px;z-index:5;flex:none;margin:0 calc(var(--pad) * -1);padding:0 var(--pad);background:color-mix(in srgb, var(--bg) 88%, transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:box-shadow .2s ease}
+.u-scrolled .bar{box-shadow:0 .5px 0 var(--line)}
+.bar h2{position:absolute;left:calc(var(--pad) + 56px);right:calc(var(--pad) + 56px);text-align:center;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar-r{display:flex;gap:8px}.bar-sp{width:44px;height:44px}
 .iconbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);flex:none}
 .iconbtn.glass{background:color-mix(in srgb, var(--surface) 78%, transparent);border:0;backdrop-filter:blur(8px)}
 .greet{display:flex;flex-direction:column;gap:2px}.greet h1{font-size:26px}
 .search{display:flex;align-items:center;gap:10px;height:50px;padding:0 6px 0 14px;border-radius:var(--r3);background:var(--surface);border:1px solid var(--line);color:var(--muted);flex:none}
 .search span:not(.search-f){flex:1}.search-f{width:38px;height:38px;border-radius:calc(var(--r3) - 4px);display:grid;place-items:center;background:var(--primary);color:var(--on-primary)}
-.chips{display:flex;gap:8px;overflow:hidden;margin:0 calc(var(--pad) * -1);padding:0 var(--pad);flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding:0 var(--pad);margin:0 calc(var(--pad) * -1);padding:0 var(--pad);flex:none}
 .chip{flex:none;height:36px;padding:0 15px;border-radius:min(var(--r3),18px);border:1px solid var(--line);background:var(--surface);display:flex;align-items:center;font-size:13.5px;font-weight:500;white-space:nowrap}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg{display:flex;padding:4px;border-radius:var(--r2);background:color-mix(in srgb, var(--ink) 7%, var(--surface));flex:none}
 .seg span{flex:1;text-align:center;height:36px;display:grid;place-items:center;border-radius:calc(var(--r2) - 3px);font-size:13.5px;font-weight:600;color:var(--muted)}
 .seg span.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0 / .12)}
-.cats{display:flex;gap:12px;flex:none;overflow:hidden;margin:0 calc(var(--pad) * -1);padding:0 var(--pad)}
+.cats{display:flex;gap:12px;flex:none;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding:0 var(--pad);margin:0 calc(var(--pad) * -1);padding:0 var(--pad)}
 .cat{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:62px;font-size:12px;font-weight:500;text-align:center}
 .cat-ic{width:56px;height:56px;border-radius:var(--r3);display:grid;place-items:center;background:color-mix(in srgb, var(--primary) 12%, var(--surface));color:var(--primary);border:var(--bd)}
 .cat-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px}
@@ -325,9 +355,9 @@ p{overflow-wrap:anywhere}
 .btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}
 .pic{position:relative;overflow:hidden;border-radius:var(--r2);color:#fff}
 .pic-ic{position:absolute;inset:0;display:grid;place-items:center;opacity:.9}.pic-ic .ic{filter:drop-shadow(0 2px 6px rgb(0 0 0 / .25))}
-.sec{display:flex;flex-direction:column;gap:10px;flex:none}.sec-h{display:flex;align-items:center;justify-content:space-between}.sec-go{color:var(--muted)}
-.carousel{display:flex;gap:12px;overflow:hidden;margin:0 calc(var(--pad) * -1);padding:2px var(--pad) 6px}
-.ccard{flex:none;width:228px;overflow:hidden;position:relative}
+.sec{display:flex;flex-direction:column;gap:12px;flex:none}.sec-h{display:flex;align-items:center;justify-content:space-between}.sec-go{color:var(--muted)}
+.carousel{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding:0 var(--pad);scroll-snap-type:x mandatory;margin:0 calc(var(--pad) * -1);padding:2px var(--pad) 6px}
+.chips::-webkit-scrollbar,.cats::-webkit-scrollbar,.carousel::-webkit-scrollbar{display:none}.ccard{scroll-snap-align:start;flex:none;width:228px;overflow:hidden;position:relative}
 .ccard-pic{height:132px;border-radius:0}.ccard-b{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px}
 .ccard-b h3,.ccard-b p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meta{font-weight:700;font-size:13.5px;color:var(--ink)}
@@ -354,7 +384,7 @@ p{overflow-wrap:anywhere}
 .line{width:100%;height:110px;display:block}
 .chart-l{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
 .prog{display:flex;align-items:center;gap:16px;padding:14px;position:relative;flex:none}.prog-in{position:absolute;left:14px;width:116px;text-align:center;font-family:var(--display);font-weight:700;font-size:20px}.prog-t{display:flex;flex-direction:column;gap:4px}
-.hero{position:relative;margin:-58px calc(var(--pad) * -1) 0;flex:none}.hero-pic{height:330px;border-radius:0 0 var(--r3) var(--r3)}.hero-pic .pic-ic .ic{width:64px;height:64px}
+.hero{position:relative;margin:-58px calc(var(--pad) * -1) 0;flex:none}.hero-pic{height:330px;border-radius:0 0 min(var(--r3),32px) min(var(--r3),32px)}.hero-pic .pic-ic .ic{width:64px;height:64px}
 .hero-top{position:absolute;top:58px;left:var(--pad);right:var(--pad);display:flex;justify-content:space-between}
 .hero-badge{top:auto;bottom:14px;left:var(--pad)}
 .info{display:flex;flex-direction:column;gap:12px;flex:none}.info-h{display:flex;gap:12px;align-items:flex-start}.info-h .grow{flex:1;min-width:0}.info h1{font-size:25px}
@@ -364,7 +394,12 @@ p{overflow-wrap:anywhere}
 .opts{display:flex;flex-direction:column;gap:8px;flex:none}.opt-row{display:flex;gap:8px;flex-wrap:wrap}
 .opt{min-width:54px;height:42px;padding:0 14px;border-radius:var(--r2);border:1.5px solid var(--line);display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--surface)}.opt.on{border-color:var(--primary);background:color-mix(in srgb, var(--primary) 10%, var(--surface));color:var(--primary)}
 .fields{display:flex;flex-direction:column;gap:10px;flex:none}
-.field{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:9px 14px;min-height:58px;display:flex;flex-direction:column;justify-content:center}.field label{font-size:12px;color:var(--muted);font-weight:500}.field span{font-weight:600}
+.field{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:9px 14px;min-height:60px;display:flex;flex-direction:column;justify-content:center;gap:1px;transition:border-color .18s ease,box-shadow .18s ease}.field-l{font-size:12px;color:var(--muted);font-weight:500}.field input{font-weight:600;font-size:15.5px;padding:0}
+.field:focus-within{border-color:var(--primary);box-shadow:0 0 0 4px color-mix(in srgb, var(--primary) 14%, transparent)}.search:focus-within{border-color:var(--primary)}
+.sw{width:51px;height:31px;border-radius:16px;background:color-mix(in srgb, var(--ink) 16%, var(--surface));position:relative;flex:none}.sw i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgb(0 0 0 / .2);transition:transform .24s cubic-bezier(.23,1,.32,1)}.sw.on{background:var(--primary)}.sw.on i{transform:translateX(20px)}
+.qty-row{display:flex;align-items:center;justify-content:space-between;padding-top:2px}.qty{display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}.qty button{width:36px;height:36px;border-radius:50%;border:0;background:color-mix(in srgb, var(--primary) 12%, var(--surface));color:var(--primary);display:grid;place-items:center}.qty b{min-width:28px;text-align:center;font-family:var(--display);font-size:17px}
+.addon{cursor:pointer}.tick{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent;flex:none;transition:background-color .18s ease,border-color .18s ease}.addon.on .tick{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.comp-in{padding:0}
 .sum{padding:6px 16px;flex:none}.sum-l{display:flex;justify-content:space-between;padding:9px 0;font-size:14px;border-bottom:1px solid var(--line)}
 .sum-t{display:flex;justify-content:space-between;align-items:center;padding:12px 0 8px;font-weight:600}.sum-t b{font-family:var(--display);font-size:22px}
 .map{position:relative;height:300px;margin:0 calc(var(--pad) * -1);flex:none}.map-bg{width:100%;height:100%;display:block}
@@ -396,10 +431,37 @@ p{overflow-wrap:anywhere}
 .player{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;flex:none}.cover{width:290px;height:290px;margin-bottom:12px;box-shadow:var(--sh2)}.cover .pic-ic .ic{width:72px;height:72px}
 .pbar{width:100%;height:5px;border-radius:3px;background:var(--line);margin-top:14px}.pbar span{display:block;height:100%;border-radius:3px;background:var(--primary)}
 .pctl{display:flex;align-items:center;justify-content:center;gap:36px;margin-top:14px}.pplay{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:var(--on-primary)}
-.ctabar{position:absolute;left:0;right:0;bottom:34px;padding:12px var(--pad) 10px;display:flex;align-items:center;gap:14px;background:linear-gradient(transparent, var(--bg) 22%);z-index:5}
+.ctabar{position:absolute;left:0;right:0;bottom:34px;padding:16px var(--pad) 10px;display:flex;align-items:center;gap:14px;background:linear-gradient(color-mix(in srgb, var(--bg) 0%, transparent), var(--bg) 30%);z-index:5}
+.btn{box-shadow:inset 0 1px 0 rgb(255 255 255 / .18), 0 6px 16px -6px color-mix(in srgb, var(--primary) 55%, transparent)}
 .tabs-on .ctabar{bottom:92px}
+/* bottom navigation knobs (ux.ts): nf = floating, lb-* = labels, in-* = open-tab marker, solid = no blur */
+.tabs.nf{left:16px;right:16px;bottom:26px;height:66px;padding:0 8px;border-radius:min(33px,calc(var(--r3) + 10px));border:.5px solid color-mix(in srgb, var(--ink) 8%, transparent);background:color-mix(in srgb, var(--surface) 80%, transparent);box-shadow:0 12px 32px -8px color-mix(in srgb, var(--ink) 28%, transparent),0 2px 6px color-mix(in srgb, var(--ink) 6%, transparent);align-items:center}
+.tabs.nf a{min-height:52px}.tabs.nf .tab-l{font-size:10.5px}
+.tabs.solid{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+.tabs.in-none .pill{background:none!important}
+.tabs.in-pill a[aria-current="page"] .pill{background:color-mix(in srgb, var(--primary) 14%, transparent);animation:nav-in .4s cubic-bezier(.34,1.56,.64,1)}
+.tabs.in-fill a[aria-current="page"] .pill{background:var(--primary);color:var(--on-primary);animation:nav-in .4s cubic-bezier(.34,1.56,.64,1)}
+.tabs.in-dot a{position:relative}.tabs.in-dot .pill{background:none!important}.tabs.in-dot a[aria-current="page"]::after{content:"";position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--primary);animation:nav-in .35s cubic-bezier(.34,1.56,.64,1)}
+.tabs.in-dot.lb-always a[aria-current="page"]::after{bottom:auto;top:2px}
+.tabs.in-line a{position:relative}.tabs.in-line .pill{background:none!important}.tabs.in-line a[aria-current="page"]::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--primary);animation:nav-line .3s cubic-bezier(.23,1,.32,1)}
+.tabs.nf.in-line a[aria-current="page"]::before{top:4px;border-radius:3px}
+.tabs.lb-none .tab-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.tabs.lb-none .pill{height:40px}
+.tabs.lb-active{justify-content:space-between;padding-left:10px;padding-right:10px}.tabs.lb-active a{flex:none;flex-direction:row;gap:0;padding:0 12px;height:48px;min-height:48px;border-radius:24px;color:var(--muted)}
+.tabs.lb-active .pill{width:auto;height:auto;background:none!important;animation:none!important}.tabs.lb-active .tab-l{max-width:0;opacity:0;overflow:hidden;font-size:14px;font-weight:700;transition:max-width .35s cubic-bezier(.23,1,.32,1),opacity .2s ease,margin .35s ease}
+.tabs.lb-active a[aria-current="page"]{background:var(--primary);color:var(--on-primary)!important;animation:nav-grow .45s cubic-bezier(.23,1,.32,1)}.tabs.lb-active a[aria-current="page"] .tab-l{max-width:110px;opacity:1;margin-left:8px;animation:nav-label .45s cubic-bezier(.23,1,.32,1)}
+.tabs.lb-active:not(.nf){align-items:flex-start;padding-top:10px}
+@keyframes nav-in{from{transform:scale(.6);opacity:0}}@keyframes nav-grow{from{padding:0 12px;background:transparent;color:var(--muted)}}@keyframes nav-label{from{max-width:0;opacity:0;margin-left:0}}@keyframes nav-line{from{width:0}}
+.nav-float .page.tabs-on{bottom:0;padding-bottom:118px}.nav-float .page.tabs-on.cta-on{padding-bottom:196px}.nav-float .page.tabs-on.chat-on{padding-bottom:180px}
+.nav-float .ctabar{bottom:96px;background:none}.nav-float .composer{bottom:106px}
+/* centre action button: raised on a full bar, inset in a floating one */
+.tabs.tabs-center{overflow:visible}.tabs .tab-fab{overflow:visible;flex:none!important;width:64px;display:grid!important;place-items:center;position:relative;background:none!important;padding:0!important}
+.tabs .tab-fab span{position:absolute;top:-30px;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:var(--on-primary);box-shadow:0 0 0 5px var(--bg),0 10px 24px -6px color-mix(in srgb, var(--primary) 70%, transparent);transition:transform .14s cubic-bezier(.23,1,.32,1)}
+.tabs.nf .tab-fab span{position:static;width:50px;height:50px;box-shadow:0 8px 18px -6px color-mix(in srgb, var(--primary) 70%, transparent)}
+.tabs .tab-fab:active span{transform:scale(.92)}.nav-center .ctabar{bottom:96px}
+@media (prefers-reduced-motion:reduce){.tabs a,.tabs .tab-l,.tabs .pill{animation:none!important;transition:none!important}}
 .ctabar .note{font-family:var(--display);font-weight:700;font-size:20px;white-space:nowrap}
-.tabs{position:absolute;left:0;right:0;bottom:0;height:92px;padding:8px 8px 34px;display:flex;background:color-mix(in srgb, var(--surface) 94%, transparent);border-top:1px solid var(--line);z-index:6}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:92px;padding:8px 8px 34px;display:flex;background:color-mix(in srgb, var(--surface) 82%, transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line);z-index:6}
+.tabs a{transition:color .15s ease}.tabs a:active .pill{transform:scale(.9)}.tabs .pill{transition:transform .12s cubic-bezier(.23,1,.32,1),background-color .2s ease}
 .tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted);min-height:48px;white-space:nowrap;overflow:hidden}
 .tabs a[aria-current="page"]{color:var(--primary)}
 .tabs .pill{display:grid;place-items:center;width:56px;height:30px;border-radius:15px}
@@ -407,8 +469,11 @@ p{overflow-wrap:anywhere}
 .wel-logo-chip{align-self:flex-start;display:inline-flex;padding:8px 12px;border-radius:12px}.wel-logo-chip .wel-logo{align-self:auto;max-width:none;width:auto}.wel-logo{height:30px;width:auto;max-width:62%;object-fit:contain;object-position:left center;align-self:flex-start}.has-photo .pic-ic{display:none}
 .wel-pic{flex:1;border-radius:0}
 .wel-art{flex:1 1 0;min-height:0;display:flex;padding:64px 24px 34px;background:color-mix(in srgb, var(--primary) 11%, #fff)}.wel-art svg{width:100%;height:100%;display:block}.wel-pic .pic-ic .ic{width:84px;height:84px}
-.wel-b{padding:26px var(--pad) 50px;display:flex;flex-direction:column;gap:12px;background:var(--bg);border-radius:var(--r3) var(--r3) 0 0;margin-top:calc(var(--r3) * -1);position:relative}
-.wel-b h1{font-size:31px}.wel-b .btn{margin-top:8px}.wel-b .link{text-align:center;font-weight:600;padding:6px}
+.wel-b{padding:26px var(--pad) 50px;display:flex;flex-direction:column;gap:12px;background:var(--bg);border-radius:min(var(--r3),32px) min(var(--r3),32px) 0 0;margin-top:calc(min(var(--r3),32px) * -1);position:relative}
+.wel-b h1{font-size:32px;letter-spacing:-.03em}
+.wel-b>*{animation:wel-up .6s cubic-bezier(.23,1,.32,1) both}.wel-b>*:nth-child(2){animation-delay:.06s}.wel-b>*:nth-child(3){animation-delay:.12s}.wel-b>*:nth-child(4){animation-delay:.18s}.wel-b>*:nth-child(5){animation-delay:.24s}.wel-b>*:nth-child(6){animation-delay:.3s}
+@keyframes wel-up{from{opacity:0;transform:translateY(14px)}}.wel-pic,.wel-art{animation:wel-zoom 1.2s cubic-bezier(.23,1,.32,1) both}@keyframes wel-zoom{from{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.wel-b>*,.wel-pic,.wel-art{animation:none}}.wel-b .btn{margin-top:8px}.wel-b .link{text-align:center;font-weight:600;padding:6px}
 /* archetypes */
 .a-editorial .card,.a-magazine .card{box-shadow:none}
 .a-editorial .list,.a-magazine .list{background:none;border:0;border-radius:0;padding:0}
@@ -434,6 +499,7 @@ p{overflow-wrap:anywhere}
 [data-os="android"] .tabs a{font-size:12px;font-weight:500;color:var(--ink)}
 [data-os="android"] .tabs a[aria-current="page"] .pill{background:color-mix(in srgb, var(--primary) 20%, var(--surface))}
 [data-os="android"] .tabs a[aria-current="page"]{font-weight:700;color:var(--ink)}
+[data-os="android"] .tabs.nf{height:66px;padding-top:0;background:color-mix(in srgb, var(--surface) 86%, var(--primary) 6%);border:0}
 [data-os="android"] .home-ind{width:108px;margin-left:-54px;height:4px}
 [data-os="android"] h1,[data-os="android"] h2{letter-spacing:0}
 `;
@@ -460,11 +526,19 @@ export function renderScreen(sc: ScreenSpec, look: LookV2, nav: Nav, ctaTarget: 
   const cta = sc.blocks.find((b): b is Extract<Block, { type: "cta" }> => b.type === "cta");
   const hasChat = sc.blocks.some((b) => b.type === "chat");
   const tabsOn = sc.tab !== null && nav.tabs.length >= 2;
-  const pageCls = ["page", tabsOn ? "tabs-on" : "", cta && !hasChat ? "cta-on" : "", hasChat ? "chat-on" : ""].filter(Boolean).join(" ");
+  const pageCls = ["page", sc.blocks[0]?.type === "hero" ? "hero-on" : "", tabsOn ? "tabs-on" : "", cta && !hasChat ? "cta-on" : "", hasChat ? "chat-on" : ""].filter(Boolean).join(" ");
   const blocks = sc.blocks.filter((b) => b.type !== "cta").map((b) => blockHtml(b, look, nav, sc.id)).join("");
   const chat = sc.blocks.find((b): b is Extract<Block, { type: "chat" }> => b.type === "chat");
-  const composer = chat ? `<div class="composer"><span class="comp-in">${esc(chat.placeholder)}</span><span class="comp-b">${iconOf(look, "send", 18)}</span></div>` : "";
-  const ctaHtml = cta && !hasChat ? `<div class="ctabar">${cta.note ? `<span class="note">${esc(cta.note)}</span>` : ""}<a class="btn" href="#"${go(ctaTarget)}>${esc(cta.label)}</a></div>` : "";
-  const tabsHtml = tabsOn ? `<nav class="tabs" aria-label="Main">${nav.tabs.map((t, i) => `<a href="#"${go(t.target)}${i === sc.tab ? ' aria-current="page"' : ""}><span class="pill">${iconOf(look, t.icon, 22)}</span>${esc(t.label)}</a>`).join("")}</nav>` : "";
-  return `${head(look, sc.title)}<body class="${cls}${tabsOn ? " tabs-on" : ""}">${STATUS}<main class="${pageCls}">${blocks}</main>${composer}${ctaHtml}${tabsHtml}<div class="home-ind" aria-hidden="true"></div></body></html>`;
+  const composer = chat ? `<div class="composer"><input class="comp-in" placeholder="${esc(chat.placeholder)}" aria-label="${esc(chat.placeholder)}"><span class="comp-b" role="button" aria-label="Send" data-ui="send">${iconOf(look, "send", 18)}</span></div>` : "";
+  const ctaHtml = cta && !hasChat ? `<div class="ctabar">${cta.note ? `<span class="note">${esc(cta.note)}</span>` : ""}<a class="btn" href="#" data-ui="cta"${go(ctaTarget)}>${esc(cta.label)}</a></div>` : "";
+  const spec: NavSpec = nav.spec ?? navSpecOf(nav.style ?? "classic");
+  const floating = tabsOn && spec.float;
+  const tab = (t: Nav["tabs"][number], i: number) => `<a href="#"${t.icon === "bag" || t.icon === "cart" ? ' data-ui="cart"' : ""}${go(t.target)}${i === sc.tab ? ' aria-current="page"' : ""} aria-label="${esc(t.label)}"><span class="pill">${iconOf(look, t.icon, 22)}</span><span class="tab-l">${esc(t.label)}</span></a>`;
+  const items = nav.tabs.map(tab);
+  if (tabsOn && spec.center) {
+    const a = nav.action ?? { label: "New", icon: "plus", target: nav.detail };
+    items.splice(Math.ceil(items.length / 2), 0, `<a href="#" class="tab-fab" data-ui="fab"${go(a.target === sc.id ? "" : a.target)} aria-label="${esc(a.label)}"><span>${iconOf(look, a.icon || "plus", 26)}</span></a>`);
+  }
+  const tabsHtml = tabsOn ? `<nav class="tabs${spec.float ? " nf" : ""} lb-${spec.labels} in-${spec.indicator}${spec.blur ? "" : " solid"}${spec.center ? " tabs-center" : ""}" aria-label="Main">${items.join("")}</nav>` : "";
+  return `${head(look, sc.title)}<body class="${cls}${tabsOn ? " tabs-on" : ""}${floating ? " nav-float" : ""}${tabsOn && spec.center ? " nav-center" : ""}"${Object.entries(nav.feel ?? {}).map(([k, v]) => ` data-${k.replace(/[^a-z]/g, "")}="${esc(v)}"`).join("")}>${STATUS}<main class="${pageCls}">${blocks}</main>${composer}${ctaHtml}${tabsHtml}<div class="home-ind" aria-hidden="true"></div></body></html>`;
 }

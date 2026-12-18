@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import QRCode from "qrcode";
-import { navScript, withOs, withScript, type OS } from "./frame-html";
+import { EMPTY_STATE, navScript, uiScript, withOs, withScript, type OS, type ProtoState } from "./frame-html";
 import "./studio-app.css";
 
 /**
@@ -25,6 +25,10 @@ export function Prototype({ appName, screens, aside, backHref }: { appName: stri
   const [stack, setStack] = useState<string[]>([screens[0]?.id ?? ""]);
   const [dir, setDir] = useState<"fwd" | "back" | "none">("none");
   const [menu, setMenu] = useState(false);
+  // Live basket and likes, and the copy the current screen was opened with: a like or a basket change must not
+  // reload the screen, so the frame only gets the new state when another screen (or platform) opens.
+  const [state, setState] = useState<ProtoState>(EMPTY_STATE);
+  const [shown, setShown] = useState<ProtoState>(EMPTY_STATE);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const frame = useRef<HTMLIFrameElement>(null);
   const current = screens.find((s) => s.id === stack.at(-1)) ?? screens[0]!;
@@ -37,6 +41,7 @@ export function Prototype({ appName, screens, aside, backHref }: { appName: stri
   }, []);
 
   const go = (to: string) => {
+    setShown(state);
     if (to === "back") {
       if (stack.length > 1) { setDir("back"); setStack((s) => s.slice(0, -1)); }
       return;
@@ -51,9 +56,25 @@ export function Prototype({ appName, screens, aside, backHref }: { appName: stri
 
   useEffect(() => {
     const on = (e: MessageEvent) => {
-      const d = e.data as { uni?: string; to?: unknown } | null;
-      if (e.source !== frame.current?.contentWindow || d?.uni !== "goto" || typeof d.to !== "string") return;
-      go(d.to);
+      const d = e.data as { uni?: string; to?: unknown; state?: Partial<ProtoState> } | null;
+      if (e.source !== frame.current?.contentWindow || !d) return;
+      // The basket and likes live here, so the next screen shows them (the frame itself keeps nothing).
+      if (d.uni === "state" && d.state) {
+        const cart = typeof d.state.cart === "number" && d.state.cart >= 0 ? Math.min(99, Math.round(d.state.cart)) : 0;
+        const likes = Array.isArray(d.state.likes) ? d.state.likes.filter((x): x is string => typeof x === "string").slice(0, 50).map((x) => x.slice(0, 60)) : [];
+        const items = (Array.isArray(d.state.items) ? d.state.items : []).slice(0, 12).flatMap((it) => {
+          if (!it || typeof it !== "object") return [];
+          const o = it as Record<string, unknown>;
+          const str = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : "");
+          const p = typeof o.p === "number" && Number.isFinite(o.p) && o.p >= 0 ? o.p : 0;
+          const q = typeof o.q === "number" && o.q >= 1 ? Math.min(99, Math.round(o.q)) : 1;
+          return str(o.t, 60) ? [{ t: str(o.t, 60), p, q, x: str(o.x, 120), tpl: str(o.tpl, 24), img: str(o.img, 600) }] : [];
+        });
+        const seen = Array.isArray(d.state.seen) ? d.state.seen.filter((x): x is string => typeof x === "string" && screens.some((sc) => sc.id === x)) : [];
+        setState({ cart, likes, items, seen });
+        return;
+      }
+      if (d.uni === "goto" && typeof d.to === "string") go(d.to);
     };
     addEventListener("message", on);
     return () => removeEventListener("message", on);
@@ -62,7 +83,7 @@ export function Prototype({ appName, screens, aside, backHref }: { appName: stri
   const wide = size.w >= 960;
   // Phone: the screen fills the viewport. Computer: a phone frame as tall as the window allows.
   const scale = size.w === 0 ? 0 : wide ? Math.min(1, (size.h - 64) / (H + 28)) : Math.min(size.w / W, size.h / H);
-  const doc = withScript(withOs(current.html, platform), navScript({ current: current.id, screens: screens.map(({ id, title, tab }) => ({ id, title, tab })) }));
+  const doc = withScript(withScript(withOs(current.html, platform), uiScript(shown, { app: appName, screen: current.id })), navScript({ current: current.id, screens: screens.map(({ id, title, tab }) => ({ id, title, tab })) }));
   const screen = (
     <iframe
       ref={frame}
@@ -84,7 +105,7 @@ export function Prototype({ appName, screens, aside, backHref }: { appName: stri
       </div>
       <div role="group" aria-label="Platform" className="flex w-fit rounded-full border border-[#dcebe3] bg-[#eef7f2] p-1">
         {(["ios", "android"] as const).map((o) => (
-          <button key={o} type="button" aria-pressed={platform === o} onClick={() => setOs(o)} className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold ${platform === o ? "bg-[#0F2A22] text-white" : "text-[#2C4A3F]"}`}>
+          <button key={o} type="button" aria-pressed={platform === o} onClick={() => { setShown(state); setOs(o); }} className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold ${platform === o ? "bg-[#0F2A22] text-white" : "text-[#2C4A3F]"}`}>
             {o === "ios" ? "iPhone" : "Android"}
           </button>
         ))}
