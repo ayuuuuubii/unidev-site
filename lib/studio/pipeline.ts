@@ -5,6 +5,7 @@
  *
  * No "server-only" import here so a local script can run the same pipeline; only the API route imports it in the app.
  */
+import type { LoopApp } from "./expo";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
@@ -321,7 +322,7 @@ export async function generateApp(opts: { apiKey: string; idea: string; referenc
 // the instruction touches (and new tokens when it changes the whole look), then those screens are rewritten in
 // parallel and checked. The API route saves the result as a new version, so every edit can be undone.
 
-export type Doc = { plan: Plan; screens: { id: string; title: string; html: string }[]; library?: LibraryInfo | null };
+export type Doc = { plan: Plan; screens: { id: string; title: string; html: string }[]; library?: LibraryInfo | null; /** LOOP designs: what code export needs (lib/studio/expo). */ app?: LoopApp | null };
 
 /** What the customer selected on the board: a screen, and optionally one element in it. */
 export type Target = { screenId: string; element?: { path: string; label: string; tag: string; html: string } };
@@ -468,6 +469,6 @@ If the request is unclear or impossible, change nothing and say so in the reply.
   const all = screensNext.map((s) => s.html);
   const kept = (doc.library?.credits ?? []).filter((c) => all.some((h) => h.includes(`uniDev library: ${c.slug} |`)));
   const lib = creditsFor(kit, all, kept);
-  const next: Doc = { plan, screens: screensNext, library: lib ? { ...lib, seed: doc.library?.seed || lib.seed, icons: lib.icons ?? doc.library?.icons ?? null, fonts: lib.fonts?.length ? lib.fonts : doc.library?.fonts, design: doc.library?.design ?? lib.design } : doc.library ?? null };
+  const next: Doc = { plan, screens: screensNext, library: lib ? { ...lib, seed: doc.library?.seed || lib.seed, icons: lib.icons ?? doc.library?.icons ?? null, fonts: lib.fonts?.length ? lib.fonts : doc.library?.fonts, design: doc.library?.design ?? lib.design } : doc.library ?? null, ...(doc.app ? { app: doc.app } : {}) };
   return { doc: next, reply: edit.reply, changed: [...html.keys(), ...removed], usage, model };
 }

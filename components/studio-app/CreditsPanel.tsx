@@ -4,14 +4,15 @@ import { useEffect, useState } from "react";
 
 type Credit = { slug: string; title: string; author: string | null; license: string; attribution: string; url: string };
 type Data = {
-  n: number; credits: Credit[]; icons: { set: string; license: string; url: string } | null;
+  code: "ready" | "edited" | null; n: number; credits: Credit[]; icons: { set: string; license: string; url: string } | null;
   fonts: { family: string; license: string; url: string }[];
   design: { archetype: string; mood: string; shape: string; elevation: string; density: string; motion: string } | null;
 };
 
 /**
  * The open-source parts the app uses (components, icons, fonts), read from its latest saved version each time the
- * panel opens, so it follows every generation, edit and undo. Export downloads the screens with these licences.
+ * panel opens, so it follows every generation, edit and undo. Export downloads the screens with these licences, and LOOP
+ * designs can also be exported as a React Native (Expo) project.
  */
 export function CreditsPanel({ projectId }: { projectId: string }) {
   const [data, setData] = useState<Data | null>(null);
@@ -74,6 +75,17 @@ export function CreditsPanel({ projectId }: { projectId: string }) {
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" /></svg>
         Export screens with licences (.zip)
       </a>
+      {data.code && (
+        <div className="flex flex-col gap-1">
+          <a href={`/api/studio/export/${projectId}?format=expo`} download className="flex items-center justify-center gap-2 rounded-full border border-[#0F2A22] px-4 py-2 text-[13px] font-semibold text-[#0F2A22] hover:bg-[#eef7f2]">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg>
+            Export code: React Native (Expo)
+          </a>
+          <p className="text-center text-[11.5px] text-[#4a6358]">
+            {data.code === "edited" ? "The code follows the design as LOOP made it. Your later edits are in the screens export." : "A real app project: run it with npm install, then npx expo start."}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

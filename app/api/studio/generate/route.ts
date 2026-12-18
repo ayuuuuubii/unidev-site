@@ -108,7 +108,7 @@ export async function POST(req: Request) {
           // LOOP's token usage is uniDev's cost, not the customer's, so it is not shown to them as their bill.
           const out = await generateWithLoop({ idea, refId: refApp?.id ?? null, seed: user.id, userId: user.id, site, emit: (e) => { if (e.type !== "usage") send(e); } });
           send({ type: "step", text: "Saving your project" });
-          const doc = { plan: out.plan, screens: out.screens.map(({ id, title, html }) => ({ id, title, html })), library: null };
+          const doc = { plan: out.plan, screens: out.screens.map(({ id, title, html }) => ({ id, title, html })), library: null, ...(out.app ? { app: out.app } : {}) };
           const saved = await createProject({ userId: user.id, idea, referenceApp: refApp?.id ?? null, doc, provider: "loop", model: out.model, tokens: null, kind });
           if ("error" in saved) {
             send({ type: "error", message: saved.error === "limit" ? "You have used your 2 free generations. uniDev Pro gives you more." : saved.error === "pro" ? "This needs uniDev Pro." : "Your app was designed but could not be saved. Try again." });

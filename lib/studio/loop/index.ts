@@ -15,6 +15,7 @@ import { MOODS } from "@/lib/library/ai/design";
 import { planDirection } from "@/lib/library/assist";
 import { pickUx, uxProfile, type UxProfile, type UxSpec } from "./ux";
 import { iconsUsed, renderScreen, type LookV2, type Nav, type ScreenSpec } from "./blocks";
+import { htmlPrint, type LoopApp } from "../expo";
 import { iconSetFor } from "./icons";
 import { makeArt, peepSvg } from "./art";
 import { paletteFor } from "./design";
@@ -61,7 +62,7 @@ function planOf(c: Content, look: Look, refs: ScreenRef[], idea: string): Plan {
   };
 }
 
-export type LoopRun = { plan: Plan; screens: { id: string; title: string; html: string; repairs: number; issues: string[] }[]; model: string; usage: { input: number; output: number }; timing: { textMs: number; buildMs: number; totalMs: number }; text: Pick<TextResult, "source" | "note"> };
+export type LoopRun = { plan: Plan; screens: { id: string; title: string; html: string; repairs: number; issues: string[] }[]; model: string; usage: { input: number; output: number }; timing: { textMs: number; buildMs: number; totalMs: number }; text: Pick<TextResult, "source" | "note">; /** v2 only: what code export needs. */ app?: LoopApp };
 
 /** LOOP v1: fixed templates. `sampleOnly` skips the text call (when v2 already used the time). */
 async function generateV1(opts: { idea: string; refId?: string | null; seed?: string; emit?: (e: Event) => void; sampleOnly?: boolean }): Promise<LoopRun> {
@@ -207,8 +208,16 @@ export async function generateWithLoop(opts: { idea: string; refId?: string | nu
   emit({ type: "plan", plan });
   for (const s of screens) emit({ type: "screen", screen: s });
   emit({ type: "usage", usage: planned.usage });
+  // What code export needs (lib/studio/expo): the blocks, the navigation and the look, without the drawing functions.
+  const t = look.tokens;
+  const loopApp: LoopApp = {
+    v: 1, specs, nav, ctas: Object.fromEntries(specs.map((sc) => [sc.id, ctaTarget(sc)])),
+    tokens: { bg: t.bg, surface: t.surface, ink: t.ink, muted: t.muted, primary: t.primary, onPrimary: t.onPrimary, accent: t.accent, line: t.line, displayFont: t.displayFont, textFont: t.textFont },
+    shape, elevation: look.elevation, density: look.density, dark, seed, subject, icons,
+    photos: photos ? site!.images.slice(0, 24) : [], ...(site?.logo ? { logo: site.logo } : {}), html: htmlPrint(screens),
+  };
   const t2 = Date.now();
-  return { plan, screens, model: LOOP_MODEL, usage: planned.usage, timing: { textMs: t1 - t0, buildMs: t2 - t1, totalMs: t2 - t0 }, text: { source: planned.source, note: planned.notes.join("; ") || undefined } };
+  return { app: loopApp, plan, screens, model: LOOP_MODEL, usage: planned.usage, timing: { textMs: t1 - t0, buildMs: t2 - t1, totalMs: t2 - t0 }, text: { source: planned.source, note: planned.notes.join("; ") || undefined } };
 }
 
 import { hintsFor } from "./knowledge";

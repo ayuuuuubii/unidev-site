@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     "private/**",
     ".taste-skill/**",
     "scripts/**",
+    // React Native template for the code export, checked in its own Expo project (see lib/studio/expo).
+    "expo-template/**",
     // Effect code exported as is by a design tool (see components/home/Gradient.tsx).
     "lib/custom-effects/**",
   ]),
