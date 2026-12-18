@@ -7,11 +7,19 @@ export const metadata: Metadata = { title: "Refund Policy" };
 
 export default function Refunds() {
   return (
-    <Legal title="Refund Policy" lead="uniDev Studio is free to try: 2 free generations, and changes are free. This policy covers designs bought from uniDev before the studio; paid plans will get their own terms before they launch.">
+    <Legal title="Refund Policy" lead="uniDev Studio is free to try: 2 free generations, and changes are free. This policy covers uniDev Pro and designs bought from uniDev before the studio.">
+      <h2>uniDev Pro</h2>
+      <ul>
+        <li><strong>First payment:</strong> if Pro isn&apos;t right for you, ask within 14 days of your first payment and we refund it in full.</li>
+        <li><strong>Renewals:</strong> monthly and yearly renewals aren&apos;t refunded, but you can cancel any time before the next one from <strong>Manage billing</strong> in your account, and Pro stays on until the paid period ends.</li>
+        <li><strong>Charged by mistake:</strong> a double charge or a renewal after you cancelled is always refunded.</li>
+      </ul>
+      <p>When a Pro refund goes through, Pro stops on your account. The apps you designed stay yours.</p>
+
       <h2>AI costs</h2>
       <p>The AI that designs your apps runs on your own account with your AI provider (for example Anthropic). We don&apos;t charge for it and can&apos;t refund it; contact your provider about those charges.</p>
 
-      <h2>When you can get a refund</h2>
+      <h2>Designs bought before the studio: when you can get a refund</h2>
       <ul>
         <li>The product doesn&apos;t work as shown in its live demo and we can&apos;t fix it within a reasonable time.</li>
         <li>You bought the same product twice.</li>

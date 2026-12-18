@@ -13,7 +13,10 @@ export default function Privacy() {
         <li><strong>Account:</strong> your name, email address and password (stored only as a secure hash by our authentication provider).</li>
         <li><strong>Studio projects:</strong> the ideas you describe, the reference app you pick, the generated screens, the change requests you send in the chat and the saved versions of each app.</li>
         <li><strong>Your AI key:</strong> stored only in your own browser. It passes through our server to Anthropic with each request and is never saved or logged by us.</li>
-        <li><strong>Usage:</strong> how many generations you used and with which AI model, to apply the free limit.</li>
+        <li><strong>Usage:</strong> how many generations you used and with which AI model, to apply the free and uniDev Pro limits.</li>
+        <li><strong>Websites you turn into apps (uniDev Pro):</strong> the address you enter, and the text, colours, fonts, logo and image links we read from that public page to design your app. We keep the address and whether it worked, to apply the monthly limit.</li>
+        <li><strong>Subscription:</strong> your uniDev Pro plan, its status and renewal date, as Polar reports them. Card details go straight to Polar; we never see them.</li>
+        <li><strong>Visits:</strong> anonymous page views (page, referrer, country, device type) counted by Vercel Web Analytics, without cookies and without identifying you.</li>
         <li><strong>Billing details you enter:</strong> country, and optionally company, address and VAT ID, used on your invoices.</li>
         <li><strong>Purchases (designs bought before the studio):</strong> what you bought, when, the amounts and the order and invoice numbers. Card details go straight to Polar; we never see them.</li>
         <li><strong>Downloads:</strong> which product files you downloaded and when, so we can help if a download fails.</li>
@@ -32,9 +35,11 @@ export default function Privacy() {
       <h2>Who processes it for us</h2>
       <ul>
         <li>Polar Software, Inc.: payments, tax and receipts, as merchant of record (<a href="https://polar.sh/legal/privacy">Polar privacy policy</a>).</li>
-        <li>Anthropic: when you generate or change an app on the website, your idea, the reference image and your saved screens are sent to Anthropic with your own key, under your agreement with them (<a href="https://www.anthropic.com/legal/privacy">Anthropic privacy policy</a>).</li>
+        <li>Anthropic: when you generate or change an app on the website with your own key, your idea, the reference image and your saved screens are sent to Anthropic, under your agreement with them (<a href="https://www.anthropic.com/legal/privacy">Anthropic privacy policy</a>).</li>
+        <li>Our LOOP design engine: free generations and uniDev Pro Studio designs send your idea (and, for website to app, the text read from your website) to the text-model providers we pay for it: Cerebras, OpenRouter, and as backups NVIDIA and Groq. We don&apos;t send your name or email.</li>
+        <li>Firecrawl: reads the public website you enter for website to app.</li>
         <li>Supabase: our database and sign-in service.</li>
-        <li>Vercel: hosting.</li>
+        <li>Vercel: hosting and anonymous visit counts.</li>
         <li>Resend: sending account and order emails.</li>
       </ul>
 

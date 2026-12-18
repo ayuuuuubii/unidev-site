@@ -40,6 +40,11 @@ async function libraryPathExists(path: string): Promise<boolean> {
 // Keeps the Supabase session cookie fresh and sends signed-out visitors from /account and /checkout to sign in.
 // This is an early, optimistic check: every account page and API route checks the user again on the server.
 export async function proxy(request: NextRequest) {
+  // The Live edit backend only exists while developing; production answers a plain 404 before the route loads.
+  if (request.nextUrl.pathname.startsWith("/api/dev-edit")) {
+    if (process.env.NODE_ENV !== "development") return new NextResponse("Not found", { status: 404 });
+    return NextResponse.next();
+  }
   if (request.nextUrl.pathname.startsWith("/library")) {
     if (await libraryPathExists(request.nextUrl.pathname)) return NextResponse.next();
     return NextResponse.rewrite(new URL("/_library-not-found", request.url), { status: 404 });
@@ -68,5 +73,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/account/:path*", "/admin/:path*", "/admin", "/oauth/:path*", "/login", "/register", "/forgot-password", "/reset-password", "/checkout/:path*", "/cart", "/auth/:path*", "/library/:path+"],
+  matcher: ["/api/dev-edit", "/account/:path*", "/admin/:path*", "/admin", "/oauth/:path*", "/login", "/register", "/forgot-password", "/reset-password", "/checkout/:path*", "/cart", "/auth/:path*", "/library/:path+"],
 };

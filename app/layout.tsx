@@ -5,6 +5,7 @@ import "./live-edit.css";
 import "./live-edit-phone.css";
 import { Suspense } from "react";
 import { LiveEdit } from "@/components/dev/LiveEdit";
+import { Analytics } from "@vercel/analytics/next";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.unidev.online"),
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         {process.env.NODE_ENV === "development" && <Suspense fallback={null}><LiveEdit /></Suspense>}
+        <Analytics />
       </body>
     </html>
   );
