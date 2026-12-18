@@ -15,6 +15,8 @@ export type SiteBrief = {
   font?: string;
   radius?: number;
   logo?: string;
+  /** Whether the logo's own colours are light (white logo) or dark, so the app can keep it visible. */
+  logoTone?: "light" | "dark";
   images: string[];
   content: string;
 };
@@ -116,13 +118,66 @@ export async function readSite(url: string, fetcher: typeof fetch = fetch): Prom
   const body = (await res.json().catch(() => null)) as { success?: boolean; data?: Record<string, unknown> } | null;
   if (!res.ok || !body?.success || !body.data) {
     console.error("[site/read] firecrawl", res.status, JSON.stringify(body)?.slice(0, 300));
-    throw new SiteError(res.status === 402 || res.status === 429 ? "Website to app is busy right now. Try again in a few minutes." : "We couldn't read that website. It may block automatic reading. Try your home page, or another website you own.");
+    // Our side (bad key, no credits, rate limit) is never the customer's website: say so, and keep the real cause in the log.
+    if (res.status === 401 || res.status === 403) throw new SiteError("Website to app is paused on our side. We've been told and are fixing it. Please try again later.");
+    if (res.status === 402 || res.status === 429) throw new SiteError("Website to app is busy right now. Try again in a few minutes.");
+    throw new SiteError("We couldn't read that website. It may block automatic reading. Try your home page, or another website you own.");
   }
   // Firecrawl returns the page even when the site answers 403/404; a protected or missing page has nothing to design from.
   const code = Number((body.data.metadata as Record<string, unknown> | undefined)?.statusCode ?? 200);
   if (code === 404 || code === 410) throw new SiteError("We couldn't find that page. Check the address, or try the home page.");
   if (code >= 400) throw new SiteError("This website blocks automatic reading, so we can't design from it. Try your home page, or another website you own.");
-  return briefOf(body.data, url);
+  const brief = briefOf(body.data, url);
+  if (brief.logo) brief.logoTone = (await logoToneOf(brief.logo)) ?? (brief.dark ? "light" : undefined);
+  return brief;
+}
+
+const lum = (r: number, g: number, b: number) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+const NAMED: Record<string, number> = { white: 1, black: 0, currentcolor: 0 };
+
+/** Light or dark from the colours an SVG paints with; null when it names none we can read. */
+function svgTone(svg: string): "light" | "dark" | null {
+  const found = [...svg.matchAll(/(?:fill|stroke|stop-color)\s*[:=]\s*["']?\s*(#[0-9a-f]{3,8}|rgb\([^)]+\)|[a-z]+)/gi)].map((m) => m[1]!.toLowerCase()).filter((c) => c !== "none" && c !== "transparent");
+  const tones = found.map((c) => {
+    if (c in NAMED) return NAMED[c]!;
+    const h = c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})/)?.[1];
+    if (h) { const f = h.length === 3 ? h.split("").map((x) => x + x).join("") : h; return lum(parseInt(f.slice(0, 2), 16), parseInt(f.slice(2, 4), 16), parseInt(f.slice(4, 6), 16)); }
+    const rgb = c.match(/rgb\((\d+)\D+(\d+)\D+(\d+)/);
+    return rgb ? lum(+rgb[1]!, +rgb[2]!, +rgb[3]!) : null;
+  }).filter((v): v is number => v !== null);
+  if (!tones.length) return /<path|<rect|<circle|<polygon|<text/i.test(svg) ? "dark" : null; // SVG paints black by default
+  return tones.every((t) => t > 0.82) ? "light" : "dark";
+}
+
+/** Reads the logo's colours: SVG text directly, pictures through sharp when it is available. Never throws. */
+export async function logoToneOf(logo: string): Promise<"light" | "dark" | null> {
+  try {
+    let bytes: Buffer;
+    if (logo.startsWith("data:")) {
+      const [head, data = ""] = logo.split(",", 2);
+      bytes = /;base64/i.test(head!) ? Buffer.from(data, "base64") : Buffer.from(decodeURIComponent(data));
+    } else {
+      if (!cleanUrl(logo)) return null; // public https addresses only
+      const res = await fetch(logo, { signal: AbortSignal.timeout(4000) });
+      if (!res.ok || Number(res.headers.get("content-length") ?? 0) > 600_000) return null;
+      bytes = Buffer.from(await res.arrayBuffer());
+      if (bytes.length > 600_000) return null;
+    }
+    const head = bytes.subarray(0, 400).toString("utf8");
+    if (/<svg/i.test(head) || /<svg/i.test(bytes.toString("utf8", 0, Math.min(bytes.length, 4000)))) return svgTone(bytes.toString("utf8"));
+    const sharp = (await import("sharp")).default;
+    const { data, info } = await sharp(bytes).ensureAlpha().resize(64, 64, { fit: "inside" }).raw().toBuffer({ resolveWithObject: true });
+    let sum = 0, n = 0;
+    for (let i = 0; i < data.length; i += info.channels) {
+      if (data[i + 3]! < 128) continue;
+      sum += lum(data[i]!, data[i + 1]!, data[i + 2]!); n++;
+    }
+    // A logo with no see-through pixels carries its own background, so it shows on anything.
+    if (!n || n > (data.length / info.channels) * 0.97) return null;
+    return sum / n > 0.8 ? "light" : "dark";
+  } catch {
+    return null;
+  }
 }
 
 /** Turns Firecrawl's scrape data (markdown, branding, images, metadata) into the brief LOOP designs from. */

@@ -187,7 +187,7 @@ export async function generateWithLoop(opts: { idea: string; refId?: string | nu
   // Illustrations (CC0): Open Doodles scenes in the app's colour, Open Peeps faces for people.
   const ill = makeArt(seed >>> 3, palette.primary, opts.idea);
   const photos = site && site.images.length >= 2 ? photoPicker(site.images) : null;
-  const art = { doodle: ill.draw, peep: (n: string) => peepSvg(n), artName: photos ? `${site!.host} photos` : ill.style === "doodles" ? "Open Doodles" : ill.style === "humaaans" ? "Humaaans" : "Open Peeps", ...(photos ? { photo: photos } : {}), ...(site?.logo ? { logo: site.logo } : {}) };
+  const art = { doodle: ill.draw, peep: (n: string) => peepSvg(n), artName: photos ? `${site!.host} photos` : ill.style === "doodles" ? "Open Doodles" : ill.style === "humaaans" ? "Humaaans" : "Open Peeps", ...(photos ? { photo: photos } : {}), ...(site?.logo ? { logo: site.logo, logoTone: site.logoTone } : {}) };
   const look: LookV2 = {
     tokens: { bg: palette.bg, surface: palette.surface, ink: palette.ink, muted: palette.muted, primary: palette.primary, onPrimary: palette.onPrimary, accent: palette.accent, line: palette.line, displayFont: display, textFont: text, radius: RADIUS[shape] },
     archetype: archetype.id, shape, elevation: dir?.elevation ?? "soft", density: dir?.density ?? "regular", dark, palette: palette.name, fonts: `${display} and ${text}`, seed, icons, subject, ...art,
