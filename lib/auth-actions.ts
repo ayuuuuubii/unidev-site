@@ -32,6 +32,21 @@ export async function signIn(_: AuthState, f: FormData): Promise<AuthState> {
   redirect(safeNext(field(f, "next", 500)));
 }
 
+/** Google sign-in: Supabase sends the visitor to Google, then back to /auth/callback, which opens the session. */
+export async function signInWithGoogle(f: FormData): Promise<void> {
+  const next = safeNext(field(f, "next", 500));
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(next)}`, queryParams: { prompt: "select_account" } },
+  });
+  if (error || !data.url) {
+    console.error("google sign-in failed", error);
+    redirect(`/login?error=google&next=${encodeURIComponent(next)}`);
+  }
+  redirect(data.url);
+}
+
 export async function signUp(_: AuthState, f: FormData): Promise<AuthState> {
   const name = field(f, "name", 120);
   const email = field(f, "email").toLowerCase();

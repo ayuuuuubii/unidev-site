@@ -387,6 +387,9 @@ html:has(.mk) { scroll-padding-top: calc(var(--mk-head) + 16px); }
 .mk-auth-card { width: min(420px, 100%); display: grid; gap: 22px; }
 .mk-auth-card header { display: grid; gap: 8px; }
 .mk-auth-card h1 { font-size: clamp(30px, 3vw, 40px); }
+.mk-google { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.mk-or { display: flex; align-items: center; gap: 12px; color: var(--mk-ink-3); font-size: 13px; }
+.mk-or::before, .mk-or::after { content: ""; flex: 1; height: 1px; background: var(--mk-line, rgba(0, 0, 0, 0.1)); }
 .mk-auth-foot { color: var(--mk-ink-3); font-size: 14px; text-align: center; }
 
 /* ───────── Cart and checkout ───────── */

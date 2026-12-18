@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/market/AuthShell";
-import { RegisterForm } from "@/components/market/AuthForms";
+import { RegisterForm, GoogleSignIn } from "@/components/market/AuthForms";
 import { currentUser } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/safe-next";
 
@@ -29,6 +29,7 @@ async function Form({ searchParams }: { searchParams: Search }) {
   if (await currentUser()) redirect(next);
   return (
     <>
+      <GoogleSignIn next={next} label="Sign up with Google" />
       <RegisterForm next={next} />
       <p className="mk-auth-foot">Already have an account? <Link className="mk-link" href={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link></p>
     </>
